@@ -24014,6 +24014,7 @@ function quoteIdForMessage(id) {
 
 // ../validation-engine/src/evidence.ts
 init_limits();
+var INLINE_VALUE_CAP_MIB = MAX_INLINE_EVIDENCE_VALUE_BYTES / (1024 * 1024);
 var PhysicalDimensionSchema = external_exports.enum(PHYSICAL_DIMENSIONS);
 var VALUE_DTYPE_NUMERIC_BOOL_VALUES = [
   "bool",
@@ -24113,7 +24114,9 @@ var EvidenceItemSchema = EvidenceItemBaseSchema.superRefine((item, ctx) => {
       ctx.addIssue({
         code: external_exports.ZodIssueCode.custom,
         path: ["value"],
-        message: `inline value exceeds ${MAX_INLINE_EVIDENCE_VALUE_BYTES} bytes (got ${bytes})`
+        // Callers match on the prefix up to `(got N)`; keep it byte-identical.
+        // Splitting is named as useless because checks read one table per role.
+        message: `inline value exceeds ${MAX_INLINE_EVIDENCE_VALUE_BYTES} bytes (got ${bytes}). One inline evidence item is limited to ${INLINE_VALUE_CAP_MIB} MiB on every plan; reduce the table (fewer rows, columns or digits). Splitting one table across items does not help: items are not recombined.`
       });
     }
     if (item.format === "parquet") {
@@ -26232,7 +26235,9 @@ function bindRunManifest(extractManifest, evidenceId) {
 }
 
 // src/input/prepare-bundle.ts
+init_limits();
 var DEFAULT_BODY_CAP_BYTES = 2 * 1024 * 1024;
+var BODY_CAP_GUIDANCE = `The default --body-cap is the Free plan's request cap; pass your plan's cap in bytes (Free 2097152, Team 4194304, Scale 10485760), for example --body-cap 4194304. Each inline evidence item is also limited to ${MAX_INLINE_EVIDENCE_VALUE_BYTES / (1024 * 1024)} MiB on every plan. Reduce the extract (coarser --surface, fewer --fields, or a --probe line).`;
 function parseKeyVals(raw, flag) {
   const map2 = {};
   if (!raw) return { ok: true, map: map2 };
@@ -26310,7 +26315,7 @@ async function runPrepare(args, deps) {
     return {
       ok: false,
       exit: 2,
-      message: `reducer output exceeded the ${maxCapture}-byte capture limit before assembly. Reduce the extract (coarser --surface, fewer --fields, or a --probe line), or raise --body-cap for a higher tier.`
+      message: `reducer output exceeded the ${maxCapture}-byte capture limit before assembly. ` + BODY_CAP_GUIDANCE
     };
   }
   let reducerJson;
@@ -26346,7 +26351,7 @@ async function runPrepare(args, deps) {
     return {
       ok: false,
       exit: 2,
-      message: `assembled bundle is ${bytes} bytes, over the ${bodyCap}-byte body cap. Reduce the extract (coarser --surface, fewer --fields, or a --probe line), or raise --body-cap for a higher tier.`
+      message: `assembled bundle is ${bytes} bytes, over the ${bodyCap}-byte body cap. ` + BODY_CAP_GUIDANCE
     };
   }
   return { ok: true, bundle: pf.data, bytes };
@@ -26940,7 +26945,10 @@ var validateCommand = defineCommand({
       type: "string",
       description: "[--from-extract] evidence item id (default reduced_extract)."
     },
-    "body-cap": { type: "string", description: "[--from-extract] target body cap in bytes." },
+    "body-cap": {
+      type: "string",
+      description: "[--from-extract] target body cap in bytes (default 2097152, the Free plan's request cap)."
+    },
     "allow-uvx": {
       type: "boolean",
       description: "[--from-extract] opt in to the pinned uvx reducer fetch."
@@ -27167,7 +27175,7 @@ var prepareCommand = defineCommand({
     "evidence-id": { type: "string", description: "Evidence item id (default reduced_extract)." },
     "body-cap": {
       type: "string",
-      description: `Target body cap in bytes (default ${DEFAULT_BODY_CAP_BYTES}).`
+      description: `Target body cap in bytes (default ${DEFAULT_BODY_CAP_BYTES}, the Free plan's request cap; Team 4194304, Scale 10485760).`
     },
     solver: {
       type: "string",
