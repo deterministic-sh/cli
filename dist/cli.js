@@ -3099,7 +3099,7 @@ async function acquireAndRun(env, fn, opts, provisionParent) {
 var PARENT_ABSENT = /* @__PURE__ */ Symbol("credentials-lock:parent-absent");
 async function acquireLockFile(lockPath, opts, provisionParent) {
   const retries = opts.contention === "retry" ? LOCK_RETRY_ATTEMPTS : 0;
-  const sleep = opts.sleep ?? ((ms2) => delay(ms2));
+  const sleep2 = opts.sleep ?? ((ms2) => delay(ms2));
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await open(
@@ -3126,7 +3126,7 @@ async function acquireLockFile(lockPath, opts, provisionParent) {
           holderPid
         });
       }
-      await sleep(LOCK_RETRY_DELAY_MS);
+      await sleep2(LOCK_RETRY_DELAY_MS);
     }
   }
 }
@@ -3232,6 +3232,9 @@ function validateHost(host) {
   }
   throw new InvalidHostError(host, "unsupported_scheme");
 }
+
+// src/commands/validate.ts
+import { setTimeout as sleep } from "node:timers/promises";
 
 // ../../node_modules/openapi-fetch/dist/index.mjs
 var PATH_PARAM_RE = /\{[^{}]+\}/g;
@@ -3746,6 +3749,23 @@ function createHttpClient(opts) {
   };
   client.use(bodyCaptureMiddleware);
   return client;
+}
+
+// src/client/retry.ts
+var RETRY_DELAYS_MS = [1e3, 2e3, 4e3];
+function generateIdempotencyKey() {
+  return `det-${crypto.randomUUID()}`;
+}
+function nextRetryDelayMs(outcome, retriesSoFar) {
+  const backoff = RETRY_DELAYS_MS[retriesSoFar];
+  if (backoff === void 0) return null;
+  if (outcome.kind === "network") return backoff;
+  const retryable = outcome.status === 503 || outcome.status === 409 && outcome.errorCode === "idempotency_in_progress";
+  if (!retryable) return null;
+  if (outcome.retryAfter !== null && /^\d+$/.test(outcome.retryAfter)) {
+    return Number(outcome.retryAfter) * 1e3;
+  }
+  return backoff;
 }
 
 // ../../node_modules/zod/v4/classic/external.js
@@ -25294,7 +25314,15 @@ var ErrorEnvelopeBodySchema = external_exports.object({
     "withdrawn_profile",
     "unsupported_profile_format",
     "profile_digest_mismatch",
-    "profile_domain_mismatch"
+    "profile_domain_mismatch",
+    // Validate admission refusals: 402 credit ceiling and 503 account admission object.
+    "ceiling_exceeded",
+    "ceiling_unavailable",
+    "admission_unavailable",
+    // Validate idempotency key (spec 2388 §3.1): 400, 409 (Retry-After: 2) and 409.
+    "invalid_idempotency_key",
+    "idempotency_in_progress",
+    "idempotency_key_reuse"
   ]),
   message: external_exports.string(),
   correlationId: external_exports.string().optional(),
@@ -26905,6 +26933,7 @@ var REJECTED_WITH_SAMPLE = [
   "body-cap",
   "allow-uvx"
 ];
+var REPLAY_NOTE = "note: replayed an earlier identical request (idempotency key)";
 var SAMPLE_ESCALATE_NOTE = "note: sample case is expected to escalate (uncertain \u2260 fail) \u2014 exit 1 is the expected outcome; see https://deterministic.sh/docs/examples/sample-request.json";
 function isSet(value) {
   return value !== void 0 && value !== false;
@@ -26974,6 +27003,10 @@ var validateCommand = defineCommand({
       type: "string",
       description: "Caller-supplied agent label correlating this validation to one of your agents."
     },
+    "idempotency-key": {
+      type: "string",
+      description: "Idempotency-Key sent on every attempt (default: a generated det-<uuid>); a repeat returns the original report unbilled."
+    },
     host: { type: "string", description: "API host URL (https://; http:// loopback only)." },
     json: { type: "boolean", description: "Force JSON output." },
     pretty: { type: "boolean", description: "Force pretty output." },
@@ -26990,6 +27023,13 @@ var validateCommand = defineCommand({
       if (selectors.length > 1) {
         process.stderr.write(`Error: ${formatFlagList(selectors)} are mutually exclusive
 `);
+        process.exit(2);
+      }
+      const idempotencyKeyFlag = args["idempotency-key"];
+      if (idempotencyKeyFlag !== void 0 && !/^[\x21-\x7e]{1,255}$/.test(idempotencyKeyFlag)) {
+        process.stderr.write(
+          "Error: --idempotency-key must be 1 to 255 printable ASCII characters with no spaces\n"
+        );
         process.exit(2);
       }
       if (sample) {
@@ -27125,18 +27165,50 @@ var validateCommand = defineCommand({
       });
       validateHost(auth.host);
       const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
-      const { data, error: error62, response } = await client.POST("/api/v1/validate", {
-        body: requestBody
-      });
-      if (error62 || !data) {
-        const bodyText = getErrorBodyText(response) ?? "";
-        const cli = decodeError({ status: response.status, headers: response.headers, bodyText });
-        process.stderr.write(renderError(cli, { color }));
-        process.exit(exitCodeForError(cli));
+      const idempotencyKey = idempotencyKeyFlag ?? generateIdempotencyKey();
+      let retries = 0;
+      let result2;
+      for (; ; ) {
+        try {
+          result2 = await client.POST("/api/v1/validate", {
+            params: { header: { "Idempotency-Key": idempotencyKey } },
+            body: requestBody
+          });
+        } catch (err) {
+          const delay4 = nextRetryDelayMs({ kind: "network", error: err }, retries);
+          if (delay4 === null) throw err;
+          await sleep(delay4);
+          retries += 1;
+          continue;
+        }
+        if (!result2.error && result2.data) break;
+        const { response: response2 } = result2;
+        const bodyText = getErrorBodyText(response2) ?? "";
+        const cli = decodeError({ status: response2.status, headers: response2.headers, bodyText });
+        const delay3 = nextRetryDelayMs(
+          {
+            kind: "http",
+            status: response2.status,
+            retryAfter: response2.headers.get("retry-after"),
+            errorCode: cli.kind === "network" ? null : cli.code
+          },
+          retries
+        );
+        if (delay3 === null) {
+          process.stderr.write(renderError(cli, { color }));
+          process.exit(exitCodeForError(cli));
+        }
+        await sleep(delay3);
+        retries += 1;
       }
+      const { data, response } = result2;
       const wrapper = data;
       const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(wrapper) : renderValidateSuccess(wrapper, { color });
       process.stdout.write(rendered);
+      if (response.headers.get("idempotent-replayed") === "true") {
+        process.stderr.write(`${REPLAY_NOTE}
+`);
+      }
       if (sample) process.stderr.write(`${SAMPLE_ESCALATE_NOTE}
 `);
       process.exit(exitCodeForReport(wrapper.report));
