@@ -34262,6 +34262,7 @@ function classifySchema(metadata) {
     timestampFromNanoseconds: (ns2) => ns2,
     dateFromDays: (days) => days,
     stringFromBytes: (bytes) => bytes,
+    // eslint-disable-next-line no-restricted-syntax -- third-party Parquet JSON bytes decoded for hyparquet: not codec text; assessed separately
     jsonFromBytes: (bytes) => JSON.parse(UTF8_DECODER.decode(bytes)),
     geometryFromBytes: (bytes) => bytes,
     geographyFromBytes: (bytes) => bytes,
