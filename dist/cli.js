@@ -54,7 +54,7 @@ function parseInlineValueCap(raw) {
   const n = Number(raw);
   return n > MAX_INLINE_EVIDENCE_VALUE_BYTES && n <= MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING ? n : MAX_INLINE_EVIDENCE_VALUE_BYTES;
 }
-var KIB, MIB, MAX_VALIDATION_REQUEST_BODY_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING, MAX_ISOLATE_HEADER_BYTES, MAX_PARQUET_ARTIFACT_BYTES, MAX_PARQUET_PER_REQUEST_BYTES, MAX_PARQUET_SOURCE_CHUNK_BYTES, MAX_PARQUET_FOOTER_BYTES, MAX_PARQUET_COLUMNS, MAX_PARQUET_ROW_GROUPS, MAX_PARQUET_ROWS, MAX_PARQUET_DECODED_CELLS, MAX_PARQUET_DECODED_BYTES, MAX_PARQUET_DECODED_CELL_BYTES, PARQUET_DECODE_INFLATION_FACTOR, MAX_PARQUET_PAGE_DECOMPRESSED_BYTES, MAX_DETECT_PER_REQUEST_BYTES, MAX_HDF5_FILE_BYTES, MAX_HDF5_PER_REQUEST_BYTES, MAX_HDF5_SOURCE_CHUNK_BYTES, MAX_HDF5_DATASET_ROWS, MAX_HDF5_DECODED_CELLS, MAX_HDF5_BLOCK_ROWS, MAX_HDF5_BLOCK_DECODED_BYTES, MAX_HDF5_COMPOUND_ROWS, MAX_HDF5_COLUMNS, MAX_ID_LEN, MAX_VERSION_LEN, MAX_DOMAIN_LEN, DOMAIN_PATTERN, MAX_RESULT_SOURCE_LEN, MAX_CONTEXT_FIELD_LEN, MAX_CLAIM_TEXT_LEN, MAX_QUESTION_LEN, MAX_URI_LEN, MAX_FORMAT_LEN, MAX_PROVENANCE_LEN, MAX_CHECKSUM_LEN, MAX_COLUMN_NAME_LEN, MAX_COLUMN_DESCRIPTION_LEN, MAX_UNIT_LEN, MAX_EVIDENCE_LEN, MAX_CLAIMS_LEN, MAX_QUESTIONS_LEN, MAX_CLAIMED_UNITS_ENTRIES, MAX_SCHEMA_ENTRIES, MAX_USER_CHECK_OVERRIDES_CHECKS, MAX_USER_CHECK_OVERRIDES_KEYS_PER_CHECK, MAX_USER_CHECK_OVERRIDE_KEY_LEN, MAX_USER_CHECK_OVERRIDE_DEPTH, MAX_USER_CHECK_OVERRIDE_NODES, MAX_CONTEXT_PROVENANCE_LEN, MAX_AGENT_ID_LEN, AGENT_ID_PATTERN, MAX_THERMAL_BOUNDARIES_LEN, MAX_THERMAL_INTERFACES_LEN, MAX_EXPECTED_RANGES_LEN, MAX_THERMAL_UNIT_LEN, MAX_RUN_MANIFEST_ARTIFACTS_LEN, MAX_RUN_MANIFEST_RELATIONSHIPS_LEN, MAX_RUN_MANIFEST_RECIPE_LEN, MAX_RUN_MANIFEST_RECIPE_TOKEN_LEN, MAX_RUN_MANIFEST_SELECTION_VALUE_LEN;
+var KIB, MIB, MAX_VALIDATION_REQUEST_BODY_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING, MAX_ISOLATE_HEADER_BYTES, MAX_PARQUET_ARTIFACT_BYTES, MAX_PARQUET_PER_REQUEST_BYTES, MAX_PARQUET_SOURCE_CHUNK_BYTES, MAX_PARQUET_FOOTER_BYTES, MAX_PARQUET_COLUMNS, MAX_PARQUET_ROW_GROUPS, MAX_PARQUET_ROWS, MAX_PARQUET_DECODED_CELLS, MAX_PARQUET_DECODED_BYTES, MAX_PARQUET_DECODED_CELL_BYTES, PARQUET_DECODE_INFLATION_FACTOR, MAX_PARQUET_PAGE_DECOMPRESSED_BYTES, MAX_DETECT_PER_REQUEST_BYTES, MAX_HDF5_FILE_BYTES, MAX_HDF5_PER_REQUEST_BYTES, MAX_HDF5_SOURCE_CHUNK_BYTES, MAX_HDF5_DATASET_ROWS, MAX_HDF5_DECODED_CELLS, MAX_HDF5_BLOCK_ROWS, MAX_HDF5_BLOCK_DECODED_BYTES, MAX_HDF5_COMPOUND_ROWS, MAX_HDF5_COLUMNS, MAX_ID_LEN, MAX_VERSION_LEN, MAX_DOMAIN_LEN, DOMAIN_PATTERN, MAX_RESULT_SOURCE_LEN, MAX_CONTEXT_FIELD_LEN, MAX_CLAIM_TEXT_LEN, MAX_QUESTION_LEN, MAX_URI_LEN, MAX_FORMAT_LEN, MAX_PROVENANCE_LEN, MAX_CHECKSUM_LEN, MAX_COLUMN_NAME_LEN, MAX_COLUMN_DESCRIPTION_LEN, MAX_UNIT_LEN, MAX_EVIDENCE_LEN, MAX_CLAIMS_LEN, MAX_QUESTIONS_LEN, MAX_CLAIMED_UNITS_ENTRIES, MAX_SCHEMA_ENTRIES, MAX_USER_CHECK_OVERRIDES_CHECKS, MAX_USER_CHECK_OVERRIDES_KEYS_PER_CHECK, MAX_USER_CHECK_OVERRIDE_KEY_LEN, MAX_USER_CHECK_OVERRIDE_DEPTH, MAX_USER_CHECK_OVERRIDE_NODES, MAX_JSON_TEXT_DEPTH, MAX_CONTEXT_PROVENANCE_LEN, MAX_AGENT_ID_LEN, AGENT_ID_PATTERN, MAX_THERMAL_BOUNDARIES_LEN, MAX_THERMAL_INTERFACES_LEN, MAX_EXPECTED_RANGES_LEN, MAX_THERMAL_UNIT_LEN, MAX_RUN_MANIFEST_ARTIFACTS_LEN, MAX_RUN_MANIFEST_RELATIONSHIPS_LEN, MAX_RUN_MANIFEST_RECIPE_LEN, MAX_RUN_MANIFEST_RECIPE_TOKEN_LEN, MAX_RUN_MANIFEST_SELECTION_VALUE_LEN;
 var init_limits = __esm({
   "../validation-engine/src/limits.ts"() {
     "use strict";
@@ -111,6 +111,7 @@ var init_limits = __esm({
     MAX_USER_CHECK_OVERRIDE_KEY_LEN = 128;
     MAX_USER_CHECK_OVERRIDE_DEPTH = 32;
     MAX_USER_CHECK_OVERRIDE_NODES = 1e4;
+    MAX_JSON_TEXT_DEPTH = 512;
     MAX_CONTEXT_PROVENANCE_LEN = 32;
     MAX_AGENT_ID_LEN = 128;
     AGENT_ID_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -25480,6 +25481,185 @@ function decodeNetworkError(err) {
 
 // src/input/load-bundle.ts
 import { readFile } from "node:fs/promises";
+
+// ../validation-engine/src/json-text.ts
+init_limits();
+var QUOTE = 34;
+var BACKSLASH = 92;
+var COMMA = 44;
+var COLON = 58;
+var MINUS = 45;
+var OPEN_BRACE = 123;
+var CLOSE_BRACE = 125;
+var OPEN_BRACKET = 91;
+var CLOSE_BRACKET = 93;
+function invalidJson(offset) {
+  return new SyntaxError(
+    offset === void 0 ? "invalid JSON text" : `invalid JSON text at offset ${offset}`
+  );
+}
+function nativeParse(slice, offset) {
+  try {
+    return JSON.parse(slice);
+  } catch {
+    throw invalidJson(offset);
+  }
+}
+function parseJsonText(text) {
+  if (!text.includes("\\")) return nativeParse(text);
+  return parseJsonTextStrict(text);
+}
+function parseJsonTextStrict(text) {
+  const walker = new Walker(text);
+  const value = walker.value(0);
+  walker.skipWhitespace();
+  if (walker.pos !== text.length) throw invalidJson(walker.pos);
+  return value;
+}
+var Walker = class {
+  constructor(text) {
+    this.text = text;
+  }
+  text;
+  pos = 0;
+  skipWhitespace() {
+    const { text } = this;
+    let i = this.pos;
+    for (; ; ) {
+      const c = text.charCodeAt(i);
+      if (c !== 32 && c !== 10 && c !== 13 && c !== 9) break;
+      i++;
+    }
+    this.pos = i;
+  }
+  // `depth` counts the containers already open around this value.
+  value(depth) {
+    this.skipWhitespace();
+    const { text } = this;
+    const start = this.pos;
+    const c = text.charCodeAt(start);
+    if (c === QUOTE) return this.string();
+    if (c === OPEN_BRACE) return this.object(depth + 1);
+    if (c === OPEN_BRACKET) return this.array(depth + 1);
+    if (c === MINUS || c >= 48 && c <= 57) return this.number();
+    if (text.startsWith("true", start)) return this.literal(4, true);
+    if (text.startsWith("false", start)) return this.literal(5, false);
+    if (text.startsWith("null", start)) return this.literal(4, null);
+    throw invalidJson(start);
+  }
+  literal(length, value) {
+    this.pos += length;
+    return value;
+  }
+  string() {
+    const { text } = this;
+    const start = this.pos;
+    const end = text.length;
+    let i = start + 1;
+    let escaped = false;
+    while (i < end) {
+      const c = text.charCodeAt(i);
+      if (c === QUOTE) break;
+      if (c === BACKSLASH) {
+        escaped = true;
+        i += 2;
+        continue;
+      }
+      if (c < 32) throw invalidJson(i);
+      i++;
+    }
+    if (i >= end) throw invalidJson(start);
+    this.pos = i + 1;
+    if (!escaped) return text.slice(start + 1, i);
+    return nativeParse(text.slice(start, i + 1), start);
+  }
+  // The maximal run of number characters; native decides whether it is a valid number.
+  number() {
+    const { text } = this;
+    const start = this.pos;
+    let i = start + 1;
+    for (; ; ) {
+      const c = text.charCodeAt(i);
+      if (c >= 48 && c <= 57 || c === 46 || c === MINUS || c === 43 || c === 101 || c === 69) {
+        i++;
+      } else {
+        break;
+      }
+    }
+    this.pos = i;
+    return nativeParse(text.slice(start, i), start);
+  }
+  array(depth) {
+    if (depth > MAX_JSON_TEXT_DEPTH) throw invalidJson(this.pos);
+    const { text } = this;
+    this.pos++;
+    const out = [];
+    this.skipWhitespace();
+    if (text.charCodeAt(this.pos) === CLOSE_BRACKET) {
+      this.pos++;
+      return out;
+    }
+    for (; ; ) {
+      out.push(this.value(depth));
+      this.skipWhitespace();
+      const c = text.charCodeAt(this.pos);
+      this.pos++;
+      if (c === CLOSE_BRACKET) return out;
+      if (c !== COMMA) throw invalidJson(this.pos - 1);
+    }
+  }
+  object(depth) {
+    if (depth > MAX_JSON_TEXT_DEPTH) throw invalidJson(this.pos);
+    const { text } = this;
+    this.pos++;
+    const out = {};
+    this.skipWhitespace();
+    if (text.charCodeAt(this.pos) === CLOSE_BRACE) {
+      this.pos++;
+      return out;
+    }
+    for (; ; ) {
+      this.skipWhitespace();
+      if (text.charCodeAt(this.pos) !== QUOTE) throw invalidJson(this.pos);
+      const key = this.string();
+      this.skipWhitespace();
+      if (text.charCodeAt(this.pos) !== COLON) throw invalidJson(this.pos);
+      this.pos++;
+      const value = this.value(depth);
+      if (key === "__proto__") {
+        Object.defineProperty(out, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true
+        });
+      } else {
+        out[key] = value;
+      }
+      this.skipWhitespace();
+      const c = text.charCodeAt(this.pos);
+      this.pos++;
+      if (c === CLOSE_BRACE) return out;
+      if (c !== COMMA) throw invalidJson(this.pos - 1);
+    }
+  }
+};
+
+// src/input/parse-json.ts
+init_limits();
+function parseJson(text) {
+  const native = JSON.parse(text);
+  if (!text.includes("\\")) return native;
+  try {
+    return parseJsonText(text);
+  } catch {
+    throw new SyntaxError(
+      `JSON text that contains a backslash must not nest deeper than ${MAX_JSON_TEXT_DEPTH} levels`
+    );
+  }
+}
+
+// src/input/load-bundle.ts
 var LoadBundleError = class extends Error {
   kind;
   position;
@@ -25501,7 +25681,7 @@ async function readAllText(stream) {
 }
 function parseJsonOrThrow(text) {
   try {
-    return JSON.parse(text);
+    return parseJson(text);
   } catch (err) {
     const e = err;
     const match = e.message.match(/position\s+(\d+)/i);
@@ -26358,7 +26538,7 @@ async function runPrepare(args, deps) {
   }
   let reducerJson;
   try {
-    reducerJson = JSON.parse(run.stdout);
+    reducerJson = parseJson(run.stdout);
   } catch {
     return { ok: false, exit: 2, message: "reducer did not emit valid evidence-json" };
   }
@@ -27169,12 +27349,15 @@ var validateCommand = defineCommand({
       const idempotencyKey = idempotencyKeyFlag ?? generateIdempotencyKey();
       let retries = 0;
       let result2;
+      let data;
       for (; ; ) {
         try {
           result2 = await client.POST("/api/v1/validate", {
             params: { header: { "Idempotency-Key": idempotencyKey } },
-            body: requestBody
+            body: requestBody,
+            parseAs: "text"
           });
+          data = result2.data ? parseJson(result2.data) : void 0;
         } catch (err) {
           const delay4 = nextRetryDelayMs({ kind: "network", error: err }, retries);
           if (delay4 === null) throw err;
@@ -27182,7 +27365,7 @@ var validateCommand = defineCommand({
           retries += 1;
           continue;
         }
-        if (!result2.error && result2.data) break;
+        if (!result2.error && data) break;
         const { response: response2 } = result2;
         const bodyText = getErrorBodyText(response2) ?? "";
         const cli = decodeError({ status: response2.status, headers: response2.headers, bodyText });
@@ -27202,7 +27385,7 @@ var validateCommand = defineCommand({
         await sleep(delay3);
         retries += 1;
       }
-      const { data, response } = result2;
+      const { response } = result2;
       const wrapper = data;
       const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(wrapper) : renderValidateSuccess(wrapper, { color });
       process.stdout.write(rendered);
@@ -37098,9 +37281,15 @@ var getReportCommand = defineCommand({
       });
       validateHost(auth.host);
       const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
-      const { data, error: error62, response } = await client.GET("/api/v1/reports/{id}", {
-        params: { path: { id: args.id } }
+      const {
+        data: text,
+        error: error62,
+        response
+      } = await client.GET("/api/v1/reports/{id}", {
+        params: { path: { id: args.id } },
+        parseAs: "text"
       });
+      const data = text ? parseJson(text) : void 0;
       if (error62 || !data) {
         const bodyText = getErrorBodyText(response) ?? "";
         const cli = decodeError({ status: response.status, headers: response.headers, bodyText });
@@ -37363,7 +37552,7 @@ var ErrorEnvelopeSchema2 = external_exports.looseObject({
     message: external_exports.string().min(1).max(MAX_ERROR_MESSAGE_CHARS)
   })
 });
-function parseJson(bodyText) {
+function parseJson2(bodyText) {
   try {
     return JSON.parse(bodyText);
   } catch {
@@ -37371,7 +37560,7 @@ function parseJson(bodyText) {
   }
 }
 function decodeErrorCode(bodyText) {
-  const parsed = ErrorEnvelopeSchema2.safeParse(parseJson(bodyText));
+  const parsed = ErrorEnvelopeSchema2.safeParse(parseJson2(bodyText));
   return parsed.success ? parsed.data.error.code : null;
 }
 var CREATE_CODE_STATUS = /* @__PURE__ */ new Map([
@@ -37384,7 +37573,7 @@ var CREATE_CODE_STATUS = /* @__PURE__ */ new Map([
 ]);
 function parseCreateResponse(status, bodyText, retryAfterHeader) {
   if (status === 200) {
-    const parsed = CreateResponseSchema.safeParse(parseJson(bodyText));
+    const parsed = CreateResponseSchema.safeParse(parseJson2(bodyText));
     if (!parsed.success) {
       return { ok: false, error: serverError("protocol_error", MESSAGES.createProtocolError) };
     }
@@ -37451,7 +37640,7 @@ var POLL_CODE_STATUS = /* @__PURE__ */ new Map([
 ]);
 function parsePollResponse(status, bodyText, retryAfterHeader) {
   if (status === 200) {
-    const parsed = TokenSuccessSchema.safeParse(parseJson(bodyText));
+    const parsed = TokenSuccessSchema.safeParse(parseJson2(bodyText));
     if (!parsed.success) {
       return { kind: "fail", error: serverError("protocol_error", MESSAGES.pollProtocolError) };
     }
