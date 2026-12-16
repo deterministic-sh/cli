@@ -686,8 +686,8 @@ var require_src = __commonJS({
       });
     };
     exports.writeToString = writeToString;
-    var writeToPath = (path4, rows, options) => {
-      const stream = fs.createWriteStream(path4, { encoding: "utf8" });
+    var writeToPath = (path6, rows, options) => {
+      const stream = fs.createWriteStream(path6, { encoding: "utf8" });
       return (0, exports.write)(rows, options).pipe(stream);
     };
     exports.writeToPath = writeToPath;
@@ -1904,28 +1904,28 @@ function validateHdf5FieldName(name, role) {
     throw new Error(`HDF5 ${role} "${name}" contains characters outside [A-Za-z0-9_.-]`);
   }
 }
-function validateHdf5DatasetPath(path4) {
-  if (typeof path4 !== "string" || path4.length === 0) {
+function validateHdf5DatasetPath(path6) {
+  if (typeof path6 !== "string" || path6.length === 0) {
     throw new Error("HDF5 dataset path is empty or non-string");
   }
-  if (path4.length > PATH_MAX_TOTAL) {
+  if (path6.length > PATH_MAX_TOTAL) {
     throw new Error(`HDF5 dataset path exceeds total length cap of ${PATH_MAX_TOTAL} chars`);
   }
-  if (path4[0] !== "/") {
-    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path4}"`);
+  if (path6[0] !== "/") {
+    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path6}"`);
   }
-  for (let i = 0; i < path4.length; i++) {
-    const code = path4.charCodeAt(i);
+  for (let i = 0; i < path6.length; i++) {
+    const code = path6.charCodeAt(i);
     if (code === 0 || code < 32 || code > 126) {
       throw new Error(
         `HDF5 dataset path contains invalid byte 0x${code.toString(16)} at index ${i}`
       );
     }
   }
-  const components = path4.slice(1).split("/");
+  const components = path6.slice(1).split("/");
   for (const comp of components) {
     if (comp.length === 0) {
-      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path4}"`);
+      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path6}"`);
     }
     if (comp.length > PATH_MAX_COMPONENT) {
       throw new Error(`HDF5 dataset path component exceeds ${PATH_MAX_COMPONENT} chars: "${comp}"`);
@@ -2078,8 +2078,8 @@ function findSingleSupportedDataset(group, groupPath) {
       continue;
     }
     if (candidate !== void 0) return void 0;
-    const path4 = (groupPath === "/" ? "/" : groupPath + "/") + k;
-    candidate = { path: path4, dataset: child };
+    const path6 = (groupPath === "/" ? "/" : groupPath + "/") + k;
+    candidate = { path: path6, dataset: child };
   }
   return candidate;
 }
@@ -2798,8 +2798,8 @@ function _getBuiltinFlags(long, short, userNames, userAliases) {
 
 // src/cli.ts
 import { readFileSync, realpathSync } from "node:fs";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import path3 from "node:path";
+import { fileURLToPath as fileURLToPath2, pathToFileURL as pathToFileURL2 } from "node:url";
+import path5 from "node:path";
 
 // src/config/credentials.ts
 import { open, lstat, mkdir, rename, unlink } from "node:fs/promises";
@@ -4587,10 +4587,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path4) {
-  if (!path4)
+function getElementAtPath(obj, path6) {
+  if (!path6)
     return obj;
-  return path4.reduce((acc, key) => acc?.[key], obj);
+  return path6.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -4930,11 +4930,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path4, issues) {
+function prefixIssues(path6, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path4);
+    iss.path.unshift(path6);
     return iss;
   });
 }
@@ -5396,16 +5396,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path6 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -5444,17 +5444,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path6 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -5493,8 +5493,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path4) {
+  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path6) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -22632,13 +22632,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path4 = ref.slice(1).split("/").filter(Boolean);
-  if (path4.length === 0) {
+  const path6 = ref.slice(1).split("/").filter(Boolean);
+  if (path6.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path4[0] === defsKey) {
-    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
+  if (path6[0] === defsKey) {
+    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -24248,15 +24248,15 @@ var CONTEXT_PARAMETERS_PREFIX = "context.parameters.";
 var VERDICT_PATH_SET = new Set(CONTEXT_VERDICT_PATHS);
 var DESCRIPTIVE_PATH_SET = new Set(CONTEXT_DESCRIPTIVE_PATHS);
 var CONTEXT_PARAMETERS_KEY_SET = new Set(CONTEXT_PARAMETERS_VERDICT_KEYS);
-function isAllowedContextParametersPath(path4) {
-  if (!path4.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
-  const key = path4.slice(CONTEXT_PARAMETERS_PREFIX.length);
+function isAllowedContextParametersPath(path6) {
+  if (!path6.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
+  const key = path6.slice(CONTEXT_PARAMETERS_PREFIX.length);
   return CONTEXT_PARAMETERS_KEY_SET.has(key);
 }
-function isAllowedContextProvenancePath(path4) {
-  if (VERDICT_PATH_SET.has(path4)) return true;
-  if (DESCRIPTIVE_PATH_SET.has(path4)) return true;
-  return isAllowedContextParametersPath(path4);
+function isAllowedContextProvenancePath(path6) {
+  if (VERDICT_PATH_SET.has(path6)) return true;
+  if (DESCRIPTIVE_PATH_SET.has(path6)) return true;
+  return isAllowedContextParametersPath(path6);
 }
 
 // ../validation-engine/src/run-manifest.ts
@@ -24381,11 +24381,11 @@ var RunManifestSchema = external_exports.strictObject({
   artifacts: external_exports.array(RunManifestArtifactSchema).min(1).max(MAX_RUN_MANIFEST_ARTIFACTS_LEN),
   lifecycle: RunManifestLifecycleSchema.optional()
 }).superRefine((manifest, ctx) => {
-  const requiresSolverConfig = (block, path4) => {
+  const requiresSolverConfig = (block, path6) => {
     if (block?.provenance === "copied_from_solver_config" && manifest.solver_config === void 0) {
       ctx.addIssue({
         code: "custom",
-        path: [...path4, "provenance"],
+        path: [...path6, "provenance"],
         message: '"copied_from_solver_config" requires the run-level solver_config block to be present'
       });
     }
@@ -25728,11 +25728,11 @@ var OVERRIDES = [
 function isPlainObject3(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
-function setPath(obj, path4, value) {
-  if (path4.length === 0) return;
+function setPath(obj, path6, value) {
+  if (path6.length === 0) return;
   let cur = obj;
-  for (let i = 0; i < path4.length - 1; i++) {
-    const seg = path4[i];
+  for (let i = 0; i < path6.length - 1; i++) {
+    const seg = path6[i];
     if (seg === void 0) return;
     const next2 = cur[seg];
     if (isPlainObject3(next2)) {
@@ -25742,7 +25742,7 @@ function setPath(obj, path4, value) {
     }
     cur = cur[seg];
   }
-  const last = path4[path4.length - 1];
+  const last = path6[path6.length - 1];
   if (last !== void 0) cur[last] = value;
 }
 function mergeFlags(bundle, flags) {
@@ -25770,15 +25770,704 @@ function preflight(body) {
   };
 }
 
-// src/subprocess/reducer.ts
+// src/subprocess/reducer-env.ts
+import { createHash } from "node:crypto";
+import path2 from "node:path";
+import { pathToFileURL } from "node:url";
+
+// ../../tools/extract/formats.json
+var formats_default = {
+  manifest_version: 1,
+  reducer: {
+    package: "deterministic-extract",
+    distribution: "design-partner",
+    note: "Available to audited design-partner installations; not published to PyPI while the licence gate in publish-extract.yml stands."
+  },
+  public_routes: {
+    caller_authored_tables: {
+      formats: [
+        "CSV",
+        "JSON",
+        "Parquet"
+      ],
+      summary: "Caller-authored CSV, JSON or Parquet tables with explicit units and declarations are the public starting path."
+    }
+  },
+  vendors: {
+    ANSYS: [
+      "fluent",
+      "mapdl_result"
+    ],
+    Nastran: [
+      "op2",
+      "f06"
+    ],
+    CalculiX: [
+      "frd",
+      "calculix_dat"
+    ]
+  },
+  formats: [
+    {
+      format: "vtk",
+      display: "VTK/VTU",
+      tokens: [
+        "VTK/VTU",
+        "VTK",
+        "VTU",
+        ".vtu",
+        ".vtp",
+        ".vtk",
+        ".pvd"
+      ],
+      hint: "VTK (.vtu/.vtp/.vtk/.pvd)",
+      detect_labels: [
+        "vtk_xml",
+        "vtk_legacy"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/vtk.py"
+      ],
+      extra: "vtk",
+      native: false,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "fluid_simulation",
+        "structural_simulation",
+        "thermal_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "openfoam",
+      display: "OpenFOAM",
+      tokens: [
+        "OpenFOAM",
+        ".foam"
+      ],
+      hint: "OpenFOAM (case directory or .foam)",
+      detect_labels: [
+        "openfoam"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/openfoam.py"
+      ],
+      extra: "vtk",
+      native: false,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "fluid_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "ensight",
+      display: "EnSight",
+      tokens: [
+        "EnSight Gold",
+        "EnSight"
+      ],
+      hint: "EnSight Gold (.case)",
+      detect_labels: [
+        "ensight"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/ensight.py"
+      ],
+      extra: "vtk",
+      native: false,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "fluid_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "cgns",
+      display: "CGNS",
+      tokens: [
+        "CGNS",
+        ".cgns"
+      ],
+      hint: "CGNS (.cgns)",
+      detect_labels: [
+        "cgns"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/cgns.py"
+      ],
+      extra: "vtk",
+      native: false,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "fluid_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "fluent",
+      display: "Fluent",
+      tokens: [
+        "Fluent CFF",
+        "Fluent",
+        ".cas.h5",
+        ".dat.h5"
+      ],
+      hint: "Fluent CFF (.cas.h5/.dat.h5)",
+      detect_labels: [
+        "fluent"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/fluent.py"
+      ],
+      extra: "vtk",
+      native: false,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "fluid_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "frd",
+      display: "CalculiX FRD",
+      tokens: [
+        "CalculiX FRD",
+        "FRD",
+        ".frd"
+      ],
+      hint: "CalculiX FRD (.frd)",
+      detect_labels: [
+        "frd"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/frd.py"
+      ],
+      extra: "base",
+      native: true,
+      reducer_flag: null,
+      det_cli: true,
+      domains: [
+        "structural_simulation",
+        "thermal_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "op2",
+      display: "Nastran OP2",
+      tokens: [
+        "Nastran OP2/F06",
+        "Nastran OP2",
+        "OP2/F06",
+        "OP2",
+        ".op2"
+      ],
+      hint: "Nastran OP2 (.op2, 32-bit encoding only)",
+      detect_labels: [
+        "op2"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/op2.py",
+        "src/deterministic_extract/readers/op2_adapt.py"
+      ],
+      extra: "nastran",
+      native: true,
+      reducer_flag: "--op2-result",
+      det_cli: true,
+      domains: [
+        "structural_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "f06",
+      display: "Nastran F06",
+      tokens: [
+        "Nastran OP2/F06",
+        "Nastran F06",
+        "OP2/F06",
+        "F06",
+        ".f06"
+      ],
+      hint: "Nastran F06 (.f06, printed text output)",
+      detect_labels: [
+        "f06"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/f06.py"
+      ],
+      extra: "base",
+      native: true,
+      reducer_flag: "--f06-result",
+      det_cli: true,
+      domains: [
+        "structural_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "mapdl_result",
+      display: "ANSYS MAPDL RST/RTH",
+      tokens: [
+        "ANSYS MAPDL RST/RTH",
+        "ANSYS RST",
+        "ANSYS RTH",
+        "MAPDL",
+        "RST/RTH",
+        "RST",
+        "RTH",
+        ".rst",
+        ".rth"
+      ],
+      hint: "ANSYS MAPDL RST/RTH (.rst/.rth)",
+      detect_labels: [
+        "mapdl_result"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/rst.py",
+        "src/deterministic_extract/readers/rst_adapt.py"
+      ],
+      extra: "ansys",
+      native: true,
+      reducer_flag: "--mapdl-result",
+      det_cli: true,
+      domains: [
+        "structural_simulation",
+        "thermal_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "calculix_dat",
+      display: "CalculiX .dat",
+      tokens: [
+        "CalculiX .dat",
+        ".dat"
+      ],
+      hint: "CalculiX solver .dat buckling-factor print output (content-detected; the .dat suffix alone is never trusted -- it also names Tecplot/Fluent/generic files)",
+      detect_labels: [
+        "calculix_dat"
+      ],
+      readers: [
+        "src/deterministic_extract/readers/dat.py"
+      ],
+      extra: "base",
+      native: true,
+      reducer_flag: "--dat-result",
+      det_cli: false,
+      domains: [
+        "structural_simulation"
+      ],
+      distribution: "design-partner",
+      public_route: "caller_authored_tables"
+    },
+    {
+      format: "hdf5",
+      display: "HDF5",
+      tokens: [
+        "HDF5",
+        ".h5"
+      ],
+      hint: null,
+      detect_labels: [
+        "hdf5"
+      ],
+      readers: [],
+      extra: null,
+      native: false,
+      reducer_flag: null,
+      det_cli: false,
+      domains: [],
+      distribution: "unavailable",
+      public_route: "caller_authored_tables"
+    }
+  ]
+};
+
+// src/subprocess/reducer-env.ts
 var DETERMINISTIC_EXTRACT_VERSION = "0.3.0";
-var REDUCER_PACKAGE = "deterministic-extract";
+var READER_SETS = ["base", "vtk", "nastran", "ansys"];
+var REDUCER_PYTHON_VERSION = "3.11";
+var READER_SET_SIZES = {
+  base: "350 MB",
+  vtk: "2.0 GB",
+  nastran: "700 MB",
+  ansys: "1.7 GB"
+};
+function isReaderSet(value) {
+  return READER_SETS.includes(value);
+}
+var READER_SET_BY_LABEL = new Map(
+  formats_default.formats.flatMap(
+    (row) => isReaderSet(row.extra) ? row.detect_labels.map((label) => [label, row.extra]) : []
+  )
+);
+function readerSetForLabel(label) {
+  return label !== null && READER_SET_BY_LABEL.get(label) || "base";
+}
+var READERS_CHOICES = `${READER_SETS.join(", ")} or all`;
+function parseReaderSets(list2) {
+  const names = (list2 ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0) {
+    return {
+      ok: false,
+      message: `--readers needs a comma-separated list of reader sets: ${READERS_CHOICES}`
+    };
+  }
+  const unknown2 = names.filter((name) => name !== "all" && !isReaderSet(name));
+  if (unknown2.length > 0) {
+    return {
+      ok: false,
+      message: `unknown reader set ${unknown2.map((n) => `"${n}"`).join(", ")} in --readers; choose from ${READERS_CHOICES}`
+    };
+  }
+  if (names.includes("all")) return { ok: true, sets: [...READER_SETS] };
+  return { ok: true, sets: [.../* @__PURE__ */ new Set(["base", ...names])] };
+}
+function cacheRoot(env, platform, homedir3) {
+  if (env.DETERMINISTIC_CACHE_DIR) return env.DETERMINISTIC_CACHE_DIR;
+  if (platform === "win32") {
+    return path2.win32.join(
+      env.LOCALAPPDATA || path2.win32.join(homedir3, "AppData", "Local"),
+      "deterministic",
+      "cache"
+    );
+  }
+  if (platform === "darwin") return path2.posix.join(homedir3, "Library", "Caches", "deterministic");
+  return path2.posix.join(env.XDG_CACHE_HOME || path2.posix.join(homedir3, ".cache"), "deterministic");
+}
+function installIdentity(wheelSha256Hex, constraintsSha256Hex) {
+  return createHash("sha256").update(Buffer.from(wheelSha256Hex, "hex")).update(Buffer.from(constraintsSha256Hex, "hex")).digest("hex");
+}
+function readerSetDir(root, version2, identity, set2) {
+  return path2.join(root, "reducer", `${version2}-${identity.slice(0, 16)}`, set2);
+}
+function envPython(envDir, platform) {
+  return platform === "win32" ? path2.win32.join(envDir, "Scripts", "python.exe") : path2.posix.join(envDir, "bin", "python");
+}
+function bundledReducerFiles(cliDir, version2) {
+  return {
+    wheel: path2.join(cliDir, "reducer", `deterministic_extract-${version2}-py3-none-any.whl`),
+    constraints: path2.join(cliDir, "reducer", "constraints.txt")
+  };
+}
+var DETECT_PROGRAM = [
+  "import sys",
+  "try:",
+  "    from deterministic_extract.detect import sniff",
+  "    print(sniff(sys.argv[1]))",
+  "except Exception:",
+  '    print("unknown")'
+].join("\n");
+function detectArgv(input2) {
+  return ["-I", "-c", DETECT_PROGRAM, input2];
+}
+var DETECT_MAX_BYTES = 4096;
+var DETECT_LABEL = /^[a-z0-9_]{1,64}$/;
+function parseDetectOutput(code, stdout) {
+  if (code !== 0) return null;
+  const label = stdout.trim();
+  return DETECT_LABEL.test(label) ? label : null;
+}
+function uvVenvArgv(envDir) {
+  return ["venv", "--python", REDUCER_PYTHON_VERSION, "--managed-python", envDir];
+}
+function uvInstallArgv(python, constraints, requirements) {
+  return [
+    "pip",
+    "install",
+    "--python",
+    python,
+    "--only-binary",
+    ":all:",
+    "--require-hashes",
+    "-c",
+    constraints,
+    "-r",
+    requirements
+  ];
+}
+function requirementLine(set2, wheelPath, wheelSha256Hex) {
+  const extra = set2 === "base" ? "" : `[${set2}]`;
+  return `deterministic-extract${extra} @ ${pathToFileURL(wheelPath).href} --hash=sha256:${wheelSha256Hex}`;
+}
+function isReadyMarker(raw, expected2) {
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return false;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
+  const marker = parsed;
+  return marker.version === expected2.version && marker.identity === expected2.identity && marker.set === expected2.set;
+}
+function firstUseNotice(set2, version2) {
+  return `det: preparing the ${set2} readers for deterministic-extract ${version2} (first use only: downloads Python ${REDUCER_PYTHON_VERSION} and pinned packages, about ${READER_SET_SIZES[set2]} on disk). Later runs need no network.`;
+}
+function readyNotice(set2, seconds) {
+  return `det: ${set2} readers ready (${seconds.toFixed(1)} s)`;
+}
+var UV_INSTALL_URL = "https://docs.astral.sh/uv/getting-started/installation/";
+function uvMissingMessage() {
+  return `det needs uv to run the bundled reducer. Install it from ${UV_INSTALL_URL} (for example \`curl -LsSf https://astral.sh/uv/install.sh | sh\` or \`brew install uv\`), then retry.`;
+}
+var NO_PREBUILT = /no usable\s+wheels|building from source is disabled|building source distributions is disabled|no wheels with a matching platform tag/i;
+function looksLikeNoPrebuilt(uvOutput) {
+  return NO_PREBUILT.test(uvOutput);
+}
+function noPrebuiltPackage(uvOutput) {
+  return /Wheels are required for `([^`]+)`/.exec(uvOutput)?.[1] ?? null;
+}
+function prepareFailureMessage(set2, uvCode, uvOutputTail, platform, arch) {
+  if (looksLikeNoPrebuilt(uvOutputTail)) {
+    const pkg = noPrebuiltPackage(uvOutputTail);
+    return `the ${set2} readers have no prebuilt package for this platform (${platform}-${arch})` + (pkg ? `: ${pkg} publishes no usable wheel` : "") + "; det never builds packages from source. See https://deterministic.sh/docs/cli/extract/ for supported platforms.";
+  }
+  const how = uvCode === null ? "uv did not run to completion" : `uv exited ${uvCode}`;
+  return `could not prepare the ${set2} readers (${how}). If this machine is offline, run \`det reducer install --readers ${set2}\` on a connected machine with the same cache directory first.`;
+}
+var NO_BUNDLE_MESSAGE = "this det build has no bundled reducer; set DETERMINISTIC_EXTRACT_BIN=<path> or install the published @deterministic-sh/cli";
+function overrideExit2Note(version2) {
+  return `the reducer came from DETERMINISTIC_EXTRACT_BIN; det expects deterministic-extract ${version2}, so an unknown-option error may mean a different version`;
+}
+var UV_OUTPUT_TAIL_BYTES = 64 * 1024;
+
+// src/subprocess/reducer-env-shell.ts
+import { spawn } from "node:child_process";
+import { createHash as createHash2, randomBytes } from "node:crypto";
+import { access, mkdir as mkdir2, readFile as readFile2, rename as rename2, rm, writeFile } from "node:fs/promises";
+import { homedir as homedir2 } from "node:os";
+import path4 from "node:path";
+import { fileURLToPath } from "node:url";
+
+// src/subprocess/path-lookup.ts
+import { statSync, constants as fsConstants2, accessSync } from "node:fs";
+import path3 from "node:path";
+function lookupOnPath(command, env = process.env) {
+  const rawPath = env.PATH ?? "";
+  if (!rawPath) return null;
+  const dirs = rawPath.split(path3.delimiter).filter(Boolean);
+  const exts = process.platform === "win32" ? (env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";").filter(Boolean) : [""];
+  for (const dir of dirs) {
+    for (const ext of exts) {
+      const candidate = path3.join(dir, command + ext);
+      try {
+        if (!statSync(candidate).isFile()) continue;
+        accessSync(candidate, fsConstants2.X_OK);
+        return candidate;
+      } catch {
+      }
+    }
+  }
+  return null;
+}
+
+// src/subprocess/reducer-env-shell.ts
+var MARKER = ".det-reducer.json";
+var sha256Hex = (data) => createHash2("sha256").update(data).digest("hex");
+function errorMessage(err) {
+  return err instanceof Error ? err.message : String(err);
+}
+async function ensureReaderSet(set2, deps) {
+  const { fs } = deps;
+  const bundle = bundledReducerFiles(deps.cliDir, DETERMINISTIC_EXTRACT_VERSION);
+  if (!await fs.exists(bundle.wheel) || !await fs.exists(bundle.constraints)) {
+    return { ok: false, exit: 2, message: NO_BUNDLE_MESSAGE };
+  }
+  const wheelSha = sha256Hex(await fs.readFile(bundle.wheel));
+  const identity = installIdentity(wheelSha, sha256Hex(await fs.readFile(bundle.constraints)));
+  const root = path4.resolve(cacheRoot(deps.env, deps.platform, deps.homedir));
+  const setDir = readerSetDir(root, DETERMINISTIC_EXTRACT_VERSION, identity, set2);
+  const pointer = path4.join(setDir, "current");
+  const expected2 = { version: DETERMINISTIC_EXTRACT_VERSION, identity, set: set2 };
+  const readyFromPointer = async () => {
+    let raw;
+    try {
+      raw = (await fs.readFile(pointer)).toString("utf8").trim();
+    } catch {
+      return null;
+    }
+    if (!raw) return null;
+    const dir = path4.isAbsolute(raw) ? raw : path4.join(setDir, raw);
+    try {
+      const marker = (await fs.readFile(path4.join(dir, MARKER))).toString("utf8");
+      if (!isReadyMarker(marker, expected2)) return null;
+    } catch {
+      return null;
+    }
+    return await fs.exists(envPython(dir, deps.platform)) ? dir : null;
+  };
+  const ready = (dir, prepared) => ({
+    ok: true,
+    python: envPython(dir, deps.platform),
+    envDir: dir,
+    prepared
+  });
+  const existing = await readyFromPointer();
+  if (existing) return ready(existing, false);
+  const uv = deps.lookupUv();
+  if (!uv) return { ok: false, exit: 2, message: uvMissingMessage() };
+  deps.stderr(firstUseNotice(set2, DETERMINISTIC_EXTRACT_VERSION));
+  const started = deps.now();
+  const envDir = path4.join(setDir, `env-${deps.random()}`);
+  const failed = async (message) => {
+    await fs.rm(envDir, { recursive: true, force: true });
+    return { ok: false, exit: 4, message };
+  };
+  const uvFailed = (r) => failed(prepareFailureMessage(set2, r.code, r.tail, deps.platform, deps.arch));
+  try {
+    await fs.mkdir(setDir, { recursive: true });
+    const venv = await deps.runUv(uv, uvVenvArgv(envDir), root);
+    if (venv.code !== 0) return await uvFailed(venv);
+    const requirements = path4.join(setDir, `req-${deps.random()}.txt`);
+    await fs.writeFile(requirements, `${requirementLine(set2, bundle.wheel, wheelSha)}
+`);
+    let install;
+    try {
+      install = await deps.runUv(
+        uv,
+        uvInstallArgv(envPython(envDir, deps.platform), bundle.constraints, requirements),
+        root
+      );
+    } finally {
+      await fs.rm(requirements, { recursive: true, force: true });
+    }
+    if (install.code !== 0) return await uvFailed(install);
+    await fs.writeFile(path4.join(envDir, MARKER), JSON.stringify(expected2));
+  } catch (err) {
+    return await failed(`could not prepare the ${set2} readers: ${errorMessage(err)}`);
+  }
+  const winner = await readyFromPointer();
+  if (winner && winner !== envDir) {
+    await fs.rm(envDir, { recursive: true, force: true });
+  } else {
+    const tmp = path4.join(setDir, `current.tmp-${deps.random()}`);
+    try {
+      await fs.writeFile(tmp, path4.basename(envDir));
+      await fs.rename(tmp, pointer);
+    } catch (err) {
+      await fs.rm(tmp, { recursive: true, force: true });
+      return {
+        ok: false,
+        exit: 4,
+        message: `could not prepare the ${set2} readers: ${errorMessage(err)}`
+      };
+    }
+  }
+  deps.stderr(readyNotice(set2, (deps.now() - started) / 1e3));
+  return ready(winner ?? envDir, true);
+}
+async function detectReaderSet(input2, basePython, deps) {
+  const r = await deps.runDetect(basePython, detectArgv(input2));
+  return readerSetForLabel(parseDetectOutput(r.code, r.stdout));
+}
+function runUv(uv, args, cwd) {
+  return new Promise((resolve2) => {
+    let tail = Buffer.alloc(0);
+    let settled = false;
+    const child = spawn(uv, [...args], { cwd, stdio: ["ignore", "pipe", "pipe"], shell: false });
+    const keep = (chunk) => {
+      process.stderr.write(chunk);
+      tail = Buffer.concat([tail, chunk]);
+      if (tail.byteLength > UV_OUTPUT_TAIL_BYTES) tail = tail.subarray(-UV_OUTPUT_TAIL_BYTES);
+    };
+    child.stdout?.on("data", keep);
+    child.stderr?.on("data", keep);
+    child.on("error", (spawnError) => {
+      if (settled) return;
+      settled = true;
+      resolve2({ code: null, tail: tail.toString("utf8"), spawnError });
+    });
+    child.on("close", (code) => {
+      if (settled) return;
+      settled = true;
+      resolve2({ code, tail: tail.toString("utf8") });
+    });
+  });
+}
+function runDetect(python, args) {
+  return new Promise((resolve2) => {
+    const chunks = [];
+    let size = 0;
+    let overflow = false;
+    let settled = false;
+    const finish = (code) => {
+      if (settled) return;
+      settled = true;
+      resolve2({ code: overflow ? null : code, stdout: Buffer.concat(chunks).toString("utf8") });
+    };
+    const child = spawn(python, [...args], { stdio: ["ignore", "pipe", "ignore"], shell: false });
+    child.stdout?.on("data", (chunk) => {
+      if (overflow) return;
+      if (size + chunk.byteLength > DETECT_MAX_BYTES) {
+        overflow = true;
+        child.kill();
+        return;
+      }
+      size += chunk.byteLength;
+      chunks.push(chunk);
+    });
+    child.on("error", () => finish(null));
+    child.on("close", (code) => finish(code));
+  });
+}
+function defaultEnvShellDeps() {
+  return {
+    env: process.env,
+    platform: process.platform,
+    arch: process.arch,
+    homedir: homedir2(),
+    // Bundled into dist/cli.js, so this is the directory holding cli.js.
+    cliDir: path4.dirname(fileURLToPath(import.meta.url)),
+    lookupUv: () => lookupOnPath("uv"),
+    fs: {
+      readFile: (p) => readFile2(p),
+      writeFile: (p, d2) => writeFile(p, d2),
+      rename: (a, b) => rename2(a, b),
+      mkdir: async (p, o) => {
+        await mkdir2(p, o);
+      },
+      rm: (p, o) => rm(p, o),
+      exists: (p) => access(p).then(
+        () => true,
+        () => false
+      )
+    },
+    runUv,
+    runDetect,
+    stderr: (line) => process.stderr.write(`${line}
+`),
+    random: () => randomBytes(8).toString("hex"),
+    now: () => Date.now()
+  };
+}
+
+// src/subprocess/reducer.ts
+var BUNDLED_ARGS = ["-I", "-m", "deterministic_extract.cli"];
 var ReducerResolutionError = class extends Error {
   kind;
-  constructor(kind, message) {
+  exit;
+  constructor(kind, message, exit) {
     super(message);
     this.name = "ReducerResolutionError";
     this.kind = kind;
+    this.exit = exit;
   }
 };
 var RETIRED_UVX_MESSAGE = "--allow-uvx and DETERMINISTIC_EXTRACT_ALLOW_UVX were removed: det no longer fetches the reducer from a package index.";
@@ -25788,20 +26477,28 @@ function retiredUvxRequested(env, flag) {
 function retiredUvxNote(source) {
   return `note: --allow-uvx / DETERMINISTIC_EXTRACT_ALLOW_UVX was removed and has no effect; using the reducer from ${source}.`;
 }
-function resolveReducer(deps) {
+function describeResolution(resolution) {
+  return `reducer: source=${resolution.source} readers=${resolution.readerSet ?? "-"} command=${resolution.command} expected=${DETERMINISTIC_EXTRACT_VERSION}`;
+}
+async function resolveReducerForInput(input2, deps) {
   const bin = deps.env.DETERMINISTIC_EXTRACT_BIN;
-  if (bin) {
-    return { source: "env", command: bin };
-  }
-  const onPath = deps.pathLookup(REDUCER_PACKAGE);
-  if (onPath) {
-    return { source: "path", command: onPath };
-  }
+  if (bin) return { source: "env", command: bin, args: [] };
   const retired = retiredUvxRequested(deps.env, deps.retiredUvxFlag ?? false);
-  throw new ReducerResolutionError(
-    "not_found",
-    `reducer "${REDUCER_PACKAGE}" not found. deterministic-extract is not yet publicly distributed (pending EPIC #668). Use an existing installation via DETERMINISTIC_EXTRACT_BIN=<path>, request design-partner access, or see https://deterministic.sh/docs/cli/extract/.` + (retired ? ` ${RETIRED_UVX_MESSAGE}` : "")
-  );
+  const prepare = async (set2) => {
+    const r = await ensureReaderSet(set2, deps.envShell);
+    if (r.ok) return r;
+    if (r.exit === 4) throw new ReducerResolutionError("prepare_failed", r.message, 4);
+    const kind = r.message === NO_BUNDLE_MESSAGE ? "not_found" : "uv_missing";
+    throw new ReducerResolutionError(
+      kind,
+      retired ? `${r.message} ${RETIRED_UVX_MESSAGE}` : r.message,
+      2
+    );
+  };
+  const base = await prepare("base");
+  const readerSet = await detectReaderSet(input2, base.python, deps.envShell);
+  const env = readerSet === "base" ? base : await prepare(readerSet);
+  return { source: "bundled", command: env.python, args: BUNDLED_ARGS, readerSet };
 }
 function mapReducerExit(code, signal) {
   if (signal !== null) return 4;
@@ -25809,7 +26506,7 @@ function mapReducerExit(code, signal) {
   if (code === 2) return 2;
   return 4;
 }
-function runReducer(resolution, reducerArgs, spawn2) {
+function runReducer(resolution, reducerArgs, spawn3) {
   return new Promise((resolve2) => {
     let settled = false;
     const finish = (code) => {
@@ -25817,13 +26514,13 @@ function runReducer(resolution, reducerArgs, spawn2) {
       settled = true;
       resolve2(code);
     };
-    const child = spawn2(resolution.command, reducerArgs);
+    const child = spawn3(resolution.command, [...resolution.args, ...reducerArgs]);
     child.on("error", (err) => finish(err.code === "ENOENT" ? 2 : 4));
     child.on("exit", (code, signal) => finish(mapReducerExit(code, signal)));
   });
 }
 var DEFAULT_MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
-function runReducerCapture(resolution, reducerArgs, spawn2, maxBytes = DEFAULT_MAX_CAPTURE_BYTES) {
+function runReducerCapture(resolution, reducerArgs, spawn3, maxBytes = DEFAULT_MAX_CAPTURE_BYTES) {
   return new Promise((resolve2) => {
     let settled = false;
     const chunks = [];
@@ -25834,7 +26531,7 @@ function runReducerCapture(resolution, reducerArgs, spawn2, maxBytes = DEFAULT_M
       settled = true;
       resolve2({ exit, stdout: Buffer.concat(chunks).toString("utf8"), overflow });
     };
-    const child = spawn2(resolution.command, reducerArgs);
+    const child = spawn3(resolution.command, [...resolution.args, ...reducerArgs]);
     child.stdout?.on("data", (chunk) => {
       if (overflow) return;
       const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
@@ -25848,28 +26545,6 @@ function runReducerCapture(resolution, reducerArgs, spawn2, maxBytes = DEFAULT_M
     child.on("error", (err) => finish(err.code === "ENOENT" ? 2 : 4));
     child.on("exit", (code, signal) => finish(mapReducerExit(code, signal)));
   });
-}
-
-// src/subprocess/path-lookup.ts
-import { statSync, constants as fsConstants2, accessSync } from "node:fs";
-import path2 from "node:path";
-function lookupOnPath(command, env = process.env) {
-  const rawPath = env.PATH ?? "";
-  if (!rawPath) return null;
-  const dirs = rawPath.split(path2.delimiter).filter(Boolean);
-  const exts = process.platform === "win32" ? (env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";").filter(Boolean) : [""];
-  for (const dir of dirs) {
-    for (const ext of exts) {
-      const candidate = path2.join(dir, command + ext);
-      try {
-        if (!statSync(candidate).isFile()) continue;
-        accessSync(candidate, fsConstants2.X_OK);
-        return candidate;
-      } catch {
-      }
-    }
-  }
-  return null;
 }
 
 // src/subprocess/spawn.ts
@@ -26211,7 +26886,7 @@ var extractCommand = defineCommand({
     },
     verbose: {
       type: "boolean",
-      description: "Print reducer resolution (source + pinned version) to stderr."
+      description: "Print reducer resolution (source, reader set, command, expected version) to stderr."
     }
   },
   async run({ args }) {
@@ -26237,30 +26912,30 @@ var extractCommand = defineCommand({
     }
     let resolution;
     try {
-      resolution = resolveReducer({
+      resolution = await resolveReducerForInput(args.input, {
         env: process.env,
-        pathLookup: (cmd) => lookupOnPath(cmd),
+        envShell: defaultEnvShellDeps(),
         retiredUvxFlag: args["allow-uvx"]
       });
     } catch (err) {
       if (err instanceof ReducerResolutionError) {
         process.stderr.write(`Error: ${err.message}
 `);
-        process.exit(2);
+        process.exit(err.exit);
       }
       throw err;
     }
-    if (args.verbose) {
-      process.stderr.write(
-        `reducer: source=${resolution.source} command=${resolution.command} pinned=${DETERMINISTIC_EXTRACT_VERSION}
-`
-      );
-    }
+    if (args.verbose) process.stderr.write(`${describeResolution(resolution)}
+`);
     if (retiredUvxRequested(process.env, args["allow-uvx"])) {
       process.stderr.write(`${retiredUvxNote(resolution.source)}
 `);
     }
     const exit = await runReducer(resolution, built.argv, defaultSpawn);
+    if (exit === 2 && resolution.source === "env") {
+      process.stderr.write(`${overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION)}
+`);
+    }
     process.exit(exit);
   }
 });
@@ -26504,23 +27179,27 @@ async function runPrepare(args, deps) {
   if (!built.ok) return { ok: false, exit: 2, message: built.message };
   let resolution;
   try {
-    resolution = resolveReducer({
+    resolution = await resolveReducerForInput(args.input, {
       env: deps.env,
-      pathLookup: deps.pathLookup,
+      envShell: deps.envShell,
       retiredUvxFlag: args.allowUvx ?? false
     });
   } catch (err) {
-    if (err instanceof ReducerResolutionError) return { ok: false, exit: 2, message: err.message };
+    if (err instanceof ReducerResolutionError)
+      return { ok: false, exit: err.exit, message: err.message };
     throw err;
   }
-  if (args.verbose)
-    deps.onNote?.(`reducer: source=${resolution.source} command=${resolution.command}`);
+  if (args.verbose) deps.onNote?.(describeResolution(resolution));
   if (retiredUvxRequested(deps.env, args.allowUvx ?? false)) {
     deps.onNote?.(retiredUvxNote(resolution.source));
   }
   const maxCapture = Math.min(DEFAULT_MAX_CAPTURE_BYTES, Math.max(bodyCap * 8, 16 * 1024 * 1024));
   const run = await runReducerCapture(resolution, built.argv, deps.captureSpawn, maxCapture);
-  if (run.exit !== 0) return { ok: false, exit: run.exit };
+  if (run.exit !== 0) {
+    if (run.exit === 2 && resolution.source === "env")
+      deps.onNote?.(overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION));
+    return { ok: false, exit: run.exit };
+  }
   if (run.overflow) {
     return {
       ok: false,
@@ -27183,7 +27862,10 @@ var validateCommand = defineCommand({
     host: { type: "string", description: "API host URL (https://; http:// loopback only)." },
     json: { type: "boolean", description: "Force JSON output." },
     pretty: { type: "boolean", description: "Force pretty output." },
-    verbose: { type: "boolean", description: "Print applied flag overrides at startup." }
+    verbose: {
+      type: "boolean",
+      description: "Print applied flag overrides at startup, and the reducer resolution with --from-extract."
+    }
   },
   async run({ args }) {
     const color = process.stdout.isTTY && !process.env.NO_COLOR;
@@ -27252,7 +27934,7 @@ var validateCommand = defineCommand({
           },
           {
             env: process.env,
-            pathLookup: (cmd) => lookupOnPath(cmd),
+            envShell: defaultEnvShellDeps(),
             captureSpawn: defaultCaptureSpawn,
             onNote: (line) => process.stderr.write(`${line}
 `)
@@ -27401,7 +28083,7 @@ var validateCommand = defineCommand({
 });
 
 // src/commands/prepare.ts
-import { writeFile } from "node:fs/promises";
+import { writeFile as writeFile2 } from "node:fs/promises";
 var prepareCommand = defineCommand({
   meta: {
     name: "prepare",
@@ -27456,7 +28138,10 @@ var prepareCommand = defineCommand({
       type: "boolean",
       description: "Removed: has no effect. det never fetches the reducer from a package index."
     },
-    verbose: { type: "boolean", description: "Print reducer resolution to stderr." }
+    verbose: {
+      type: "boolean",
+      description: "Print reducer resolution (source, reader set, command, expected version) to stderr."
+    }
   },
   async run({ args }) {
     const color = process.stdout.isTTY && !process.env.NO_COLOR;
@@ -27489,7 +28174,7 @@ var prepareCommand = defineCommand({
       },
       {
         env: process.env,
-        pathLookup: (cmd) => lookupOnPath(cmd),
+        envShell: defaultEnvShellDeps(),
         captureSpawn: defaultCaptureSpawn,
         onNote: (line) => process.stderr.write(`${line}
 `)
@@ -27516,7 +28201,7 @@ var prepareCommand = defineCommand({
     if (outPath === "-") {
       process.stdout.write(outText);
     } else {
-      await writeFile(outPath, outText);
+      await writeFile2(outPath, outText);
       process.stderr.write(`wrote ${outPath} (${outcome.bytes} bytes)
 `);
     }
@@ -30846,12 +31531,12 @@ var Assembler = class _Assembler {
     return (this.stack.length >> 1) + (this.done ? 0 : 1);
   }
   get path() {
-    const path4 = [];
+    const path6 = [];
     for (let i = 0; i < this.stack.length; i += 2) {
       const key = this.stack[i + 1];
-      path4.push(key === null ? this.stack[i].length : key);
+      path6.push(key === null ? this.stack[i].length : key);
     }
-    return path4;
+    return path6;
   }
   dropToLevel(level) {
     if (level < this.depth) {
@@ -31652,30 +32337,30 @@ function parseFloat16(bytes) {
 }
 
 // ../../node_modules/hyparquet/src/schema.js
-function schemaTree(schema, rootIndex, path4) {
+function schemaTree(schema, rootIndex, path6) {
   const element = schema[rootIndex];
   const children = [];
   let count = 1;
   if (element.num_children) {
     while (children.length < element.num_children) {
       const childElement = schema[rootIndex + count];
-      const child = schemaTree(schema, rootIndex + count, [...path4, childElement.name]);
+      const child = schemaTree(schema, rootIndex + count, [...path6, childElement.name]);
       count += child.count;
       children.push(child);
     }
   }
-  return { count, element, children, path: path4 };
+  return { count, element, children, path: path6 };
 }
 function getSchemaPath(schema, name) {
   let tree = schemaTree(schema, 0, []);
-  const path4 = [tree];
+  const path6 = [tree];
   for (const part of name) {
     const child = tree.children.find((child2) => child2.element.name === part);
     if (!child) throw new Error(`parquet schema element not found: ${name}`);
-    path4.push(child);
+    path6.push(child);
     tree = child;
   }
-  return path4;
+  return path6;
 }
 function getPhysicalColumns(schemaTree2) {
   const columns = [];
@@ -32399,7 +33084,7 @@ function pathsNeededForFilter(filter) {
   return [...new Set(paths)];
 }
 function columnsNeededForFilter(filter) {
-  return [...new Set(pathsNeededForFilter(filter).map((path4) => path4.split(".")[0]))];
+  return [...new Set(pathsNeededForFilter(filter).map((path6) => path6.split(".")[0]))];
 }
 function matchFilter(record2, filter, strict = true) {
   if ("$and" in filter && Array.isArray(filter.$and)) {
@@ -32604,9 +33289,9 @@ function unionRanges(a, b) {
   }
   return out;
 }
-function resolve(record2, path4) {
+function resolve(record2, path6) {
   let value = record2;
-  for (const part of path4.split(".")) {
+  for (const part of path6.split(".")) {
     value = value?.[part];
   }
   return value;
@@ -33266,7 +33951,7 @@ function assembleLists(output2, definitionLevels, repetitionLevels, values, sche
   return output2;
 }
 function assembleNested(subcolumnData, schema, parsers, depth = 0) {
-  const path4 = schema.path.join(".");
+  const path6 = schema.path.join(".");
   const optional2 = schema.element.repetition_type === "OPTIONAL";
   const nextDepth = optional2 ? depth + 1 : depth;
   if (isListLike(schema)) {
@@ -33281,7 +33966,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const values = subcolumnData.get(subcolumn);
     if (!values) throw new Error("parquet list column missing values");
     if (optional2) flattenAtDepth(values, depth);
-    subcolumnData.set(path4, values);
+    subcolumnData.set(path6, values);
     subcolumnData.delete(subcolumn);
     return;
   }
@@ -33289,8 +33974,8 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const mapName = schema.children[0].element.name;
     assembleNested(subcolumnData, schema.children[0].children[0], parsers, nextDepth + 1);
     assembleNested(subcolumnData, schema.children[0].children[1], parsers, nextDepth + 1);
-    const keys = subcolumnData.get(`${path4}.${mapName}.key`);
-    const values = subcolumnData.get(`${path4}.${mapName}.value`);
+    const keys = subcolumnData.get(`${path6}.${mapName}.key`);
+    const values = subcolumnData.get(`${path6}.${mapName}.value`);
     if (!keys) throw new Error("parquet map column missing keys");
     if (!values) throw new Error("parquet map column missing values");
     if (keys.length !== values.length) {
@@ -33298,9 +33983,9 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     }
     const out = assembleMaps(keys, values, nextDepth);
     if (optional2) flattenAtDepth(out, depth);
-    subcolumnData.delete(`${path4}.${mapName}.key`);
-    subcolumnData.delete(`${path4}.${mapName}.value`);
-    subcolumnData.set(path4, out);
+    subcolumnData.delete(`${path6}.${mapName}.key`);
+    subcolumnData.delete(`${path6}.${mapName}.value`);
+    subcolumnData.set(path6, out);
     return;
   }
   if (schema.children.length) {
@@ -33320,7 +34005,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
       inverted = decodeVariantColumn(inverted, parsers);
     }
     if (optional2) flattenAtDepth(inverted, depth);
-    subcolumnData.set(path4, inverted);
+    subcolumnData.set(path6, inverted);
   }
 }
 function flattenAtDepth(arr, depth) {
@@ -34933,22 +35618,22 @@ function normalizeValidationContext(context) {
 }
 var ContextProvenancePathError = class extends Error {
   path;
-  constructor(path4) {
-    super(`unknown context_provenance path: "${path4}"`);
+  constructor(path6) {
+    super(`unknown context_provenance path: "${path6}"`);
     this.name = "ContextProvenancePathError";
-    this.path = path4;
+    this.path = path6;
   }
 };
 var ContextProvenanceConflictError = class extends Error {
   path;
   first_tag;
   conflicting_tag;
-  constructor(path4, firstTag, conflictingTag) {
+  constructor(path6, firstTag, conflictingTag) {
     super(
-      `conflicting context_provenance tags on path "${path4}": first "${firstTag}", conflicting "${conflictingTag}"`
+      `conflicting context_provenance tags on path "${path6}": first "${firstTag}", conflicting "${conflictingTag}"`
     );
     this.name = "ContextProvenanceConflictError";
-    this.path = path4;
+    this.path = path6;
     this.first_tag = firstTag;
     this.conflicting_tag = conflictingTag;
   }
@@ -37254,6 +37939,40 @@ var preflightCommand = defineCommand({
   }
 });
 
+// src/commands/reducer-install.ts
+var reducerInstallCommand = defineCommand({
+  meta: {
+    name: "install",
+    description: "Prepare the reader sets of the bundled reducer ahead of time (needs uv and network)."
+  },
+  args: {
+    readers: {
+      type: "string",
+      description: "Comma-separated reader sets: base, vtk, nastran, ansys, or all (base is always included)."
+    }
+  },
+  async run({ args }) {
+    const parsed = parseReaderSets(args.readers);
+    if (!parsed.ok) {
+      process.stderr.write(`Error: ${parsed.message}
+`);
+      process.exit(2);
+    }
+    const deps = defaultEnvShellDeps();
+    for (const set2 of parsed.sets) {
+      const r = await ensureReaderSet(set2, deps);
+      if (!r.ok) {
+        process.stderr.write(`Error: ${r.message}
+`);
+        process.exit(r.exit);
+      }
+      process.stdout.write(`${set2}: ${r.envDir}
+`);
+    }
+    process.exit(0);
+  }
+});
+
 // src/commands/get-report.ts
 var getReportCommand = defineCommand({
   meta: {
@@ -37444,7 +38163,7 @@ async function readSinglePipeLine(stdin) {
 import { setTimeout as delay2 } from "node:timers/promises";
 
 // src/device/device-flow.ts
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 
 // src/device/device-flow-core.ts
 var MIN_SLEEP_MS = 1e3;
@@ -38114,7 +38833,7 @@ function openBrowser(deps, href) {
   }
 }
 function spawnPlatformOpener(command, args) {
-  const child = spawn(command, [...args], { detached: true, stdio: "ignore" });
+  const child = spawn2(command, [...args], { detached: true, stdio: "ignore" });
   child.on("error", () => void 0);
   return child;
 }
@@ -38521,8 +39240,8 @@ function hasAnyMetaFlag(seen) {
 // src/cli.ts
 function loadVersion() {
   try {
-    const here = path3.dirname(fileURLToPath(import.meta.url));
-    const pkgPath = path3.resolve(here, "..", "package.json");
+    const here = path5.dirname(fileURLToPath2(import.meta.url));
+    const pkgPath = path5.resolve(here, "..", "package.json");
     const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
     return pkg.version ?? "0.0.0";
   } catch {
@@ -38541,6 +39260,15 @@ var authCommand = defineCommand({
     whoami: authWhoamiCommand
   }
 });
+var reducerCommand = defineCommand({
+  meta: {
+    name: "reducer",
+    description: "Manage the bundled deterministic-extract reducer."
+  },
+  subCommands: {
+    install: reducerInstallCommand
+  }
+});
 var main = defineCommand({
   meta: {
     name: "det",
@@ -38551,6 +39279,7 @@ var main = defineCommand({
     validate: validateCommand,
     extract: extractCommand,
     prepare: prepareCommand,
+    reducer: reducerCommand,
     preflight: preflightCommand,
     get: getCommand,
     auth: authCommand
@@ -38565,7 +39294,7 @@ function isCittyParserError(err) {
 function isEntrypoint() {
   if (!process.argv[1]) return false;
   try {
-    const realArgv = pathToFileURL(realpathSync(process.argv[1])).href;
+    const realArgv = pathToFileURL2(realpathSync(process.argv[1])).href;
     return import.meta.url === realArgv;
   } catch {
     return false;
