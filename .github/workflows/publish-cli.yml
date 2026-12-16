@@ -12,10 +12,17 @@ name: Publish CLI
 #
 # Publishes @deterministic-sh/cli to npm via Trusted Publishers OIDC. Runs in
 # the PUBLIC deterministic-sh/cli repo, which contains only the mirrored
-# distribution tree (dist/cli.js, package.json, README.md, LICENSE,
-# docs/trusted-keys.asc) — no monorepo, no workspaces, no lockfile, no
-# node_modules. There is nothing to build here: dist/cli.js arrives already
-# built and reviewed via the mirror from monorepo main.
+# distribution tree (dist/cli.js, the Python reducer wheel + constraints.txt
+# under dist/reducer/, package.json, README.md, LICENSE,
+# scripts/assert-tarball-allowlist.mjs, docs/trusted-keys.asc) — no monorepo,
+# no workspaces, no lockfile, no node_modules. There is nothing to build here:
+# dist/ arrives already built and reviewed via the mirror from monorepo main.
+#
+# scripts/assert-tarball-allowlist.mjs is the tarball gate: it allows exactly
+# the six package paths, opens the wheel with its own ZIP reader, checks the
+# wheel members and version against the bundled DETERMINISTIC_EXTRACT_VERSION,
+# and (--extract-wheel) writes the validated members out for gitleaks, which
+# does not look inside the wheel.
 #
 # Trigger: GitHub Release published. The `prepare` job is gated by a job-
 # level `if:` that skips cleanly when the tag isn't cli-v* (so non-CLI
@@ -147,6 +154,7 @@ jobs:
             echo "::error::--version printed $VERSION_PRINTED; package.json has $VERSION_PKG" >&2
             exit 1
           fi
+          node scripts/assert-tarball-allowlist.mjs --package-root .
           echo "dist validation ok"
 
       - name: Secret scan dist
@@ -171,7 +179,9 @@ jobs:
           tar -xzf gitleaks.tgz gitleaks
           chmod +x gitleaks
           ./gitleaks detect --source dist --config .gitleaks.toml --no-git --verbose --report-format json --report-path gitleaks-report.json
-          echo "gitleaks scan ok — no secrets found in dist"
+          node scripts/assert-tarball-allowlist.mjs --package-root . --extract-wheel wheel-members
+          ./gitleaks detect --source wheel-members --config .gitleaks.toml --no-git --verbose --report-format json --report-path gitleaks-wheel-report.json
+          echo "gitleaks scan ok — no secrets found in dist or the reducer wheel members"
 
       - name: Derive version + tarball name
         id: derive-version
@@ -219,7 +229,12 @@ jobs:
             const desc = { files: files.map(p => ({ path: p })) };
             require('fs').writeFileSync('cli-publish-payload/real-tarball-files.json', JSON.stringify([desc]));
           "
-          node scripts/assert-tarball-allowlist.mjs cli-publish-payload/real-tarball-files.json
+          # Inspect the real tarball's own dist (and so its wheel), not the checkout's.
+          mkdir cli-publish-payload/extracted
+          tar -xzf "cli-publish-payload/$TARBALL_NAME" -C cli-publish-payload/extracted
+          node scripts/assert-tarball-allowlist.mjs cli-publish-payload/real-tarball-files.json \
+            --package-root cli-publish-payload/extracted/package
+          rm -rf cli-publish-payload/extracted
           sha256sum "cli-publish-payload/$TARBALL_NAME" | awk '{print $1}' > cli-publish-payload/tarball-sha256.txt
           echo "tarball SHA-256: $(cat cli-publish-payload/tarball-sha256.txt)"
           cp pack.json cli-publish-payload/pack.json
@@ -279,9 +294,12 @@ jobs:
             echo "::error::tarball SHA-256 mismatch: $ACTUAL_SHA vs $EXPECTED_SHA" >&2
             exit 1
           fi
-          node scripts/assert-tarball-allowlist.mjs cli-publish-payload/pack.json
-          tar -xzf "$TARBALL" -C cli-publish-payload package/package.json
-          TARBALL_VERSION=$(node -p "require('./cli-publish-payload/package/package.json').version")
+          # Inspect the downloaded tarball's own dist (and so its wheel).
+          mkdir cli-publish-payload/verify
+          tar -xzf "$TARBALL" -C cli-publish-payload/verify
+          node scripts/assert-tarball-allowlist.mjs cli-publish-payload/pack.json \
+            --package-root cli-publish-payload/verify/package
+          TARBALL_VERSION=$(node -p "require('./cli-publish-payload/verify/package/package.json').version")
           if [ "$TARBALL_VERSION" != "$EXPECTED_VERSION" ]; then
             echo "::error::tarball package.json version $TARBALL_VERSION does not match expected $EXPECTED_VERSION" >&2
             exit 1
