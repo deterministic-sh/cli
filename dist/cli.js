@@ -25781,28 +25781,26 @@ var ReducerResolutionError = class extends Error {
     this.kind = kind;
   }
 };
-function uvxOptedIn(deps) {
-  return deps.allowUvxFlag || deps.env.DETERMINISTIC_EXTRACT_ALLOW_UVX === "1";
+var RETIRED_UVX_MESSAGE = "--allow-uvx and DETERMINISTIC_EXTRACT_ALLOW_UVX were removed: det no longer fetches the reducer from a package index.";
+function retiredUvxRequested(env, flag) {
+  return flag || Boolean(env.DETERMINISTIC_EXTRACT_ALLOW_UVX);
+}
+function retiredUvxNote(source) {
+  return `note: --allow-uvx / DETERMINISTIC_EXTRACT_ALLOW_UVX was removed and has no effect; using the reducer from ${source}.`;
 }
 function resolveReducer(deps) {
   const bin = deps.env.DETERMINISTIC_EXTRACT_BIN;
   if (bin) {
-    return { source: "env", command: bin, prefixArgs: [] };
+    return { source: "env", command: bin };
   }
   const onPath = deps.pathLookup(REDUCER_PACKAGE);
   if (onPath) {
-    return { source: "path", command: onPath, prefixArgs: [] };
+    return { source: "path", command: onPath };
   }
-  if (uvxOptedIn(deps)) {
-    return {
-      source: "uvx",
-      command: "uvx",
-      prefixArgs: [`${REDUCER_PACKAGE}==${DETERMINISTIC_EXTRACT_VERSION}`]
-    };
-  }
+  const retired = retiredUvxRequested(deps.env, deps.retiredUvxFlag ?? false);
   throw new ReducerResolutionError(
     "not_found",
-    `reducer "${REDUCER_PACKAGE}" not found. deterministic-extract is not yet publicly distributed (pending EPIC #668). Use an existing installation via DETERMINISTIC_EXTRACT_BIN=<path>, request design-partner access, or see https://deterministic.sh/docs/cli/extract/. The pinned uvx fallback remains opt-in with --allow-uvx / DETERMINISTIC_EXTRACT_ALLOW_UVX=1 and is unavailable until publication.`
+    `reducer "${REDUCER_PACKAGE}" not found. deterministic-extract is not yet publicly distributed (pending EPIC #668). Use an existing installation via DETERMINISTIC_EXTRACT_BIN=<path>, request design-partner access, or see https://deterministic.sh/docs/cli/extract/.` + (retired ? ` ${RETIRED_UVX_MESSAGE}` : "")
   );
 }
 function mapReducerExit(code, signal) {
@@ -25812,7 +25810,6 @@ function mapReducerExit(code, signal) {
   return 4;
 }
 function runReducer(resolution, reducerArgs, spawn2) {
-  const argv = [...resolution.prefixArgs, ...reducerArgs];
   return new Promise((resolve2) => {
     let settled = false;
     const finish = (code) => {
@@ -25820,14 +25817,13 @@ function runReducer(resolution, reducerArgs, spawn2) {
       settled = true;
       resolve2(code);
     };
-    const child = spawn2(resolution.command, argv);
+    const child = spawn2(resolution.command, reducerArgs);
     child.on("error", (err) => finish(err.code === "ENOENT" ? 2 : 4));
     child.on("exit", (code, signal) => finish(mapReducerExit(code, signal)));
   });
 }
 var DEFAULT_MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
 function runReducerCapture(resolution, reducerArgs, spawn2, maxBytes = DEFAULT_MAX_CAPTURE_BYTES) {
-  const argv = [...resolution.prefixArgs, ...reducerArgs];
   return new Promise((resolve2) => {
     let settled = false;
     const chunks = [];
@@ -25838,7 +25834,7 @@ function runReducerCapture(resolution, reducerArgs, spawn2, maxBytes = DEFAULT_M
       settled = true;
       resolve2({ exit, stdout: Buffer.concat(chunks).toString("utf8"), overflow });
     };
-    const child = spawn2(resolution.command, argv);
+    const child = spawn2(resolution.command, reducerArgs);
     child.stdout?.on("data", (chunk) => {
       if (overflow) return;
       const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
@@ -26211,7 +26207,7 @@ var extractCommand = defineCommand({
     ...mapdlFlagDefinitions,
     "allow-uvx": {
       type: "boolean",
-      description: "Opt in to fetching the pinned reducer via uvx if not on PATH (supply-chain: fetches from PyPI)."
+      description: "Removed: has no effect. det never fetches the reducer from a package index."
     },
     verbose: {
       type: "boolean",
@@ -26243,8 +26239,8 @@ var extractCommand = defineCommand({
     try {
       resolution = resolveReducer({
         env: process.env,
-        allowUvxFlag: args["allow-uvx"],
-        pathLookup: (cmd) => lookupOnPath(cmd)
+        pathLookup: (cmd) => lookupOnPath(cmd),
+        retiredUvxFlag: args["allow-uvx"]
       });
     } catch (err) {
       if (err instanceof ReducerResolutionError) {
@@ -26260,11 +26256,9 @@ var extractCommand = defineCommand({
 `
       );
     }
-    if (resolution.source === "uvx") {
-      process.stderr.write(
-        `note: fetching + running ${resolution.prefixArgs[0]} via uvx (PyPI fetch; provenance pending #668).
-`
-      );
+    if (retiredUvxRequested(process.env, args["allow-uvx"])) {
+      process.stderr.write(`${retiredUvxNote(resolution.source)}
+`);
     }
     const exit = await runReducer(resolution, built.argv, defaultSpawn);
     process.exit(exit);
@@ -26512,8 +26506,8 @@ async function runPrepare(args, deps) {
   try {
     resolution = resolveReducer({
       env: deps.env,
-      allowUvxFlag: args.allowUvx ?? false,
-      pathLookup: deps.pathLookup
+      pathLookup: deps.pathLookup,
+      retiredUvxFlag: args.allowUvx ?? false
     });
   } catch (err) {
     if (err instanceof ReducerResolutionError) return { ok: false, exit: 2, message: err.message };
@@ -26521,10 +26515,8 @@ async function runPrepare(args, deps) {
   }
   if (args.verbose)
     deps.onNote?.(`reducer: source=${resolution.source} command=${resolution.command}`);
-  if (resolution.source === "uvx") {
-    deps.onNote?.(
-      `note: fetching + running ${resolution.prefixArgs[0]} via uvx (PyPI fetch; provenance pending #668).`
-    );
+  if (retiredUvxRequested(deps.env, args.allowUvx ?? false)) {
+    deps.onNote?.(retiredUvxNote(resolution.source));
   }
   const maxCapture = Math.min(DEFAULT_MAX_CAPTURE_BYTES, Math.max(bodyCap * 8, 16 * 1024 * 1024));
   const run = await runReducerCapture(resolution, built.argv, deps.captureSpawn, maxCapture);
@@ -27170,7 +27162,7 @@ var validateCommand = defineCommand({
     },
     "allow-uvx": {
       type: "boolean",
-      description: "[--from-extract] opt in to the pinned uvx reducer fetch."
+      description: "[--from-extract] Removed: has no effect. det never fetches the reducer from a package index."
     },
     domain: { type: "string", description: "Override domain (required with --from-extract)." },
     mode: { type: "string", description: "Override mode (instant|flag|gate)." },
@@ -27460,7 +27452,10 @@ var prepareCommand = defineCommand({
       type: "string",
       description: "Evidence item purpose (EVIDENCE_PURPOSES vocabulary); required when the reducer output carries a run_manifest."
     },
-    "allow-uvx": { type: "boolean", description: "Opt in to the pinned uvx reducer fetch (PyPI)." },
+    "allow-uvx": {
+      type: "boolean",
+      description: "Removed: has no effect. det never fetches the reducer from a package index."
+    },
     verbose: { type: "boolean", description: "Print reducer resolution to stderr." }
   },
   async run({ args }) {
