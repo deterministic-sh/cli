@@ -26174,8 +26174,11 @@ var DETECT_PROGRAM = [
   "except Exception:",
   '    print("unknown")'
 ].join("\n");
-function detectArgv(input2) {
-  return ["-I", "-c", DETECT_PROGRAM, input2];
+function pythonFlags(platform) {
+  return platform === "win32" ? ["-I", "-X", "utf8"] : ["-I"];
+}
+function detectArgv(input2, platform = process.platform) {
+  return [...pythonFlags(platform), "-c", DETECT_PROGRAM, input2];
 }
 var DETECT_MAX_BYTES = 4096;
 var DETECT_LABEL = /^[a-z0-9_]{1,64}$/;
@@ -26224,8 +26227,9 @@ function readyNotice(set2, seconds) {
   return `det: ${set2} readers ready (${seconds.toFixed(1)} s)`;
 }
 var UV_INSTALL_URL = "https://docs.astral.sh/uv/getting-started/installation/";
-function uvMissingMessage() {
-  return `det needs uv to run the bundled reducer. Install it from ${UV_INSTALL_URL} (for example \`curl -LsSf https://astral.sh/uv/install.sh | sh\` or \`brew install uv\`), then retry.`;
+function uvMissingMessage(platform = process.platform) {
+  const example = platform === "win32" ? "`winget install --id=astral-sh.uv -e`" : "`curl -LsSf https://astral.sh/uv/install.sh | sh` or `brew install uv`";
+  return `det needs uv to run the bundled reducer. Install it from ${UV_INSTALL_URL} (for example ${example}), then retry.`;
 }
 var NO_PREBUILT = /no usable\s+wheels|building from source is disabled|building source distributions is disabled|no wheels with a matching platform tag/i;
 function looksLikeNoPrebuilt(uvOutput) {
@@ -26253,17 +26257,20 @@ import { spawn } from "node:child_process";
 import { createHash as createHash2, randomBytes } from "node:crypto";
 import { access, mkdir as mkdir2, readFile as readFile2, rename as rename2, rm, writeFile } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
+import { setTimeout as delay2 } from "node:timers/promises";
 import path4 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/subprocess/path-lookup.ts
 import { statSync, constants as fsConstants2, accessSync } from "node:fs";
 import path3 from "node:path";
-function lookupOnPath(command, env = process.env) {
+function lookupOnPath(command, env = process.env, opts = {}) {
+  const platform = opts.platform ?? process.platform;
+  const win = platform === "win32";
   const rawPath = env.PATH ?? "";
   if (!rawPath) return null;
-  const dirs = rawPath.split(path3.delimiter).filter(Boolean);
-  const exts = process.platform === "win32" ? (env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";").filter(Boolean) : [""];
+  const dirs = rawPath.split(win ? ";" : ":").map((dir) => win ? dir.replace(/^"(.*)"$/, "$1") : dir).filter(Boolean);
+  const exts = win ? opts.exts ?? (env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";").filter(Boolean) : [""];
   for (const dir of dirs) {
     for (const ext of exts) {
       const candidate = path3.join(dir, command + ext);
@@ -26280,6 +26287,26 @@ function lookupOnPath(command, env = process.env) {
 
 // src/subprocess/reducer-env-shell.ts
 var MARKER = ".det-reducer.json";
+var RM_OPTS = { recursive: true, force: true, maxRetries: 3 };
+var POINTER_RENAME_ATTEMPTS = 10;
+var POINTER_RENAME_BACKOFF_MS = 50;
+var WINDOWS_BUSY_CODES = /* @__PURE__ */ new Set(["EPERM", "EACCES", "EBUSY"]);
+function uvLookupOptions(platform) {
+  return platform === "win32" ? { platform, exts: [".EXE"] } : { platform };
+}
+async function publishPointer(from, to, deps) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await deps.fs.rename(from, to);
+      return;
+    } catch (err) {
+      const code = err.code;
+      const retry = deps.platform === "win32" && code !== void 0 && WINDOWS_BUSY_CODES.has(code) && attempt < POINTER_RENAME_ATTEMPTS;
+      if (!retry) throw err;
+      await deps.sleep(POINTER_RENAME_BACKOFF_MS * attempt);
+    }
+  }
+}
 var sha256Hex = (data) => createHash2("sha256").update(data).digest("hex");
 function errorMessage(err) {
   return err instanceof Error ? err.message : String(err);
@@ -26322,12 +26349,12 @@ async function ensureReaderSet(set2, deps) {
   const existing = await readyFromPointer();
   if (existing) return ready(existing, false);
   const uv = deps.lookupUv();
-  if (!uv) return { ok: false, exit: 2, message: uvMissingMessage() };
+  if (!uv) return { ok: false, exit: 2, message: uvMissingMessage(deps.platform) };
   deps.stderr(firstUseNotice(set2, DETERMINISTIC_EXTRACT_VERSION));
   const started = deps.now();
   const envDir = path4.join(setDir, `env-${deps.random()}`);
   const failed = async (message) => {
-    await fs.rm(envDir, { recursive: true, force: true });
+    await fs.rm(envDir, RM_OPTS);
     return { ok: false, exit: 4, message };
   };
   const uvFailed = (r) => failed(prepareFailureMessage(set2, r.code, r.tail, deps.platform, deps.arch));
@@ -26346,7 +26373,7 @@ async function ensureReaderSet(set2, deps) {
         root
       );
     } finally {
-      await fs.rm(requirements, { recursive: true, force: true });
+      await fs.rm(requirements, RM_OPTS);
     }
     if (install.code !== 0) return await uvFailed(install);
     await fs.writeFile(path4.join(envDir, MARKER), JSON.stringify(expected2));
@@ -26355,14 +26382,14 @@ async function ensureReaderSet(set2, deps) {
   }
   const winner = await readyFromPointer();
   if (winner && winner !== envDir) {
-    await fs.rm(envDir, { recursive: true, force: true });
+    await fs.rm(envDir, RM_OPTS);
   } else {
     const tmp = path4.join(setDir, `current.tmp-${deps.random()}`);
     try {
       await fs.writeFile(tmp, path4.basename(envDir));
-      await fs.rename(tmp, pointer);
+      await publishPointer(tmp, pointer, deps);
     } catch (err) {
-      await fs.rm(tmp, { recursive: true, force: true });
+      await fs.rm(tmp, RM_OPTS);
       return {
         ok: false,
         exit: 4,
@@ -26374,7 +26401,7 @@ async function ensureReaderSet(set2, deps) {
   return ready(winner ?? envDir, true);
 }
 async function detectReaderSet(input2, basePython, deps) {
-  const r = await deps.runDetect(basePython, detectArgv(input2));
+  const r = await deps.runDetect(basePython, detectArgv(input2, deps.platform));
   return readerSetForLabel(parseDetectOutput(r.code, r.stdout));
 }
 function runUv(uv, args, cwd) {
@@ -26435,7 +26462,7 @@ function defaultEnvShellDeps() {
     homedir: homedir2(),
     // Bundled into dist/cli.js, so this is the directory holding cli.js.
     cliDir: path4.dirname(fileURLToPath(import.meta.url)),
-    lookupUv: () => lookupOnPath("uv"),
+    lookupUv: () => lookupOnPath("uv", process.env, uvLookupOptions(process.platform)),
     fs: {
       readFile: (p) => readFile2(p),
       writeFile: (p, d2) => writeFile(p, d2),
@@ -26453,13 +26480,16 @@ function defaultEnvShellDeps() {
     runDetect,
     stderr: (line) => process.stderr.write(`${line}
 `),
+    sleep: (ms2) => delay2(ms2),
     random: () => randomBytes(8).toString("hex"),
     now: () => Date.now()
   };
 }
 
 // src/subprocess/reducer.ts
-var BUNDLED_ARGS = ["-I", "-m", "deterministic_extract.cli"];
+function bundledArgs(platform) {
+  return [...pythonFlags(platform), "-m", "deterministic_extract.cli"];
+}
 var ReducerResolutionError = class extends Error {
   kind;
   exit;
@@ -26498,7 +26528,12 @@ async function resolveReducerForInput(input2, deps) {
   const base = await prepare("base");
   const readerSet = await detectReaderSet(input2, base.python, deps.envShell);
   const env = readerSet === "base" ? base : await prepare(readerSet);
-  return { source: "bundled", command: env.python, args: BUNDLED_ARGS, readerSet };
+  return {
+    source: "bundled",
+    command: env.python,
+    args: bundledArgs(deps.envShell.platform),
+    readerSet
+  };
 }
 function mapReducerExit(code, signal) {
   if (signal !== null) return 4;
@@ -28102,9 +28137,9 @@ var validateCommand = defineCommand({
           });
           data = result2.data ? parseJson(result2.data) : void 0;
         } catch (err) {
-          const delay4 = nextRetryDelayMs({ kind: "network", error: err }, retries);
-          if (delay4 === null) throw err;
-          await sleep(delay4);
+          const delay5 = nextRetryDelayMs({ kind: "network", error: err }, retries);
+          if (delay5 === null) throw err;
+          await sleep(delay5);
           retries += 1;
           continue;
         }
@@ -28112,7 +28147,7 @@ var validateCommand = defineCommand({
         const { response: response2 } = result2;
         const bodyText = getErrorBodyText(response2) ?? "";
         const cli = decodeError({ status: response2.status, headers: response2.headers, bodyText });
-        const delay3 = nextRetryDelayMs(
+        const delay4 = nextRetryDelayMs(
           {
             kind: "http",
             status: response2.status,
@@ -28121,11 +28156,11 @@ var validateCommand = defineCommand({
           },
           retries
         );
-        if (delay3 === null) {
+        if (delay4 === null) {
           process.stderr.write(renderError(cli, { color }));
           process.exit(exitCodeForError(cli));
         }
-        await sleep(delay3);
+        await sleep(delay4);
         retries += 1;
       }
       const { response } = result2;
@@ -38337,7 +38372,7 @@ async function readSinglePipeLine(stdin) {
 }
 
 // src/commands/auth-signup.ts
-import { setTimeout as delay2 } from "node:timers/promises";
+import { setTimeout as delay3 } from "node:timers/promises";
 
 // src/device/device-flow.ts
 import { spawn as spawn2 } from "node:child_process";
@@ -39087,7 +39122,7 @@ function nodeDeviceFlowDeps() {
     // `node:timers/promises` already rejects with an AbortError when the signal
     // fires, which is exactly the wake-up semantics the flow's signal path needs.
     sleep: async (ms2, signal) => {
-      await delay2(ms2, void 0, signal ? { signal } : void 0);
+      await delay3(ms2, void 0, signal ? { signal } : void 0);
     },
     // Monotonic (a backward wall-clock adjustment must not extend polling, D3/AC18)
     // and floored to whole milliseconds: the seam is integer-ms by contract (§2.3),

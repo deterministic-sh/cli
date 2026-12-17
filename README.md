@@ -38,7 +38,9 @@ first use of a format downloads Python 3.11 and the reader packages it needs
 `det reducer install --readers all` downloads everything ahead of time.
 
 Supported on Linux (x86_64 and arm64, glibc) and macOS (arm64 and x86_64). Linux
-arm64 cannot read ANSYS RST/RTH files. Extraction does not support Windows yet.
+arm64 cannot read ANSYS RST/RTH files. Windows x86_64 is supported from the next
+release after 0.0.1-alpha.7 (install uv there with `winget install --id=astral-sh.uv -e`);
+0.0.1-alpha.7 does not support Windows. Windows on ARM is not supported.
 
 ## About this repository
 
