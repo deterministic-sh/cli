@@ -26845,6 +26845,35 @@ function buildReducerArgs(args) {
   if (args.runId !== void 0) argv.push("--run-id", args.runId);
   return { ok: true, argv };
 }
+var inspectExcludedKeys = [
+  "out",
+  "emit",
+  "fields",
+  "surface",
+  "allSurfaces",
+  "probe",
+  "probeTo",
+  "resolution",
+  "solver",
+  "solverVersion",
+  "runId",
+  ...nastranFamilyKeys.op2,
+  ...nastranFamilyKeys.f06,
+  ...mapdlFamilyKeys
+];
+function buildInspectArgs(args) {
+  if (!args.inspect) {
+    return { ok: false, message: "--json is only valid with --inspect" };
+  }
+  const offender = inspectExcludedKeys.find((key) => args[key] !== void 0 && args[key] !== false);
+  if (offender !== void 0) {
+    const flag = offender.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    return { ok: false, message: `--inspect cannot be combined with --${flag}` };
+  }
+  const argv = [args.input, "--inspect"];
+  if (args.json) argv.push("--json");
+  return { ok: true, argv };
+}
 var extractCommand = defineCommand({
   meta: {
     name: "extract",
@@ -26880,6 +26909,14 @@ var extractCommand = defineCommand({
     },
     ...nastranFlagDefinitions,
     ...mapdlFlagDefinitions,
+    inspect: {
+      type: "boolean",
+      description: "List what the file contains (results, subcases/sets, surfaces, fields, needed declarations) without extracting."
+    },
+    json: {
+      type: "boolean",
+      description: "With --inspect: print the versioned JSON report."
+    },
     "allow-uvx": {
       type: "boolean",
       description: "Removed: has no effect. det never fetches the reducer from a package index."
@@ -26890,7 +26927,7 @@ var extractCommand = defineCommand({
     }
   },
   async run({ args }) {
-    const built = buildReducerArgs({
+    const reducerArgs = {
       input: args.input,
       out: args.out,
       surface: args.surface,
@@ -26904,7 +26941,12 @@ var extractCommand = defineCommand({
       runId: args["run-id"],
       ...readNastranReducerArgs(args),
       ...readMapdlReducerArgs(args)
-    });
+    };
+    const built = args.inspect || args.json ? buildInspectArgs({
+      ...reducerArgs,
+      inspect: args.inspect,
+      json: args.json
+    }) : buildReducerArgs(reducerArgs);
     if (!built.ok) {
       process.stderr.write(`Error: ${built.message}
 `);
