@@ -127,78 +127,6 @@ var init_limits = __esm({
   }
 });
 
-// ../../node_modules/picocolors/picocolors.js
-var require_picocolors = __commonJS({
-  "../../node_modules/picocolors/picocolors.js"(exports, module) {
-    var p = process || {};
-    var argv = p.argv || [];
-    var env = p.env || {};
-    var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open4, close, replace = open4) => (input2) => {
-      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
-      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
-    };
-    var replaceClose = (string4, close, replace, index) => {
-      let result2 = "", cursor = 0;
-      do {
-        result2 += string4.substring(cursor, index) + replace;
-        cursor = index + close.length;
-        index = string4.indexOf(close, cursor);
-      } while (~index);
-      return result2 + string4.substring(cursor);
-    };
-    var createColors2 = (enabled = isColorSupported) => {
-      let f = enabled ? formatter : () => String;
-      return {
-        isColorSupported: enabled,
-        reset: f("\x1B[0m", "\x1B[0m"),
-        bold: f("\x1B[1m", "\x1B[22m", "\x1B[22m\x1B[1m"),
-        dim: f("\x1B[2m", "\x1B[22m", "\x1B[22m\x1B[2m"),
-        italic: f("\x1B[3m", "\x1B[23m"),
-        underline: f("\x1B[4m", "\x1B[24m"),
-        inverse: f("\x1B[7m", "\x1B[27m"),
-        hidden: f("\x1B[8m", "\x1B[28m"),
-        strikethrough: f("\x1B[9m", "\x1B[29m"),
-        black: f("\x1B[30m", "\x1B[39m"),
-        red: f("\x1B[31m", "\x1B[39m"),
-        green: f("\x1B[32m", "\x1B[39m"),
-        yellow: f("\x1B[33m", "\x1B[39m"),
-        blue: f("\x1B[34m", "\x1B[39m"),
-        magenta: f("\x1B[35m", "\x1B[39m"),
-        cyan: f("\x1B[36m", "\x1B[39m"),
-        white: f("\x1B[37m", "\x1B[39m"),
-        gray: f("\x1B[90m", "\x1B[39m"),
-        bgBlack: f("\x1B[40m", "\x1B[49m"),
-        bgRed: f("\x1B[41m", "\x1B[49m"),
-        bgGreen: f("\x1B[42m", "\x1B[49m"),
-        bgYellow: f("\x1B[43m", "\x1B[49m"),
-        bgBlue: f("\x1B[44m", "\x1B[49m"),
-        bgMagenta: f("\x1B[45m", "\x1B[49m"),
-        bgCyan: f("\x1B[46m", "\x1B[49m"),
-        bgWhite: f("\x1B[47m", "\x1B[49m"),
-        blackBright: f("\x1B[90m", "\x1B[39m"),
-        redBright: f("\x1B[91m", "\x1B[39m"),
-        greenBright: f("\x1B[92m", "\x1B[39m"),
-        yellowBright: f("\x1B[93m", "\x1B[39m"),
-        blueBright: f("\x1B[94m", "\x1B[39m"),
-        magentaBright: f("\x1B[95m", "\x1B[39m"),
-        cyanBright: f("\x1B[96m", "\x1B[39m"),
-        whiteBright: f("\x1B[97m", "\x1B[39m"),
-        bgBlackBright: f("\x1B[100m", "\x1B[49m"),
-        bgRedBright: f("\x1B[101m", "\x1B[49m"),
-        bgGreenBright: f("\x1B[102m", "\x1B[49m"),
-        bgYellowBright: f("\x1B[103m", "\x1B[49m"),
-        bgBlueBright: f("\x1B[104m", "\x1B[49m"),
-        bgMagentaBright: f("\x1B[105m", "\x1B[49m"),
-        bgCyanBright: f("\x1B[106m", "\x1B[49m"),
-        bgWhiteBright: f("\x1B[107m", "\x1B[49m")
-      };
-    };
-    module.exports = createColors2();
-    module.exports.createColors = createColors2;
-  }
-});
-
 // ../../node_modules/@fast-csv/format/build/src/FormatterOptions.js
 var require_FormatterOptions = __commonJS({
   "../../node_modules/@fast-csv/format/build/src/FormatterOptions.js"(exports) {
@@ -299,8 +227,8 @@ var require_FieldFormatter = __commonJS({
         return preparedField;
       }
       quoteField(field) {
-        const { quote } = this.formatterOptions;
-        return `${quote}${field}${quote}`;
+        const { quote: quote2 } = this.formatterOptions;
+        return `${quote2}${field}${quote2}`;
       }
     };
     exports.FieldFormatter = FieldFormatter;
@@ -2326,6 +2254,78 @@ var init_hdf5 = __esm({
     PATH_MAX_COMPONENT = 256;
     RESERVED_COMPONENTS = /* @__PURE__ */ new Set(["..", ".", "__proto__", "constructor", "prototype"]);
     parseCounter = 0;
+  }
+});
+
+// ../../node_modules/picocolors/picocolors.js
+var require_picocolors = __commonJS({
+  "../../node_modules/picocolors/picocolors.js"(exports, module) {
+    var p = process || {};
+    var argv = p.argv || [];
+    var env = p.env || {};
+    var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
+    var formatter = (open4, close, replace = open4) => (input2) => {
+      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
+      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
+    };
+    var replaceClose = (string4, close, replace, index) => {
+      let result2 = "", cursor = 0;
+      do {
+        result2 += string4.substring(cursor, index) + replace;
+        cursor = index + close.length;
+        index = string4.indexOf(close, cursor);
+      } while (~index);
+      return result2 + string4.substring(cursor);
+    };
+    var createColors2 = (enabled = isColorSupported) => {
+      let f = enabled ? formatter : () => String;
+      return {
+        isColorSupported: enabled,
+        reset: f("\x1B[0m", "\x1B[0m"),
+        bold: f("\x1B[1m", "\x1B[22m", "\x1B[22m\x1B[1m"),
+        dim: f("\x1B[2m", "\x1B[22m", "\x1B[22m\x1B[2m"),
+        italic: f("\x1B[3m", "\x1B[23m"),
+        underline: f("\x1B[4m", "\x1B[24m"),
+        inverse: f("\x1B[7m", "\x1B[27m"),
+        hidden: f("\x1B[8m", "\x1B[28m"),
+        strikethrough: f("\x1B[9m", "\x1B[29m"),
+        black: f("\x1B[30m", "\x1B[39m"),
+        red: f("\x1B[31m", "\x1B[39m"),
+        green: f("\x1B[32m", "\x1B[39m"),
+        yellow: f("\x1B[33m", "\x1B[39m"),
+        blue: f("\x1B[34m", "\x1B[39m"),
+        magenta: f("\x1B[35m", "\x1B[39m"),
+        cyan: f("\x1B[36m", "\x1B[39m"),
+        white: f("\x1B[37m", "\x1B[39m"),
+        gray: f("\x1B[90m", "\x1B[39m"),
+        bgBlack: f("\x1B[40m", "\x1B[49m"),
+        bgRed: f("\x1B[41m", "\x1B[49m"),
+        bgGreen: f("\x1B[42m", "\x1B[49m"),
+        bgYellow: f("\x1B[43m", "\x1B[49m"),
+        bgBlue: f("\x1B[44m", "\x1B[49m"),
+        bgMagenta: f("\x1B[45m", "\x1B[49m"),
+        bgCyan: f("\x1B[46m", "\x1B[49m"),
+        bgWhite: f("\x1B[47m", "\x1B[49m"),
+        blackBright: f("\x1B[90m", "\x1B[39m"),
+        redBright: f("\x1B[91m", "\x1B[39m"),
+        greenBright: f("\x1B[92m", "\x1B[39m"),
+        yellowBright: f("\x1B[93m", "\x1B[39m"),
+        blueBright: f("\x1B[94m", "\x1B[39m"),
+        magentaBright: f("\x1B[95m", "\x1B[39m"),
+        cyanBright: f("\x1B[96m", "\x1B[39m"),
+        whiteBright: f("\x1B[97m", "\x1B[39m"),
+        bgBlackBright: f("\x1B[100m", "\x1B[49m"),
+        bgRedBright: f("\x1B[101m", "\x1B[49m"),
+        bgGreenBright: f("\x1B[102m", "\x1B[49m"),
+        bgYellowBright: f("\x1B[103m", "\x1B[49m"),
+        bgBlueBright: f("\x1B[104m", "\x1B[49m"),
+        bgMagentaBright: f("\x1B[105m", "\x1B[49m"),
+        bgCyanBright: f("\x1B[106m", "\x1B[49m"),
+        bgWhiteBright: f("\x1B[107m", "\x1B[49m")
+      };
+    };
+    module.exports = createColors2();
+    module.exports.createColors = createColors2;
   }
 });
 
@@ -27188,6 +27188,7 @@ function assembleBundle(input2) {
   if (input2.reducer.run_manifest !== void 0) {
     bundle.run_manifest = bindRunManifest(input2.reducer.run_manifest, evidenceId);
   }
+  if (input2.userCheckOverrides !== void 0) bundle.user_check_overrides = input2.userCheckOverrides;
   return { ok: true, bundle };
 }
 function bindRunManifest(extractManifest, evidenceId) {
@@ -27199,1585 +27200,6 @@ function bindRunManifest(extractManifest, evidenceId) {
   return { ...rest, artifacts: [boundArtifact] };
 }
 
-// src/input/prepare-bundle.ts
-init_limits();
-var DEFAULT_BODY_CAP_BYTES = 2 * 1024 * 1024;
-var BODY_CAP_GUIDANCE = `The default --body-cap is the Free plan's request cap; pass your plan's cap in bytes (Free 2097152, Team 4194304, Scale 10485760), for example --body-cap 4194304. Each inline evidence item is also limited to ${MAX_INLINE_EVIDENCE_VALUE_BYTES / (1024 * 1024)} MiB on every plan. Reduce the extract (coarser --surface, fewer --fields, or a --probe line).`;
-function parseKeyVals(raw, flag) {
-  const map2 = {};
-  if (!raw) return { ok: true, map: map2 };
-  for (const pair of raw.split(",")) {
-    const trimmed = pair.trim();
-    if (trimmed === "") continue;
-    const eq = trimmed.indexOf("=");
-    if (eq <= 0) {
-      return { ok: false, message: `${flag} entry "${trimmed}" must be key=value` };
-    }
-    map2[trimmed.slice(0, eq)] = trimmed.slice(eq + 1);
-  }
-  return { ok: true, map: map2 };
-}
-function serializedByteLength(bundle) {
-  return new TextEncoder().encode(JSON.stringify(bundle)).byteLength;
-}
-async function runPrepare(args, deps) {
-  if (!args.domain) return { ok: false, exit: 2, message: "missing required --domain <domain>" };
-  if (args.kind !== void 0 && args.kind !== "table" && args.kind !== "series") {
-    return { ok: false, exit: 2, message: '--kind must be "table" or "series"' };
-  }
-  const roles = parseKeyVals(args.roles, "--roles");
-  if (!roles.ok) return { ok: false, exit: 2, message: roles.message };
-  const units = parseKeyVals(args.units, "--units");
-  if (!units.ok) return { ok: false, exit: 2, message: units.message };
-  let bodyCap = DEFAULT_BODY_CAP_BYTES;
-  if (args.bodyCap !== void 0) {
-    const parsed = Number(args.bodyCap);
-    if (!Number.isInteger(parsed) || parsed <= 0) {
-      return { ok: false, exit: 2, message: "--body-cap must be a positive integer (bytes)" };
-    }
-    bodyCap = parsed;
-  }
-  const built = buildReducerArgs({
-    ...pickNastranReducerArgs(args),
-    ...pickMapdlReducerArgs(args),
-    input: args.input,
-    out: "-",
-    emit: "evidence-json",
-    surface: args.surface,
-    allSurfaces: args.allSurfaces,
-    probe: args.probe,
-    probeTo: args.probeTo,
-    resolution: args.resolution,
-    fields: args.fields,
-    solver: args.solver,
-    solverVersion: args.solverVersion,
-    runId: args.runId,
-    noModeMessage: args.noModeMessage
-  });
-  if (!built.ok) return { ok: false, exit: 2, message: built.message };
-  let resolution;
-  try {
-    resolution = await resolveReducerForInput(args.input, {
-      env: deps.env,
-      envShell: deps.envShell,
-      retiredUvxFlag: args.allowUvx ?? false
-    });
-  } catch (err) {
-    if (err instanceof ReducerResolutionError)
-      return { ok: false, exit: err.exit, message: err.message };
-    throw err;
-  }
-  if (args.verbose) deps.onNote?.(describeResolution(resolution));
-  if (retiredUvxRequested(deps.env, args.allowUvx ?? false)) {
-    deps.onNote?.(retiredUvxNote(resolution.source));
-  }
-  const maxCapture = Math.min(DEFAULT_MAX_CAPTURE_BYTES, Math.max(bodyCap * 8, 16 * 1024 * 1024));
-  const run = await runReducerCapture(resolution, built.argv, deps.captureSpawn, maxCapture);
-  if (run.exit !== 0) {
-    if (run.exit === 2 && resolution.source === "env")
-      deps.onNote?.(overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION));
-    return { ok: false, exit: run.exit };
-  }
-  if (run.overflow) {
-    return {
-      ok: false,
-      exit: 2,
-      message: `reducer output exceeded the ${maxCapture}-byte capture limit before assembly. ` + BODY_CAP_GUIDANCE
-    };
-  }
-  let reducerJson;
-  try {
-    reducerJson = parseJson(run.stdout);
-  } catch {
-    return { ok: false, exit: 2, message: "reducer did not emit valid evidence-json" };
-  }
-  if (reducerJson.run_manifest !== void 0 && args.purpose === void 0 && reducerJson.purpose === void 0) {
-    return {
-      ok: false,
-      exit: 2,
-      message: `a run manifest requires the evidence item to declare --purpose \u2014 one of: ` + EVIDENCE_PURPOSES.join(", ")
-    };
-  }
-  const assembled = assembleBundle({
-    reducer: reducerJson,
-    domain: args.domain,
-    ...args.kind ? { kind: args.kind } : {},
-    ...args.role ? { role: args.role } : {},
-    columnRoles: roles.map,
-    claimedUnits: units.map,
-    ...args.scenario ? { scenario: args.scenario } : {},
-    ...args.fluidId ? { fluidId: args.fluidId } : {},
-    ...args.evidenceId ? { evidenceId: args.evidenceId } : {},
-    ...args.purpose ? { purpose: args.purpose } : {}
-  });
-  if (!assembled.ok) return { ok: false, exit: 2, message: assembled.message };
-  const pf = preflight(assembled.bundle);
-  if (!pf.ok) return { ok: false, exit: 2, fieldErrors: pf.fieldErrors };
-  const bytes = serializedByteLength(pf.data);
-  if (bytes > bodyCap) {
-    return {
-      ok: false,
-      exit: 2,
-      message: `assembled bundle is ${bytes} bytes, over the ${bodyCap}-byte body cap. ` + BODY_CAP_GUIDANCE
-    };
-  }
-  return { ok: true, bundle: pf.data, bytes };
-}
-
-// src/output/render-json.ts
-function renderJson(value) {
-  const json2 = JSON.stringify(value, null, 2);
-  let out = "";
-  for (let i = 0; i < json2.length; i += 1) {
-    const unit2 = json2.charCodeAt(i);
-    if (unit2 >= 127 && isUnsafeTextCodeUnit(unit2)) {
-      out += `\\u${unit2.toString(16).padStart(4, "0")}`;
-      continue;
-    }
-    out += json2[i];
-  }
-  return `${out}
-`;
-}
-
-// src/output/terminal-safe.ts
-var import_picocolors = __toESM(require_picocolors(), 1);
-var MAX_TERMINAL_VALUE_CHARS = 4096;
-var colors = (0, import_picocolors.createColors)(true);
-function strip(value) {
-  let out = "";
-  for (let i = 0; i < value.length; i += 1) {
-    if (!isUnsafeTextCodeUnit(value.charCodeAt(i))) out += value[i];
-  }
-  return out;
-}
-function sanitizeForTerminal(value, maxLen) {
-  return strip(value).slice(0, maxLen);
-}
-function toText(v) {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
-  if (v === null || v === void 0) return "?";
-  return "[non-text value]";
-}
-function display(v) {
-  const text = strip(toText(v));
-  return text.length > MAX_TERMINAL_VALUE_CHARS ? `${text.slice(0, MAX_TERMINAL_VALUE_CHARS)}\u2026` : text;
-}
-var STYLED = /* @__PURE__ */ Symbol("styled");
-function styled(text) {
-  return { [STYLED]: text };
-}
-function styledText(s3) {
-  return s3[STYLED];
-}
-function isStyled(v) {
-  return typeof v === "object" && v !== null && STYLED in v;
-}
-function safe(parts, ...values) {
-  let out = parts[0] ?? "";
-  for (let i = 0; i < values.length; i += 1) {
-    const v = values[i];
-    out += isStyled(v) ? styledText(v) : display(v);
-    out += parts[i + 1] ?? "";
-  }
-  return out;
-}
-function bold2(value, color) {
-  const text = display(value);
-  return styled(color ? colors.bold(text) : text);
-}
-function dim(value, color) {
-  const text = display(value);
-  return styled(color ? colors.dim(text) : text);
-}
-function red(value, color) {
-  const text = display(value);
-  return styled(color ? colors.red(text) : text);
-}
-function statusColor(value, color) {
-  const text = display(value);
-  if (!color) return styled(text);
-  if (text === "accept" || text === "pass" || text === "accepted") return styled(colors.green(text));
-  if (text === "reject" || text === "fail" || text === "rejected") return styled(colors.red(text));
-  return styled(colors.yellow(text));
-}
-function asRecord(v) {
-  if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
-  return v;
-}
-function asArray(v) {
-  return Array.isArray(v) ? v : [];
-}
-
-// src/output/render-pretty.ts
-function renderReport(report, opts) {
-  const { color } = opts;
-  const r = asRecord(report);
-  const rec = asRecord(r["recommendation"]);
-  const lines = [];
-  lines.push(safe`${bold2("Validation report", color)}`);
-  lines.push(safe`  recommendation: ${statusColor(rec["action"], color)} — ${rec["reason"]}`);
-  const completion = asRecord(r["profile_completion"]);
-  if (Object.keys(completion).length > 0) lines.push(...profileBlock(completion, rec, color));
-  if (r["summary"]) {
-    const s3 = asRecord(r["summary"]);
-    lines.push(
-      safe`  summary: total=${s3["total_checks"]} pass=${s3["definitive_passes"]} fail=${s3["definitive_failures"]} uncertain=${s3["uncertain"]} not_run=${s3["not_run"]} overall=${statusColor(s3["overall_status"], color)}`
-    );
-  }
-  const triggers = asArray(rec["escalation_triggers"]);
-  if (triggers.length > 0) {
-    const joined = triggers.map((t2) => safe`${t2}`).join(", ");
-    lines.push(safe`  escalation: ${joined}`);
-  }
-  const claims = asArray(r["claims"]);
-  if (claims.length > 0) {
-    lines.push("");
-    lines.push(safe`${bold2("Claims", color)}`);
-    for (const claim2 of claims) {
-      const c = asRecord(claim2);
-      lines.push(safe`  - ${c["id"]}: ${statusColor(c["status"], color)}`);
-      if (c["question"]) lines.push(safe`    ${dim(c["question"], color)}`);
-    }
-  }
-  const checks = asArray(r["checks"]);
-  if (checks.length > 0) {
-    lines.push("");
-    lines.push(safe`${bold2("Checks", color)}`);
-    for (const check2 of checks) {
-      const c = asRecord(check2);
-      lines.push(safe`  - ${c["id"]}: ${statusColor(c["status"], color)}`);
-      if (c["evidence"]) lines.push(safe`    ${dim(c["evidence"], color)}`);
-    }
-  }
-  lines.push("");
-  return [...lines, ""].join("\n");
-}
-function isMember(members2, value) {
-  return members2.includes(value);
-}
-function profileBlock(completion, rec, color) {
-  const identity = asRecord(completion["profile"]);
-  const state = completion["state"];
-  const action = rec["action"];
-  const reading = isMember(PROFILE_COMPLETION_STATES, state) && isMember(RECOMMENDATION_ACTIONS, action) ? profileReading({ state }, { action }) : "?";
-  const lines = [
-    safe`  profile: ${identity["id"]} ${identity["version"]} — reading: ${statusColor(reading, color)}, completion: ${state}`
-  ];
-  const itemLine = (label, items, render) => {
-    if (items.length === 0) return;
-    lines.push(safe`    ${label}: ${items.map(render).join(", ")}`);
-  };
-  if (state === "incomplete") {
-    const inState = (key, itemState) => asArray(completion[key]).filter((item) => asRecord(item)["state"] === itemState);
-    const check2 = (item) => {
-      const c = asRecord(item);
-      if (typeof c["source_reason"] === "string") return safe`${c["id"]} (${c["source_reason"]})`;
-      if (c["source_status"] === null) return safe`${c["id"]} (absent)`;
-      return safe`${c["id"]}`;
-    };
-    const group = (g2) => safe`${asRecord(g2)["label"]}`;
-    itemLine("missing checks", inState("checks", "missing"), check2);
-    itemLine("unresolved checks", inState("checks", "unresolved"), check2);
-    itemLine("missing groups", inState("any_of", "missing"), group);
-    itemLine("unresolved groups", inState("any_of", "unresolved"), group);
-    itemLine(
-      "missing evidence",
-      inState("evidence", "missing"),
-      (e) => safe`${asRecord(e)["purpose"]}`
-    );
-  }
-  itemLine("notices", asArray(completion["notices"]), (n) => safe`${n}`);
-  return lines;
-}
-function renderValidateSuccess(wrapper, opts) {
-  const { color } = opts;
-  const w = asRecord(wrapper);
-  return [
-    safe`${dim("Report", color)}      ${w["reportId"]}\n`,
-    safe`${dim("Correlation", color)} ${w["correlationId"]}\n\n`,
-    renderReport(w["report"], opts)
-  ].join("");
-}
-function renderReportResponse(rr, opts) {
-  const { color } = opts;
-  const r = asRecord(rr);
-  const owner = asRecord(r["owner"]);
-  const lines = [
-    safe`${dim("Report", color)}      ${r["reportId"]}`,
-    safe`${dim("Created", color)}     ${r["createdAt"]}`,
-    safe`${dim("Owner", color)}       ${owner["source"]}:${owner["userId"]}`,
-    safe`${dim("Correlation", color)} ${r["correlationId"]}`,
-    safe`${dim("Domain", color)}      ${r["domain"]}`,
-    ""
-  ];
-  if (r["status"] === "success" && r["report"]) {
-    if (r["overallStatus"]) {
-      lines.push(safe`${dim("Overall status", color)} ${statusColor(r["overallStatus"], color)}`);
-      lines.push("");
-    }
-    return [lines.join("\n"), renderReport(r["report"], opts)].join("");
-  }
-  if (r["status"] === "failure" && r["error"]) {
-    const error62 = asRecord(r["error"]);
-    lines.push(safe`${bold2("Failure", color)}: ${error62["kind"]}: ${error62["message"]}`);
-    const cause = asRecord(error62["cause"]);
-    if (typeof cause["type"] === "string") lines.push(safe`  cause: ${cause["type"]}`);
-    for (const [k, v] of Object.entries(cause)) {
-      if (k === "type") continue;
-      if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
-        lines.push(safe`  ${k}: ${v}`);
-      }
-    }
-    return [...lines, ""].join("\n");
-  }
-  return [...lines, ""].join("\n");
-}
-function listField(v) {
-  return typeof v === "string" ? v : "?";
-}
-function renderReportList(page, opts) {
-  const { color } = opts;
-  const p = asRecord(page);
-  const reports = asArray(p["reports"]);
-  const cursor = p["nextCursor"];
-  const lines = [];
-  for (const entry of reports) {
-    const r = asRecord(entry);
-    const agentId = r["agentId"];
-    const agent = agentId === null || agentId === void 0 ? "" : safe`  ${listField(agentId)}`;
-    lines.push(
-      safe`${dim(listField(r["createdAt"]), color)}  ${statusColor(listField(r["status"]), color)}  ${listField(r["domain"])}  ${bold2(listField(r["id"]), color)}${agent}`
-    );
-  }
-  if (cursor !== null && cursor !== void 0) {
-    if (lines.length > 0) lines.push("");
-    lines.push(
-      safe`${dim("Next page (repeat the same filters):", color)} --cursor ${listField(cursor)}`
-    );
-  } else if (lines.length === 0) {
-    lines.push("No reports match.");
-  }
-  return [...lines, ""].join("\n");
-}
-
-// src/output/export-file.ts
-import * as fsp from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import path5 from "node:path";
-
-// src/client/export-page.ts
-var FULL_LIMIT_MAX = 50;
-var MAX_RATE_LIMIT_WAITS = 10;
-var MAX_RETRY_AFTER_SECONDS = 60;
-function parseWholeNumber(raw) {
-  if (raw === null || !/^[0-9]+$/.test(raw)) return null;
-  const n = Number(raw);
-  return Number.isSafeInteger(n) ? n : null;
-}
-function countCsvRecords(text) {
-  let records = 0;
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text[i];
-    if (c === '"') inQuotes = !inQuotes;
-    else if (!inQuotes && c === "\r" && text[i + 1] === "\n") {
-      records += 1;
-      i += 1;
-      if (i === text.length - 1) return records;
-    }
-  }
-  return text.length === 0 ? 0 : null;
-}
-function countJsonLines(text) {
-  if (text.length === 0) return 0;
-  if (!text.endsWith("\n")) return null;
-  const lines = text.slice(0, -1).split("\n");
-  for (const line of lines) {
-    let value;
-    try {
-      value = JSON.parse(line);
-    } catch {
-      return null;
-    }
-    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  }
-  return lines.length;
-}
-var refuse = (reason) => ({ ok: false, reason });
-function acceptPage(input2) {
-  const count = parseWholeNumber(input2.headers.get("x-export-count"));
-  const unavailable = parseWholeNumber(input2.headers.get("x-export-unavailable"));
-  if (count === null || unavailable === null || unavailable > count) {
-    return refuse("the page counts are missing or not whole numbers");
-  }
-  const complete = input2.headers.get("x-export-complete");
-  const cursor = input2.headers.get("x-export-next-cursor");
-  if (complete === "true") {
-    if (cursor !== null) return refuse("a complete page carried a next cursor");
-  } else if (complete === "false") {
-    if (cursor === null || cursor === "" || input2.usedCursors.has(cursor) || count === 0) {
-      return refuse("an incomplete page had no new next cursor or no reports");
-    }
-  } else {
-    return refuse("the page did not say whether the export is complete");
-  }
-  let text;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(input2.body);
-  } catch {
-    return refuse("the page is not valid UTF-8");
-  }
-  if (input2.format === "jsonl") {
-    if (countJsonLines(text) !== count)
-      return refuse("the page body does not hold the counted records");
-    return {
-      ok: true,
-      page: { bytes: input2.body, count, unavailable, nextCursor: cursor, header: null }
-    };
-  }
-  const headerEnd = text.indexOf("\r\n");
-  if (headerEnd === -1) return refuse("the CSV page has no header line");
-  const header = text.slice(0, headerEnd);
-  if (input2.header !== null && header !== input2.header) {
-    return refuse("the CSV header differs from the first page");
-  }
-  if (countCsvRecords(text.slice(headerEnd + 2)) !== count) {
-    return refuse("the page body does not hold the counted records");
-  }
-  const bytes = input2.header === null ? input2.body : input2.body.subarray(new TextEncoder().encode(text.slice(0, headerEnd + 2)).byteLength);
-  return { ok: true, page: { bytes, count, unavailable, nextCursor: cursor, header } };
-}
-function nextPageLimit(limit, count) {
-  if (count < limit) return Math.max(count, 1);
-  return Math.min(limit * 2, FULL_LIMIT_MAX);
-}
-function retryAfterMs(raw) {
-  const seconds = parseWholeNumber(raw);
-  if (seconds === null || seconds > MAX_RETRY_AFTER_SECONDS) return MAX_RETRY_AFTER_SECONDS * 1e3;
-  return Math.max(seconds, 1) * 1e3;
-}
-function nextAttempt(outcome, done) {
-  if (outcome.kind === "http" && outcome.status === 429) {
-    if (done.waits >= MAX_RATE_LIMIT_WAITS) return null;
-    return { kind: "rate_limit", delayMs: retryAfterMs(outcome.retryAfter) };
-  }
-  const retryable = outcome.kind === "network" || outcome.status >= 500 && outcome.status <= 599;
-  const backoff = RETRY_DELAYS_MS[done.retries];
-  if (!retryable || backoff === void 0) return null;
-  return { kind: "retry", delayMs: backoff };
-}
-
-// src/output/export-file.ts
-var ExportFileError = class extends Error {
-  constructor(kind, message, options) {
-    super(message, options);
-    this.kind = kind;
-    this.name = "ExportFileError";
-  }
-  kind;
-};
-var nodeExportFs = {
-  lstat: fsp.lstat,
-  stat: fsp.stat,
-  open: fsp.open,
-  rename: fsp.rename,
-  link: fsp.link,
-  unlink: fsp.unlink,
-  readFile: fsp.readFile
-};
-var FILTER_KEYS = ["domain", "status", "agent_id", "from", "to"];
-var NO_HARD_LINK_CODES = /* @__PURE__ */ new Set(["ENOTSUP", "EOPNOTSUPP", "EPERM", "ENOSYS"]);
-function isRecord(v) {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-function isCount(v) {
-  return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
-}
-function parseRequest(v) {
-  if (!isRecord(v)) return null;
-  const { format, content, filters } = v;
-  if (format !== "csv" && format !== "jsonl") return null;
-  if (content !== "summary" && content !== "full") return null;
-  if (content === "full" && format === "csv") return null;
-  if (!isRecord(filters)) return null;
-  const kept = {};
-  for (const [key, value] of Object.entries(filters)) {
-    if (!FILTER_KEYS.includes(key) || typeof value !== "string") return null;
-    kept[key] = value;
-  }
-  return { format, content, filters: kept };
-}
-function parseExportState(text) {
-  let v;
-  try {
-    v = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!isRecord(v) || v.version !== 1 || typeof v.host !== "string") return null;
-  const request = parseRequest(v.request);
-  if (request === null) return null;
-  const { complete, cursor, limit, header, bytes, reports, unavailable } = v;
-  if (typeof complete !== "boolean") return null;
-  if (cursor !== null && (typeof cursor !== "string" || cursor === "")) return null;
-  if (!isCount(bytes) || !isCount(reports) || !isCount(unavailable) || unavailable > reports) {
-    return null;
-  }
-  if (request.content === "full") {
-    if (!isCount(limit) || limit < 1 || limit > FULL_LIMIT_MAX) return null;
-  } else if (limit !== null) return null;
-  if (request.format === "csv" && (bytes > 0 || complete)) {
-    if (typeof header !== "string" || header === "") return null;
-  } else if (header !== null) return null;
-  if (complete) {
-    if (cursor !== null) return null;
-  } else if (cursor === null) {
-    if (bytes !== 0 || reports !== 0) return null;
-  } else if (bytes === 0 || reports === 0) return null;
-  return {
-    version: 1,
-    host: v.host,
-    request,
-    complete,
-    cursor,
-    limit,
-    header,
-    bytes,
-    reports,
-    unavailable
-  };
-}
-function sameRequest(a, b) {
-  if (a.format !== b.format || a.content !== b.content) return false;
-  const af = a.filters;
-  const bf = b.filters;
-  const keys = Object.keys(af);
-  return keys.length === Object.keys(bf).length && keys.every((k) => af[k] === bf[k]);
-}
-function errnoCode(err) {
-  return isRecord(err) && typeof err.code === "string" ? err.code : void 0;
-}
-function refused(message) {
-  return new ExportFileError("refused", message);
-}
-function ioError(err, message) {
-  return err instanceof ExportFileError ? err : new ExportFileError("io", message, { cause: err });
-}
-async function statOrNull(call, target) {
-  try {
-    return await call(target);
-  } catch (err) {
-    const code = errnoCode(err);
-    if (code === "ENOENT" || code === "ENOTDIR") return null;
-    throw ioError(err, `could not read ${target}`);
-  }
-}
-async function checkHardLinks(fs, dir, out) {
-  const base = path5.join(dir, `.${path5.basename(out)}.${randomUUID()}`);
-  const probe = `${base}.probe`;
-  const linkName = `${base}.probe-link`;
-  let created = false;
-  let linked = false;
-  try {
-    const handle = await fs.open(probe, "wx");
-    created = true;
-    await handle.close();
-    try {
-      await fs.link(probe, linkName);
-      linked = true;
-    } catch (err) {
-      if (NO_HARD_LINK_CODES.has(errnoCode(err) ?? "")) {
-        throw new ExportFileError(
-          "io",
-          `the folder of ${out} does not support hard links, which the export needs; choose another folder for --out`,
-          { cause: err }
-        );
-      }
-      throw err;
-    }
-  } catch (err) {
-    throw ioError(err, `could not write in the folder of ${out}`);
-  } finally {
-    if (linked) await fs.unlink(linkName).catch(() => void 0);
-    if (created) await fs.unlink(probe).catch(() => void 0);
-  }
-}
-async function startsWith(fs, file2, prefix2) {
-  const expected2 = Buffer.from(prefix2, "utf8");
-  const handle = await fs.open(file2, "r");
-  try {
-    const actual = Buffer.alloc(expected2.byteLength);
-    const { bytesRead } = await handle.read(actual, 0, actual.byteLength, 0);
-    return bytesRead === expected2.byteLength && actual.equals(expected2);
-  } finally {
-    await handle.close();
-  }
-}
-function progressOf(state) {
-  const { complete, cursor, limit, header, bytes, reports, unavailable } = state;
-  return { complete, cursor, limit, header, bytes, reports, unavailable };
-}
-var PartialExport = class {
-  constructor(fs, paths, host, request, progress, published, handle) {
-    this.fs = fs;
-    this.paths = paths;
-    this.host = host;
-    this.request = request;
-    this.progress = progress;
-    this.published = published;
-    this.handle = handle;
-    this.bytes = progress?.bytes ?? 0;
-    this.resumable = progress !== null && !published;
-  }
-  fs;
-  paths;
-  host;
-  request;
-  progress;
-  published;
-  handle;
-  bytes;
-  resumable;
-  async append(bytes, next2) {
-    const { partial: partial2 } = this.paths;
-    try {
-      if (this.handle === null) {
-        await this.saveState({
-          complete: false,
-          cursor: null,
-          limit: this.request.content === "full" ? FULL_LIMIT_MAX : null,
-          header: null,
-          bytes: 0,
-          reports: 0,
-          unavailable: 0
-        });
-        try {
-          this.handle = await this.fs.open(partial2, "ax");
-          this.resumable = true;
-        } catch (err) {
-          if (errnoCode(err) === "EEXIST") {
-            throw refused(
-              `${partial2} appeared while the export started; another run may be using it`
-            );
-          }
-          throw err;
-        }
-      }
-      await this.handle.appendFile(bytes);
-      await this.handle.sync();
-      this.bytes += bytes.byteLength;
-      await this.saveState({ ...next2, bytes: this.bytes });
-    } catch (err) {
-      throw ioError(err, `could not write ${partial2}`);
-    }
-  }
-  async publish() {
-    const { out, partial: partial2, statePath } = this.paths;
-    await this.close();
-    try {
-      await this.fs.link(partial2, out);
-    } catch (err) {
-      if (errnoCode(err) === "EEXIST") {
-        throw refused(
-          `${out} appeared before the export could be published and was left as is; move it, then run again with --resume`
-        );
-      }
-      throw ioError(err, `could not create ${out} from ${partial2}`);
-    }
-    try {
-      await this.fs.unlink(partial2);
-      this.resumable = false;
-      await this.fs.unlink(statePath);
-    } catch (err) {
-      throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
-    }
-  }
-  async close() {
-    const handle = this.handle;
-    if (handle === null) return;
-    this.handle = null;
-    try {
-      await handle.close();
-    } catch (err) {
-      throw ioError(err, `could not close ${this.paths.partial}`);
-    }
-  }
-  async saveState(p) {
-    const state = {
-      version: 1,
-      host: this.host,
-      request: this.request,
-      complete: p.complete,
-      cursor: p.cursor,
-      limit: p.limit,
-      header: p.header,
-      bytes: p.bytes,
-      reports: p.reports,
-      unavailable: p.unavailable
-    };
-    const { dir, statePath } = this.paths;
-    const tmp = path5.join(dir, `.${path5.basename(statePath)}.${randomUUID()}.tmp`);
-    let handle = null;
-    let created = false;
-    try {
-      handle = await this.fs.open(tmp, "wx");
-      created = true;
-      await handle.writeFile(JSON.stringify(state));
-      await handle.sync();
-      await handle.close();
-      handle = null;
-      await this.fs.rename(tmp, statePath);
-    } catch (err) {
-      await handle?.close().catch(() => void 0);
-      if (created) await this.fs.unlink(tmp).catch(() => void 0);
-      throw err;
-    }
-  }
-};
-async function openExportFile(opts, fs = nodeExportFs) {
-  const { out, host, request } = opts;
-  const partial2 = `${out}.partial`;
-  const paths = { out, partial: partial2, statePath: `${partial2}.json`, dir: path5.dirname(out) };
-  const folder = await statOrNull((p) => fs.stat(p), paths.dir);
-  if (!folder?.isDirectory()) throw refused(`the folder for ${out} does not exist`);
-  const outStat = await statOrNull((p) => fs.lstat(p), out);
-  const partialStat = await statOrNull((p) => fs.lstat(p), partial2);
-  const exists = `${out} already exists and is never replaced; choose another --out`;
-  if (!opts.resume) {
-    if (outStat) throw refused(exists);
-    if (partialStat) {
-      throw refused(
-        `an unfinished export is at ${partial2}; add --resume to continue it, or delete ${partial2} to start again`
-      );
-    }
-    await checkHardLinks(fs, paths.dir, out);
-    return new PartialExport(fs, paths, host, request, null, false, null);
-  }
-  if (!partialStat?.isFile()) throw refused(`there is no unfinished export at ${partial2} to resume`);
-  const stateStat = await statOrNull((p) => fs.lstat(p), paths.statePath);
-  const startAgain = `delete ${partial2} to start again`;
-  if (!stateStat?.isFile()) {
-    throw refused(`the state ${paths.statePath} is missing or not a regular file; ${startAgain}`);
-  }
-  let text;
-  try {
-    text = await fs.readFile(paths.statePath, "utf8");
-  } catch (err) {
-    throw ioError(err, `could not read ${paths.statePath}`);
-  }
-  const state = parseExportState(text);
-  if (state === null) throw refused(`the state ${paths.statePath} is not valid; ${startAgain}`);
-  if (state.host !== host || !sameRequest(state.request, request)) {
-    throw refused(
-      `${partial2} was started with another host, format, content or filter; resume with the same ones, or ${startAgain}`
-    );
-  }
-  const lengthOk = state.complete ? partialStat.size === state.bytes : partialStat.size >= state.bytes;
-  let headerOk = true;
-  if (lengthOk && state.header !== null) {
-    try {
-      headerOk = await startsWith(fs, partial2, `${state.header}\r
-`);
-    } catch (err) {
-      throw ioError(err, `could not read ${partial2}`);
-    }
-  }
-  if (!lengthOk || !headerOk) throw refused(`${partial2} does not match its state; ${startAgain}`);
-  if (outStat) {
-    if (state.complete && outStat.dev === partialStat.dev && outStat.ino === partialStat.ino) {
-      try {
-        await fs.unlink(partial2);
-        await fs.unlink(paths.statePath);
-      } catch (err) {
-        throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
-      }
-      return new PartialExport(fs, paths, host, request, progressOf(state), true, null);
-    }
-    throw refused(exists);
-  }
-  await checkHardLinks(fs, paths.dir, out);
-  let handle = null;
-  if (!state.complete) {
-    try {
-      handle = await fs.open(partial2, "a");
-      await handle.truncate(state.bytes);
-    } catch (err) {
-      await handle?.close().catch(() => void 0);
-      throw ioError(err, `could not open ${partial2}`);
-    }
-  }
-  return new PartialExport(fs, paths, host, request, progressOf(state), false, handle);
-}
-
-// src/output/render-error.ts
-function renderError(err, opts) {
-  const { color } = opts;
-  const record2 = asRecord(err);
-  if (record2["kind"] !== void 0 && !(err instanceof Error)) {
-    if (record2["kind"] === "caller") {
-      const cid = record2["correlationId"];
-      const correlation = cid ? safe` (correlationId=${cid})` : "";
-      const lines = [
-        safe`${red("Error", color)}: ${record2["code"]}: ${record2["message"]}${correlation}`
-      ];
-      for (const fe of asArray(record2["fieldErrors"])) {
-        const f = asRecord(fe);
-        lines.push(safe`  - ${f["path"]}: ${f["message"]}`);
-      }
-      if (record2["artifactId"]) lines.push(safe`  artifactId: ${record2["artifactId"]}`);
-      return [...lines, ""].join("\n");
-    }
-    if (record2["kind"] === "server") {
-      const cid = record2["correlationId"];
-      const correlation = cid ? safe` (correlationId=${cid})` : "";
-      return safe`${red("Server error", color)}: ${record2["code"]}: ${record2["message"]}${correlation}\n`;
-    }
-    return safe`${red("Network error", color)}: ${asRecord(record2["cause"])["message"]}\n`;
-  }
-  if (err instanceof LoadBundleError) {
-    if (err.kind === "missing_bundle") {
-      return safe`${red("Error", color)}: ${err.message}\n`;
-    }
-    const causeMessage = asRecord(err.cause)["message"];
-    if (err.kind === "parse_failed") {
-      const pos = err.position !== void 0 ? safe` (position ${err.position})` : "";
-      return safe`${red("Error", color)}: failed to parse bundle JSON${pos}: ${causeMessage}\n`;
-    }
-    return safe`${red("Error", color)}: failed to load bundle: ${causeMessage ?? err.message}\n`;
-  }
-  if (err instanceof ExportFileError) {
-    return safe`${red("Error", color)}: ${err.message}\n`;
-  }
-  if (err instanceof InvalidHostError) {
-    const reasonMsg = {
-      not_a_url: "not a valid URL",
-      unsupported_scheme: "unsupported URL scheme (use https://, or http:// for localhost)",
-      cleartext_non_loopback: "cleartext http:// is only allowed on loopback addresses",
-      userinfo_not_allowed: "URL must not contain user:password"
-    }[err.reason];
-    return safe`${red("Error", color)}: invalid host: ${reasonMsg}\n`;
-  }
-  if (err instanceof ResolveAuthError) {
-    if (err.detail.kind === "missing_api_key") {
-      return safe`${red("Error", color)}: no API key configured. Run 'det auth login' or export DETERMINISTIC_API_KEY.\n`;
-    }
-    return renderError(err.detail.cause, opts);
-  }
-  if (err instanceof CredentialsErrorThrowable) {
-    if (err.detail.kind === "lock_contended") {
-      const age = err.detail.ageMs === null ? "" : safe` (held for ${Math.round(err.detail.ageMs / 1e3)}s)`;
-      return [
-        safe`${red("Error", color)}: another auth command is updating credentials; lock held at ${err.detail.path}${age}.\n`,
-        safe`  If no other det command is running, remove it: rm ${err.detail.path}\n`
-      ].join("");
-    }
-    if (err.detail.kind === "lock_release_failed") {
-      return [
-        safe`${red("Error", color)}: the credentials update completed, but its lock at ${err.detail.path} could not be removed.\n`,
-        safe`  Any credentials written by this command are saved. Remove the lock before the next auth command: rm ${err.detail.path}\n`
-      ].join("");
-    }
-    const map2 = {
-      symlink_refused: safe`credentials file at ${err.detail.path} is a symlink; refusing to read/write`,
-      permissive_mode: safe`credentials file at ${err.detail.path} has overly permissive mode; run \`chmod 0600 ${err.detail.path}\``,
-      parent_symlink_refused: safe`credentials parent at ${err.detail.path} is a symlink; refusing`,
-      parent_not_directory: safe`credentials parent at ${err.detail.path} is not a directory`,
-      parent_permissive_mode: safe`credentials parent at ${err.detail.path} has overly permissive mode; run \`chmod 0700 ${err.detail.path}\``,
-      parse_failed: safe`credentials file at ${err.detail.path} is malformed JSON`,
-      io_failed: safe`credentials I/O failed at ${err.detail.path}`
-    };
-    return safe`${red("Error", color)}: ${map2[err.detail.kind] ?? err.message}\n`;
-  }
-  return safe`${red("Error", color)}: ${record2["message"]}\n`;
-}
-
-// src/output/exit-codes.ts
-function exitCodeForReport(report) {
-  return report.recommendation.action === "accept" ? 0 : 1;
-}
-function exitCodeForError(err) {
-  if (err.kind === "caller") return 2;
-  if (err.kind === "server") return 3;
-  return 4;
-}
-
-// src/output/pick-renderer.ts
-function pickRenderer(opts) {
-  if (opts.json) return "json";
-  if (opts.pretty) return "pretty";
-  return process.stdout.isTTY ? "pretty" : "json";
-}
-
-// src/generated/sample-bundle.json
-var sample_bundle_default = {
-  version: "1",
-  domain: "fluid-simulation",
-  mode: "instant",
-  context: {
-    scenario: "fully developed laminar pipe flow",
-    method: "analytical",
-    operating_regime: "incompressible",
-    claimed_units: {
-      velocity: "m/s",
-      pressure: "Pa",
-      length: "m"
-    }
-  },
-  evidence: [
-    {
-      id: "velocity-profile",
-      kind: "table",
-      role: "primary_result",
-      schema: {
-        r_m: {
-          description: "radial position (m)",
-          role: "length",
-          type: "number"
-        },
-        u_ms: {
-          description: "axial velocity (m/s)",
-          role: "velocity",
-          type: "number"
-        },
-        pressure_Pa: {
-          description: "static pressure (Pa)",
-          role: "pressure",
-          type: "number"
-        }
-      },
-      value: [
-        {
-          r_m: 0,
-          u_ms: 2.5,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 1e-3,
-          u_ms: 2.475,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 2e-3,
-          u_ms: 2.4,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 3e-3,
-          u_ms: 2.275,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 4e-3,
-          u_ms: 2.1,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 5e-3,
-          u_ms: 1.875,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 6e-3,
-          u_ms: 1.6,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 7e-3,
-          u_ms: 1.275,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 8e-3,
-          u_ms: 0.9,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 9e-3,
-          u_ms: 0.475,
-          pressure_Pa: 101425
-        },
-        {
-          r_m: 0.01,
-          u_ms: 0,
-          pressure_Pa: 101425
-        }
-      ]
-    },
-    {
-      id: "analytical-reference",
-      kind: "table",
-      role: "reference",
-      schema: {
-        r_m: {
-          description: "radial position (m)",
-          role: "length",
-          type: "number"
-        },
-        u_ms: {
-          description: "analytical axial velocity (m/s)",
-          role: "velocity",
-          type: "number"
-        }
-      },
-      value: [
-        {
-          r_m: 0,
-          u_ms: 2.5
-        },
-        {
-          r_m: 1e-3,
-          u_ms: 2.475
-        },
-        {
-          r_m: 2e-3,
-          u_ms: 2.4
-        },
-        {
-          r_m: 3e-3,
-          u_ms: 2.275
-        },
-        {
-          r_m: 4e-3,
-          u_ms: 2.1
-        },
-        {
-          r_m: 5e-3,
-          u_ms: 1.875
-        },
-        {
-          r_m: 6e-3,
-          u_ms: 1.6
-        },
-        {
-          r_m: 7e-3,
-          u_ms: 1.275
-        },
-        {
-          r_m: 8e-3,
-          u_ms: 0.9
-        },
-        {
-          r_m: 9e-3,
-          u_ms: 0.475
-        },
-        {
-          r_m: 0.01,
-          u_ms: 0
-        }
-      ]
-    }
-  ],
-  claims: [
-    {
-      id: "structurally-reviewable",
-      kind: "invariant",
-      subject: "Are the outputs structurally valid enough to review?",
-      expectation: "The evidence tables are complete, correctly typed, free of non-finite values, and consistently ordered."
-    },
-    {
-      id: "values-in-regime",
-      kind: "range",
-      subject: "Do the computed velocity and pressure values fall within the expected operating regime?",
-      expectation: "Every reported physical quantity stays within its absolute and regime-specific plausibility bounds for incompressible laminar pipe flow."
-    },
-    {
-      id: "mass-conserved",
-      kind: "consistency",
-      subject: "Is mass conserved across the reported flow field?",
-      expectation: "The mass flux implied by the velocity profile stays constant across the reported cross-sections."
-    },
-    {
-      id: "stable-in-time",
-      kind: "temporal",
-      subject: "Did the run converge to a stable, bounded solution?",
-      expectation: "Residuals and the response trend toward a bounded, smoothly converged state."
-    },
-    {
-      id: "matches-analytical-reference",
-      kind: "comparative",
-      subject: "Does the computed velocity profile agree with the closed-form Poiseuille solution?",
-      expectation: "Across the supplied radial stations, the axial-velocity RMSE and absolute mean signed error against the analytical reference remain within the declared tolerances."
-    }
-  ],
-  customer_questions: [
-    "Does the computed velocity profile agree with the closed-form Poiseuille solution?"
-  ],
-  user_check_overrides: {
-    "comparative.benchmark_delta": {
-      benchmark_field: "u_ms",
-      benchmark_tolerance: 0.05
-    },
-    "comparative.benchmark_bias": {
-      benchmark_field: "u_ms",
-      bias_tolerance: 0.02
-    }
-  }
-};
-
-// src/output/write-stdout.ts
-async function writeStdout(text, stream = process.stdout) {
-  const failure2 = await new Promise((resolve2) => {
-    stream.once("error", resolve2);
-    stream.write(text, (err) => resolve2(err ?? void 0));
-  });
-  if (failure2 === void 0 || failure2.code === "EPIPE") return;
-  process.stderr.write(`Error: could not write to stdout (${failure2.code ?? "unknown"})
-`);
-  process.exit(4);
-}
-
-// src/commands/validate.ts
-var SELECTOR_FLAGS = ["bundle", "from-extract", "sample"];
-var REJECTED_WITH_SAMPLE = [
-  "domain",
-  "mode",
-  "result-source",
-  "scenario",
-  "method",
-  "operating-regime",
-  "fluid-id",
-  "time-basis",
-  "agent-id",
-  "surface",
-  "all-surfaces",
-  "probe",
-  "probe-to",
-  "resolution",
-  "fields",
-  "kind",
-  "role",
-  "roles",
-  "units",
-  "evidence-id",
-  "body-cap",
-  "allow-uvx"
-];
-var REPLAY_NOTE = "note: replayed an earlier identical request (idempotency key)";
-var SAMPLE_ESCALATE_NOTE = "note: sample case is expected to escalate (uncertain \u2260 fail) \u2014 exit 1 is the expected outcome; see https://deterministic.sh/docs/examples/sample-request.json";
-function isSet(value) {
-  return value !== void 0 && value !== false;
-}
-function formatFlagList(flags) {
-  return `${flags.slice(0, -1).join(", ")} and ${flags.slice(-1).join("")}`;
-}
-var validateCommand = defineCommand({
-  meta: {
-    name: "validate",
-    description: "Submit an evidence bundle for validation."
-  },
-  args: {
-    bundle: {
-      type: "string",
-      description: 'Path to a ValidationRequest JSON file, or "-" for stdin.'
-    },
-    // #740: one-shot reduce→prepare→validate. Mutually exclusive with --bundle.
-    "from-extract": {
-      type: "string",
-      description: "Reduce a surface/probe simulation file and validate inline evidence (native Nastran/MAPDL: use `det prepare`)."
-    },
-    sample: {
-      type: "boolean",
-      description: "Validate the bundled sample request (no input file, no reducer); expected to escalate (exit 1)."
-    },
-    surface: { type: "string", description: "[--from-extract] named boundary surface." },
-    "all-surfaces": { type: "boolean", description: "[--from-extract] outer / all surfaces." },
-    probe: {
-      type: "string",
-      description: '[--from-extract] probe line start "x,y,z" (needs --probe-to).'
-    },
-    "probe-to": { type: "string", description: '[--from-extract] probe line end "x,y,z".' },
-    resolution: { type: "string", description: "[--from-extract] probe line resolution." },
-    fields: { type: "string", description: "[--from-extract] comma-separated field allowlist." },
-    kind: {
-      type: "string",
-      description: "[--from-extract] evidence kind: table (default) or series."
-    },
-    role: { type: "string", description: "[--from-extract] evidence artifact role." },
-    roles: {
-      type: "string",
-      description: '[--from-extract] per-column fluid roles "col=dimension,...".'
-    },
-    units: { type: "string", description: '[--from-extract] claimed units "dimension=unit,...".' },
-    "evidence-id": {
-      type: "string",
-      description: "[--from-extract] evidence item id (default reduced_extract)."
-    },
-    "body-cap": {
-      type: "string",
-      description: "[--from-extract] target body cap in bytes (default 2097152, the Free plan's request cap)."
-    },
-    "allow-uvx": {
-      type: "boolean",
-      description: "[--from-extract] Removed: has no effect. det never fetches the reducer from a package index."
-    },
-    domain: { type: "string", description: "Override domain (required with --from-extract)." },
-    mode: { type: "string", description: "Override mode (instant|flag|gate)." },
-    "result-source": { type: "string", description: "Override result_source." },
-    scenario: { type: "string", description: "Override context.scenario." },
-    method: { type: "string", description: "Override context.method." },
-    "operating-regime": { type: "string", description: "Override context.operating_regime." },
-    "fluid-id": { type: "string", description: "Override context.fluid_id." },
-    "time-basis": { type: "string", description: "Override context.time_basis." },
-    "agent-id": {
-      type: "string",
-      description: "Caller-supplied agent label correlating this validation to one of your agents."
-    },
-    "idempotency-key": {
-      type: "string",
-      description: "Idempotency-Key sent on every attempt (default: a generated det-<uuid>); a repeat returns the original report unbilled."
-    },
-    host: { type: "string", description: "API host URL (https://; http:// loopback only)." },
-    json: { type: "boolean", description: "Force JSON output." },
-    pretty: { type: "boolean", description: "Force pretty output." },
-    verbose: {
-      type: "boolean",
-      description: "Print applied flag overrides at startup, and the reducer resolution with --from-extract."
-    }
-  },
-  async run({ args }) {
-    const color = process.stdout.isTTY && !process.env.NO_COLOR;
-    try {
-      const fromExtract = args["from-extract"];
-      const sample = args.sample === true;
-      const selectors = SELECTOR_FLAGS.filter((flag) => isSet(args[flag])).map(
-        (flag) => `--${flag}`
-      );
-      if (selectors.length > 1) {
-        process.stderr.write(`Error: ${formatFlagList(selectors)} are mutually exclusive
-`);
-        process.exit(2);
-      }
-      const idempotencyKeyFlag = args["idempotency-key"];
-      if (idempotencyKeyFlag !== void 0 && !/^[\x21-\x7e]{1,255}$/.test(idempotencyKeyFlag)) {
-        process.stderr.write(
-          "Error: --idempotency-key must be 1 to 255 printable ASCII characters with no spaces\n"
-        );
-        process.exit(2);
-      }
-      if (sample) {
-        const offending = REJECTED_WITH_SAMPLE.find((flag) => isSet(args[flag]));
-        if (offending !== void 0) {
-          process.stderr.write(`Error: --sample cannot be combined with --${offending}
-`);
-          process.exit(2);
-        }
-      }
-      let requestBody;
-      if (sample) {
-        const pf = preflight(sample_bundle_default);
-        if (!pf.ok) {
-          const cli = {
-            kind: "caller",
-            code: "invalid_request",
-            message: "bundled sample request failed client-side schema preflight",
-            fieldErrors: pf.fieldErrors
-          };
-          process.stderr.write(renderError(cli, { color }));
-          process.exit(exitCodeForError(cli));
-        }
-        requestBody = pf.data;
-      } else if (fromExtract !== void 0) {
-        const outcome = await runPrepare(
-          {
-            input: fromExtract,
-            domain: args.domain,
-            surface: args.surface,
-            allSurfaces: args["all-surfaces"],
-            probe: args.probe,
-            probeTo: args["probe-to"],
-            resolution: args.resolution,
-            fields: args.fields,
-            kind: args.kind,
-            role: args.role,
-            roles: args.roles,
-            units: args.units,
-            evidenceId: args["evidence-id"],
-            // Context/top-level overrides are applied via mergeFlags below so
-            // --from-extract honors the same override surface as --bundle (F1).
-            bodyCap: args["body-cap"],
-            allowUvx: args["allow-uvx"],
-            verbose: args.verbose,
-            noModeMessage: "select one of --surface <name>, --all-surfaces, or --probe <p1> --probe-to <p2>; native Nastran/MAPDL: det prepare \u2026 | det validate --bundle -"
-          },
-          {
-            env: process.env,
-            envShell: defaultEnvShellDeps(),
-            captureSpawn: defaultCaptureSpawn,
-            onNote: (line) => process.stderr.write(`${line}
-`)
-          }
-        );
-        if (!outcome.ok) {
-          if (outcome.fieldErrors) {
-            const cli = {
-              kind: "caller",
-              code: "invalid_request",
-              message: "assembled bundle failed client-side schema preflight",
-              fieldErrors: outcome.fieldErrors
-            };
-            process.stderr.write(renderError(cli, { color }));
-          } else if (outcome.message) {
-            process.stderr.write(`Error: ${outcome.message}
-`);
-          }
-          process.exit(outcome.exit);
-        }
-        const flags = {
-          domain: args.domain,
-          mode: args.mode,
-          "result-source": args["result-source"],
-          scenario: args.scenario,
-          method: args.method,
-          "operating-regime": args["operating-regime"],
-          "fluid-id": args["fluid-id"],
-          "time-basis": args["time-basis"],
-          "agent-id": args["agent-id"]
-        };
-        const { merged } = mergeFlags(outcome.bundle, flags);
-        const pf = preflight(merged);
-        if (!pf.ok) {
-          const cli = {
-            kind: "caller",
-            code: "invalid_request",
-            message: "request body failed client-side schema preflight after overrides",
-            fieldErrors: pf.fieldErrors
-          };
-          process.stderr.write(renderError(cli, { color }));
-          process.exit(exitCodeForError(cli));
-        }
-        requestBody = pf.data;
-      } else {
-        const bundle = await loadBundle({
-          path: args.bundle,
-          stdin: process.stdin
-        });
-        const flags = {
-          domain: args.domain,
-          mode: args.mode,
-          "result-source": args["result-source"],
-          scenario: args.scenario,
-          method: args.method,
-          "operating-regime": args["operating-regime"],
-          "fluid-id": args["fluid-id"],
-          "time-basis": args["time-basis"],
-          "agent-id": args["agent-id"]
-        };
-        const { merged, applied } = mergeFlags(bundle, flags);
-        if (args.verbose && applied.length > 0) {
-          for (const a of applied)
-            process.stderr.write(`override: ${a.path} = ${JSON.stringify(a.value)}
-`);
-        }
-        const pf = preflight(merged);
-        if (!pf.ok) {
-          const cli = {
-            kind: "caller",
-            code: "invalid_request",
-            message: "request body failed client-side schema preflight",
-            fieldErrors: pf.fieldErrors
-          };
-          process.stderr.write(renderError(cli, { color }));
-          process.exit(exitCodeForError(cli));
-        }
-        requestBody = pf.data;
-      }
-      const auth = await resolveAuth({
-        env: process.env,
-        flags: { host: args.host }
-      });
-      validateHost(auth.host);
-      const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
-      const idempotencyKey = idempotencyKeyFlag ?? generateIdempotencyKey();
-      let retries = 0;
-      let result2;
-      let data;
-      for (; ; ) {
-        try {
-          result2 = await client.POST("/api/v1/validate", {
-            params: { header: { "Idempotency-Key": idempotencyKey } },
-            body: requestBody,
-            parseAs: "text"
-          });
-          data = result2.data ? parseJson(result2.data) : void 0;
-        } catch (err) {
-          const delay5 = nextRetryDelayMs({ kind: "network", error: err }, retries);
-          if (delay5 === null) throw err;
-          await sleep(delay5);
-          retries += 1;
-          continue;
-        }
-        if (!result2.error && data) break;
-        const { response: response2 } = result2;
-        const bodyText = getErrorBodyText(response2) ?? "";
-        const cli = decodeError({ status: response2.status, headers: response2.headers, bodyText });
-        const delay4 = nextRetryDelayMs(
-          {
-            kind: "http",
-            status: response2.status,
-            retryAfter: response2.headers.get("retry-after"),
-            errorCode: cli.kind === "network" ? null : cli.code
-          },
-          retries
-        );
-        if (delay4 === null) {
-          process.stderr.write(renderError(cli, { color }));
-          process.exit(exitCodeForError(cli));
-        }
-        await sleep(delay4);
-        retries += 1;
-      }
-      const { response } = result2;
-      const wrapper = data;
-      const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(wrapper) : renderValidateSuccess(wrapper, { color });
-      await writeStdout(rendered);
-      if (response.headers.get("idempotent-replayed") === "true") {
-        process.stderr.write(`${REPLAY_NOTE}
-`);
-      }
-      if (sample) process.stderr.write(`${SAMPLE_ESCALATE_NOTE}
-`);
-      process.exit(exitCodeForReport(wrapper.report));
-    } catch (err) {
-      if (err instanceof LoadBundleError || err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
-        process.stderr.write(renderError(err, { color }));
-        process.exit(2);
-      }
-      const cli = decodeNetworkError(err);
-      process.stderr.write(renderError(cli, { color }));
-      process.exit(exitCodeForError(cli));
-    }
-  }
-});
-
-// src/commands/prepare.ts
-import { writeFile as writeFile2 } from "node:fs/promises";
-var prepareCommand = defineCommand({
-  meta: {
-    name: "prepare",
-    description: "Reduce a simulation file and assemble an inline ValidationRequest bundle."
-  },
-  args: {
-    input: { type: "positional", required: true, description: "Input simulation file / case dir." },
-    domain: { type: "string", description: "Validation domain (required)." },
-    out: { type: "string", description: 'Output bundle path, or "-" for stdout (default).' },
-    surface: { type: "string", description: "Extract a named boundary surface." },
-    "all-surfaces": { type: "boolean", description: "Extract the outer / all surfaces." },
-    probe: { type: "string", description: 'Probe line start "x,y,z" (requires --probe-to).' },
-    "probe-to": { type: "string", description: 'Probe line end "x,y,z".' },
-    resolution: { type: "string", description: "Probe line resolution (default 100)." },
-    fields: { type: "string", description: "Comma-separated field allowlist." },
-    kind: { type: "string", description: "Evidence kind: table (default) or series." },
-    role: { type: "string", description: "Evidence artifact role (default primary_result)." },
-    roles: {
-      type: "string",
-      description: 'Per-column fluid roles "col=dimension,..." (e.g. u=velocity).'
-    },
-    units: {
-      type: "string",
-      description: 'Claimed units "dimension=unit,..." (e.g. velocity=m/s).'
-    },
-    scenario: { type: "string", description: "context.scenario." },
-    "fluid-id": { type: "string", description: "context.fluid_id." },
-    "evidence-id": { type: "string", description: "Evidence item id (default reduced_extract)." },
-    "body-cap": {
-      type: "string",
-      description: `Target body cap in bytes (default ${DEFAULT_BODY_CAP_BYTES}, the Free plan's request cap; Team 4194304, Scale 10485760).`
-    },
-    solver: {
-      type: "string",
-      description: "Caller-declared solver identity; supplying this emits a run_manifest (#1033)."
-    },
-    "solver-version": {
-      type: "string",
-      description: "Caller-declared solver version (requires --solver)."
-    },
-    "run-id": {
-      type: "string",
-      description: "Caller-declared run/job identity (requires --solver)."
-    },
-    ...nastranFlagDefinitions,
-    ...mapdlFlagDefinitions,
-    purpose: {
-      type: "string",
-      description: "Evidence item purpose (EVIDENCE_PURPOSES vocabulary); required when the reducer output carries a run_manifest."
-    },
-    "allow-uvx": {
-      type: "boolean",
-      description: "Removed: has no effect. det never fetches the reducer from a package index."
-    },
-    verbose: {
-      type: "boolean",
-      description: "Print reducer resolution (source, reader set, command, expected version) to stderr."
-    }
-  },
-  async run({ args }) {
-    const color = process.stdout.isTTY && !process.env.NO_COLOR;
-    const outcome = await runPrepare(
-      {
-        input: args.input,
-        domain: args.domain,
-        surface: args.surface,
-        allSurfaces: args["all-surfaces"],
-        probe: args.probe,
-        probeTo: args["probe-to"],
-        resolution: args.resolution,
-        fields: args.fields,
-        kind: args.kind,
-        role: args.role,
-        roles: args.roles,
-        units: args.units,
-        scenario: args.scenario,
-        fluidId: args["fluid-id"],
-        evidenceId: args["evidence-id"],
-        bodyCap: args["body-cap"],
-        solver: args.solver,
-        solverVersion: args["solver-version"],
-        runId: args["run-id"],
-        purpose: args.purpose,
-        allowUvx: args["allow-uvx"],
-        verbose: args.verbose,
-        ...readNastranReducerArgs(args),
-        ...readMapdlReducerArgs(args)
-      },
-      {
-        env: process.env,
-        envShell: defaultEnvShellDeps(),
-        captureSpawn: defaultCaptureSpawn,
-        onNote: (line) => process.stderr.write(`${line}
-`)
-      }
-    );
-    if (!outcome.ok) {
-      if (outcome.fieldErrors) {
-        const cli = {
-          kind: "caller",
-          code: "invalid_request",
-          message: "assembled bundle failed client-side schema preflight",
-          fieldErrors: outcome.fieldErrors
-        };
-        process.stderr.write(renderError(cli, { color }));
-      } else if (outcome.message) {
-        process.stderr.write(`Error: ${outcome.message}
-`);
-      }
-      process.exit(outcome.exit);
-    }
-    const outText = `${JSON.stringify(outcome.bundle, null, 2)}
-`;
-    const outPath = args.out ?? "-";
-    if (outPath === "-") {
-      await writeStdout(outText);
-    } else {
-      await writeFile2(outPath, outText);
-      process.stderr.write(`wrote ${outPath} (${outcome.bytes} bytes)
-`);
-    }
-    process.exit(0);
-  }
-});
-
 // ../validation-engine/src/ingestion.ts
 init_limits();
 
@@ -28787,7 +27209,7 @@ var DETECT_HEAD_BYTES = 1024;
 var DETECT_TAIL_BYTES = 16;
 var HDF5_MAGIC = new Uint8Array([137, 72, 68, 70, 13, 10, 26, 10]);
 var PARQUET_MAGIC = new Uint8Array([80, 65, 82, 49]);
-function startsWith2(buf, prefix2) {
+function startsWith(buf, prefix2) {
   if (buf.byteLength < prefix2.byteLength) return false;
   for (let i = 0; i < prefix2.byteLength; i++) {
     if (buf[i] !== prefix2[i]) return false;
@@ -28851,8 +27273,8 @@ function looksLikeCsv(head) {
   }
 }
 function detectFormat(head, tail) {
-  if (startsWith2(head, HDF5_MAGIC)) return "hdf5";
-  if (startsWith2(head, PARQUET_MAGIC) && endsWith(tail, PARQUET_MAGIC)) return "parquet";
+  if (startsWith(head, HDF5_MAGIC)) return "hdf5";
+  if (startsWith(head, PARQUET_MAGIC) && endsWith(tail, PARQUET_MAGIC)) return "parquet";
   const wsOffset = skipJsonWhitespaceOffset(head);
   if (wsOffset < head.byteLength && isJsonValueStartAt(head, wsOffset)) return "json";
   if (looksLikeCsv(head)) return "csv";
@@ -31159,7 +29581,7 @@ var src_default = chain;
 var node_default = src_default;
 
 // ../../node_modules/stream-chain/src/fun.js
-var asArray2 = (...fns) => {
+var asArray = (...fns) => {
   fns = fns.filter((fn) => fn).flat(Infinity).map((fn) => isFunctionList(fn) ? getFunctionList(fn) : fn).flat(Infinity);
   if (!fns.length) {
     fns = [(x) => x];
@@ -31184,7 +29606,7 @@ var asArray2 = (...fns) => {
   return setFunctionList(g2, fns);
 };
 var fun = (...fns) => {
-  const f = asArray2(...fns);
+  const f = asArray(...fns);
   let g2 = (value) => {
     const result2 = (
       /** @type {any} */
@@ -36905,7 +35327,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "mass_flow_rate_signed"
+          ]
         },
         {
           id: "comparative.benchmark_bias",
@@ -36926,7 +35352,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "benchmark_field",
+            "bias_tolerance",
+            "field_roles"
+          ]
         },
         {
           id: "comparative.benchmark_delta",
@@ -36947,7 +35378,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "benchmark_field",
+            "benchmark_tolerance",
+            "field_roles"
+          ]
         },
         {
           id: "temporal.bounded_response",
@@ -36962,7 +35398,13 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "bounded_field",
+            "hi",
+            "lo",
+            "field_roles"
+          ]
         },
         {
           id: "consistency.boundary_condition",
@@ -36976,7 +35418,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "boundary_conditions",
+            "pressure_reference",
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.derived_quantity_compatibility",
@@ -36990,7 +35437,14 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "relationships",
+            "field_roles",
+            "numeric_relationships",
+            "p_match_relative",
+            "t_match_absolute"
+          ]
         },
         {
           id: "consistency.equation_of_state",
@@ -37004,7 +35458,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "eos_specific_gas_constant",
+            "eos_tolerance",
+            "field_roles"
+          ]
         },
         {
           id: "conservation.mass_over_time",
@@ -37018,7 +35477,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "mass_conservation_window_size",
+            "field_roles",
+            "mass_flow_reference_field"
+          ]
         },
         {
           id: "temporal.monotonicity",
@@ -37033,7 +35497,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "monotonic_field",
+            "monotonic_direction",
+            "field_roles"
+          ]
         },
         {
           id: "structural.no_not_finite_values",
@@ -37048,7 +35517,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "range.order_of_magnitude",
@@ -37062,7 +35532,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "consistency.phase_classification",
@@ -37076,7 +35549,13 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "declared_phase",
+            "field_roles",
+            "p_match_relative",
+            "t_match_absolute"
+          ]
         },
         {
           id: "range.regime_specific_bounds",
@@ -37090,7 +35569,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "convergence.residual_magnitude",
@@ -37105,7 +35587,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "residual_field",
+            "solver_family",
+            "field_roles"
+          ]
         },
         {
           id: "convergence.residual_trend",
@@ -37120,7 +35607,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "residual_field",
+            "min_r2",
+            "field_roles"
+          ]
         },
         {
           id: "structural.sampling_and_ordering",
@@ -37141,7 +35633,13 @@ var preflight_catalog_default = {
                 override: "ordering_field"
               }
             ]
-          }
+          },
+          parameters: [
+            "max_sampling_jitter_fraction",
+            "max_step_to_median_ratio",
+            "ordering_field",
+            "field_roles"
+          ]
         },
         {
           id: "structural.schema_completeness",
@@ -37156,7 +35654,11 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "required_fields",
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.si_normalization_sanity",
@@ -37171,7 +35673,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "temporal.smoothness",
@@ -37186,7 +35691,13 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "smoothness_field",
+            "smoothness_sigma",
+            "smoothness_window",
+            "field_roles"
+          ]
         },
         {
           id: "structural.type_validity",
@@ -37201,7 +35712,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "dimensional.unit_consistency",
@@ -37227,7 +35739,10 @@ var preflight_catalog_default = {
                 override: "field_roles"
               }
             ]
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         }
       ],
       profiles: []
@@ -37252,7 +35767,11 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "required_fields",
+            "field_roles"
+          ]
         },
         {
           id: "structural.type_validity",
@@ -37267,7 +35786,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "structural.no_not_finite_values",
@@ -37282,7 +35802,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "structural.sampling_and_ordering",
@@ -37303,7 +35824,13 @@ var preflight_catalog_default = {
                 override: "ordering_field"
               }
             ]
-          }
+          },
+          parameters: [
+            "max_sampling_jitter_fraction",
+            "max_step_to_median_ratio",
+            "ordering_field",
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.unit_consistency",
@@ -37329,7 +35856,10 @@ var preflight_catalog_default = {
                 override: "field_roles"
               }
             ]
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.si_normalization_sanity",
@@ -37344,7 +35874,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "conservation.global_equilibrium",
@@ -37365,7 +35898,13 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "coordinate_frame",
+            "load_case_id",
+            "equilibrium_tolerance_relative",
+            "field_roles"
+          ]
         },
         {
           id: "conservation.reaction_balance",
@@ -37380,7 +35919,19 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "applied_resultant_fx",
+            "applied_resultant_fy",
+            "applied_resultant_fz",
+            "applied_resultant_mx",
+            "applied_resultant_my",
+            "applied_resultant_mz",
+            "coordinate_frame",
+            "load_case_id",
+            "equilibrium_tolerance_relative",
+            "field_roles"
+          ]
         },
         {
           id: "range.stress_vs_allowable",
@@ -37395,7 +35946,18 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "stress_field",
+            "stress_entity_location",
+            "stress_averaging_policy",
+            "stress_measure",
+            "allowable_basis",
+            "safety_factor",
+            "near_boundary_delta",
+            "allowable_stress_pa",
+            "field_roles"
+          ]
         },
         {
           id: "range.displacement_sanity",
@@ -37410,7 +35972,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "displacement_field",
+            "model_characteristic_length_m",
+            "displacement_fraction_limit"
+          ]
         },
         {
           id: "temporal.modal_frequency_plausibility",
@@ -37425,7 +35992,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "modal_band_min_hz",
+            "modal_band_max_hz"
+          ]
         },
         {
           id: "consistency.rigid_body_modes",
@@ -37440,7 +36011,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "expected_rigid_body_modes"
+          ]
         },
         {
           id: "range.mesh_quality_bounds",
@@ -37455,7 +36029,8 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: []
         },
         {
           id: "consistency.derived_relation",
@@ -37469,7 +36044,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "relationships",
+            "field_roles"
+          ]
         },
         {
           id: "temporal.convergence_indicator",
@@ -37484,7 +36063,14 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "refinement_field",
+            "convergence_field",
+            "refinement_direction",
+            "refinement_spatial_dimension",
+            "convergence_contraction_max"
+          ]
         },
         {
           id: "range.buckling_load_factor",
@@ -37499,7 +36085,13 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "required_load_factor",
+            "mode_selection",
+            "target_mode_index",
+            "near_boundary_delta"
+          ]
         },
         {
           id: "consistency.buckling_spectrum_sanity",
@@ -37514,7 +36106,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "zero_threshold_relative",
+            "dynamic_range_guard_bound"
+          ]
         },
         {
           id: "consistency.buckling_mode_multiplicity",
@@ -37529,7 +36125,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "expected_distinct_modes",
+            "cluster_tolerance_relative"
+          ]
         },
         {
           id: "range.miner_damage_vs_limit",
@@ -37550,7 +36150,16 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "damage_limit",
+            "near_boundary_delta",
+            "stress_bin_field",
+            "count_field",
+            "allowed_field",
+            "damage_field",
+            "entity_field"
+          ]
         },
         {
           id: "consistency.sn_domain_sanity",
@@ -37565,7 +36174,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "slope_band_min_abs",
+            "slope_band_max_abs",
+            "stress_bin_field"
+          ]
         },
         {
           id: "consistency.mean_stress_correction_declared",
@@ -37580,7 +36194,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "mean_field",
+            "r_field"
+          ]
         },
         {
           id: "range.damage_life_plausibility",
@@ -37595,7 +36213,15 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "damage_field",
+            "damage_plausibility_ceiling",
+            "life_field",
+            "life_plausibility_floor",
+            "margin_field",
+            "margin_plausibility_floor"
+          ]
         }
       ],
       profiles: [
@@ -37682,7 +36308,11 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "required_fields",
+            "field_roles"
+          ]
         },
         {
           id: "structural.type_validity",
@@ -37697,7 +36327,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "structural.no_not_finite_values",
@@ -37712,7 +36343,8 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: []
         },
         {
           id: "structural.sampling_and_ordering",
@@ -37733,7 +36365,13 @@ var preflight_catalog_default = {
                 override: "ordering_field"
               }
             ]
-          }
+          },
+          parameters: [
+            "max_sampling_jitter_fraction",
+            "max_step_to_median_ratio",
+            "ordering_field",
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.unit_consistency",
@@ -37759,7 +36397,10 @@ var preflight_catalog_default = {
                 override: "field_roles"
               }
             ]
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "dimensional.si_normalization_sanity",
@@ -37774,7 +36415,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "range.absolute_temperature_floor",
@@ -37788,7 +36432,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "range.temperature_material_limit",
@@ -37802,7 +36449,12 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "near_boundary_delta",
+            "temperature_limit_k"
+          ]
         },
         {
           id: "conservation.energy_balance",
@@ -37817,7 +36469,14 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "energy_balance_formulation",
+            "heat_flow_sign_convention",
+            "storage_term_form",
+            "energy_balance_tolerance"
+          ]
         },
         {
           id: "temporal.steady_state_residual",
@@ -37831,7 +36490,15 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "residual_field",
+            "steady_state_evidence_mode",
+            "steady_state_tail_window",
+            "steady_state_rate_tolerance",
+            "steady_state_residual_drop"
+          ]
         },
         {
           id: "consistency.bc_completeness",
@@ -37845,7 +36512,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         },
         {
           id: "consistency.interface_flux_continuity",
@@ -37860,7 +36530,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "interface_flux_tolerance"
+          ]
         },
         {
           id: "consistency.biot_fourier_regime",
@@ -37868,7 +36542,17 @@ var preflight_catalog_default = {
           evidence_requirements: [],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "thermal_regime",
+            "biot_limit",
+            "fourier_min",
+            "htc_h",
+            "char_length_m",
+            "conductivity_k",
+            "diffusivity_alpha",
+            "time_s"
+          ]
         },
         {
           id: "range.htc_plausibility",
@@ -37882,7 +36566,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "convection_regime",
+            "field_roles"
+          ]
         },
         {
           id: "temporal.transient_monotonicity",
@@ -37896,7 +36584,11 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles",
+            "declared_monotonic_direction"
+          ]
         },
         {
           id: "range.declared_range_bounds",
@@ -37910,7 +36602,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
-          }
+          },
+          parameters: [
+            "field_roles"
+          ]
         }
       ],
       profiles: [],
@@ -38046,6 +36741,10 @@ var PREFLIGHT_CODES = [
     message: "These profile-required checks declare no field requirements yet; their fields were not assessed."
   }
 ];
+var BUNDLED_PREFLIGHT_CATALOG = preflight_catalog_default;
+function findCatalogDomain(catalog, domain2) {
+  return catalog.domains.find((d2) => d2.domain === domain2 || d2.aliases.includes(domain2));
+}
 var ROWS = new Map(PREFLIGHT_CODES.map((row) => [row.code, row]));
 var PROFILE_SNAPSHOT = "catalog bundled with this det version";
 var D14_CHECKS = ["conservation.global_equilibrium", "conservation.reaction_balance"];
@@ -38061,7 +36760,7 @@ function finding(code, extra = {}) {
 function exitCodeForPreflight(result2) {
   return result2.state === "refused" ? 2 : result2.state === "incomplete" ? 1 : 0;
 }
-async function evaluatePreflight(body, catalog = preflight_catalog_default) {
+async function evaluatePreflight(body, catalog = BUNDLED_PREFLIGHT_CATALOG) {
   const schema = preflight(body);
   if (!schema.ok) {
     const findings = schema.fieldErrors.map(
@@ -38076,9 +36775,7 @@ async function evaluatePreflight(body, catalog = preflight_catalog_default) {
     return result(findings, null, null);
   }
   const request = schema.data;
-  const domainEntry = catalog.domains.find(
-    (d2) => d2.domain === request.domain || d2.aliases.includes(request.domain)
-  );
+  const domainEntry = findCatalogDomain(catalog, request.domain);
   const domain2 = domainEntry?.domain ?? request.domain;
   const notices = [];
   let profile;
@@ -38308,6 +37005,1727 @@ function readPath(root, dotted) {
   }
   return node2;
 }
+
+// src/input/check-params.ts
+init_limits();
+
+// src/output/terminal-safe.ts
+var import_picocolors = __toESM(require_picocolors(), 1);
+var MAX_TERMINAL_VALUE_CHARS = 4096;
+var colors = (0, import_picocolors.createColors)(true);
+function strip(value) {
+  let out = "";
+  for (let i = 0; i < value.length; i += 1) {
+    if (!isUnsafeTextCodeUnit(value.charCodeAt(i))) out += value[i];
+  }
+  return out;
+}
+function sanitizeForTerminal(value, maxLen) {
+  return strip(value).slice(0, maxLen);
+}
+function toText(v) {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
+  if (v === null || v === void 0) return "?";
+  return "[non-text value]";
+}
+function display(v) {
+  const text = strip(toText(v));
+  return text.length > MAX_TERMINAL_VALUE_CHARS ? `${text.slice(0, MAX_TERMINAL_VALUE_CHARS)}\u2026` : text;
+}
+var STYLED = /* @__PURE__ */ Symbol("styled");
+function styled(text) {
+  return { [STYLED]: text };
+}
+function styledText(s3) {
+  return s3[STYLED];
+}
+function isStyled(v) {
+  return typeof v === "object" && v !== null && STYLED in v;
+}
+function safe(parts, ...values) {
+  let out = parts[0] ?? "";
+  for (let i = 0; i < values.length; i += 1) {
+    const v = values[i];
+    out += isStyled(v) ? styledText(v) : display(v);
+    out += parts[i + 1] ?? "";
+  }
+  return out;
+}
+function bold2(value, color) {
+  const text = display(value);
+  return styled(color ? colors.bold(text) : text);
+}
+function dim(value, color) {
+  const text = display(value);
+  return styled(color ? colors.dim(text) : text);
+}
+function red(value, color) {
+  const text = display(value);
+  return styled(color ? colors.red(text) : text);
+}
+function statusColor(value, color) {
+  const text = display(value);
+  if (!color) return styled(text);
+  if (text === "accept" || text === "pass" || text === "accepted") return styled(colors.green(text));
+  if (text === "reject" || text === "fail" || text === "rejected") return styled(colors.red(text));
+  return styled(colors.yellow(text));
+}
+function asRecord(v) {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
+  return v;
+}
+function asArray2(v) {
+  return Array.isArray(v) ? v : [];
+}
+
+// src/input/check-params.ts
+var FLAG = "--param";
+var FORM = `${FLAG} <check-id>.<name>=<value>`;
+function collectParamFlags(argv) {
+  const values = [];
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (token === "--") break;
+    if (token.startsWith(`${FLAG}=`)) {
+      values.push(token.slice(FLAG.length + 1));
+    } else if (token === FLAG) {
+      const next2 = argv[i + 1];
+      if (next2 === void 0 || next2.startsWith("-")) {
+        return { ok: false, message: `${FLAG} needs a value: ${FORM}` };
+      }
+      values.push(next2);
+      i++;
+    }
+  }
+  return { ok: true, values };
+}
+function parseCheckParams(values, domain2, catalog = BUNDLED_PREFLIGHT_CATALOG) {
+  if (values.length === 0) return { ok: true, overrides: void 0 };
+  const entry = findCatalogDomain(catalog, domain2);
+  if (entry === void 0) {
+    return {
+      ok: false,
+      message: safe`${FLAG} needs a known --domain; ${quote(domain2)} is not one of: ${catalog.domains.map((d2) => d2.domain).join(", ")}`
+    };
+  }
+  const overrides = {};
+  for (const raw of values) {
+    const eq = raw.indexOf("=");
+    const left = eq === -1 ? "" : raw.slice(0, eq);
+    const dot = left.lastIndexOf(".");
+    if (eq <= 0 || dot <= 0 || dot === left.length - 1) {
+      return {
+        ok: false,
+        message: safe`${FLAG} ${quote(raw)} is not in the form ${FORM}, for example range.displacement_sanity.displacement_field=displacement_z`
+      };
+    }
+    const checkId = left.slice(0, dot);
+    const name = left.slice(dot + 1);
+    const check2 = entry.checks.find((c) => c.id === checkId);
+    if (check2 === void 0) {
+      return {
+        ok: false,
+        message: safe`${FLAG} ${quote(raw)}: ${quote(checkId)} is not a ${entry.domain} check. Checks: ${entry.checks.map((c) => c.id).join(", ")}`
+      };
+    }
+    if (!check2.parameters.includes(name)) {
+      return {
+        ok: false,
+        message: check2.parameters.length === 0 ? safe`${FLAG} ${quote(raw)}: ${check2.id} takes no parameters` : safe`${FLAG} ${quote(raw)}: ${check2.id} has no parameter ${quote(name)}. Parameters: ${check2.parameters.join(", ")}`
+      };
+    }
+    const value = parseValue(raw.slice(eq + 1));
+    if (!value.ok) return { ok: false, message: safe`${FLAG} ${quote(raw)}: ${value.message}` };
+    if (!Object.hasOwn(overrides, check2.id)) overrides[check2.id] = {};
+    const params = overrides[check2.id];
+    if (Object.hasOwn(params, name)) {
+      return { ok: false, message: safe`${FLAG} gives ${check2.id}.${name} more than once` };
+    }
+    params[name] = value.value;
+  }
+  return { ok: true, overrides };
+}
+function parseValue(text) {
+  if (text === "") return { ok: false, message: 'the value is empty; write "" for an empty string' };
+  if (/^\s|\s$/.test(text)) return { ok: true, value: text };
+  let plain;
+  try {
+    plain = JSON.parse(text);
+  } catch {
+    return { ok: true, value: text };
+  }
+  if (nestsDeeperThan(plain, MAX_USER_CHECK_OVERRIDE_DEPTH)) {
+    return {
+      ok: false,
+      message: `the value nests deeper than ${MAX_USER_CHECK_OVERRIDE_DEPTH} levels`
+    };
+  }
+  let unfaithful;
+  JSON.parse(text, (_key, v, context) => {
+    if (typeof v === "number" && unfaithful === void 0) {
+      const source = context?.source ?? String(v);
+      if (!faithfulNumber(v, source)) unfaithful = source;
+    }
+    return v;
+  });
+  if (unfaithful !== void 0) {
+    return {
+      ok: false,
+      message: safe`the number ${unfaithful} cannot be sent exactly (it overflows, underflows to zero or is an integer beyond 9007199254740991); write it with fewer digits or in exponent notation, or quote it as a string`
+    };
+  }
+  const value = parseJson(text);
+  if (value === null) {
+    return {
+      ok: false,
+      message: "null is not allowed; leave the --param out to leave the parameter unset"
+    };
+  }
+  return { ok: true, value };
+}
+function nestsDeeperThan(value, limit) {
+  let level = [value];
+  for (let depth = 1; level.length > 0; depth++) {
+    if (depth > limit) return true;
+    level = level.flatMap((v) => typeof v === "object" && v !== null ? Object.values(v) : []);
+  }
+  return false;
+}
+function faithfulNumber(value, source) {
+  if (!Number.isFinite(value)) return false;
+  const mantissa = source.split(/[eE]/)[0] ?? "";
+  if (value === 0 && /[1-9]/.test(mantissa)) return false;
+  if (/^-?\d+$/.test(source) && !Number.isSafeInteger(value)) return false;
+  return true;
+}
+var MAX_QUOTED = 200;
+function quote(text) {
+  return JSON.stringify(text.length > MAX_QUOTED ? `${text.slice(0, MAX_QUOTED)}\u2026` : text);
+}
+
+// src/input/prepare-bundle.ts
+init_limits();
+var DEFAULT_BODY_CAP_BYTES = 2 * 1024 * 1024;
+var BODY_CAP_GUIDANCE = `The default --body-cap is the Free plan's request cap; pass your plan's cap in bytes (Free 2097152, Team 4194304, Scale 10485760), for example --body-cap 4194304. Each inline evidence item is also limited to ${MAX_INLINE_EVIDENCE_VALUE_BYTES / (1024 * 1024)} MiB on every plan. Reduce the extract (coarser --surface, fewer --fields, or a --probe line).`;
+function parseKeyVals(raw, flag) {
+  const map2 = {};
+  if (!raw) return { ok: true, map: map2 };
+  for (const pair of raw.split(",")) {
+    const trimmed = pair.trim();
+    if (trimmed === "") continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) {
+      return { ok: false, message: `${flag} entry "${trimmed}" must be key=value` };
+    }
+    map2[trimmed.slice(0, eq)] = trimmed.slice(eq + 1);
+  }
+  return { ok: true, map: map2 };
+}
+function serializedByteLength(bundle) {
+  return new TextEncoder().encode(JSON.stringify(bundle)).byteLength;
+}
+async function runPrepare(args, deps) {
+  if (!args.domain) return { ok: false, exit: 2, message: "missing required --domain <domain>" };
+  if (args.kind !== void 0 && args.kind !== "table" && args.kind !== "series") {
+    return { ok: false, exit: 2, message: '--kind must be "table" or "series"' };
+  }
+  const roles = parseKeyVals(args.roles, "--roles");
+  if (!roles.ok) return { ok: false, exit: 2, message: roles.message };
+  const units = parseKeyVals(args.units, "--units");
+  if (!units.ok) return { ok: false, exit: 2, message: units.message };
+  let bodyCap = DEFAULT_BODY_CAP_BYTES;
+  if (args.bodyCap !== void 0) {
+    const parsed = Number(args.bodyCap);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      return { ok: false, exit: 2, message: "--body-cap must be a positive integer (bytes)" };
+    }
+    bodyCap = parsed;
+  }
+  const params = parseCheckParams(args.params ?? [], args.domain);
+  if (!params.ok) return { ok: false, exit: 2, message: params.message };
+  const built = buildReducerArgs({
+    ...pickNastranReducerArgs(args),
+    ...pickMapdlReducerArgs(args),
+    input: args.input,
+    out: "-",
+    emit: "evidence-json",
+    surface: args.surface,
+    allSurfaces: args.allSurfaces,
+    probe: args.probe,
+    probeTo: args.probeTo,
+    resolution: args.resolution,
+    fields: args.fields,
+    solver: args.solver,
+    solverVersion: args.solverVersion,
+    runId: args.runId,
+    noModeMessage: args.noModeMessage
+  });
+  if (!built.ok) return { ok: false, exit: 2, message: built.message };
+  let resolution;
+  try {
+    resolution = await resolveReducerForInput(args.input, {
+      env: deps.env,
+      envShell: deps.envShell,
+      retiredUvxFlag: args.allowUvx ?? false
+    });
+  } catch (err) {
+    if (err instanceof ReducerResolutionError)
+      return { ok: false, exit: err.exit, message: err.message };
+    throw err;
+  }
+  if (args.verbose) deps.onNote?.(describeResolution(resolution));
+  if (retiredUvxRequested(deps.env, args.allowUvx ?? false)) {
+    deps.onNote?.(retiredUvxNote(resolution.source));
+  }
+  const maxCapture = Math.min(DEFAULT_MAX_CAPTURE_BYTES, Math.max(bodyCap * 8, 16 * 1024 * 1024));
+  const run = await runReducerCapture(resolution, built.argv, deps.captureSpawn, maxCapture);
+  if (run.exit !== 0) {
+    if (run.exit === 2 && resolution.source === "env")
+      deps.onNote?.(overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION));
+    return { ok: false, exit: run.exit };
+  }
+  if (run.overflow) {
+    return {
+      ok: false,
+      exit: 2,
+      message: `reducer output exceeded the ${maxCapture}-byte capture limit before assembly. ` + BODY_CAP_GUIDANCE
+    };
+  }
+  let reducerJson;
+  try {
+    reducerJson = parseJson(run.stdout);
+  } catch {
+    return { ok: false, exit: 2, message: "reducer did not emit valid evidence-json" };
+  }
+  if (reducerJson.run_manifest !== void 0 && args.purpose === void 0 && reducerJson.purpose === void 0) {
+    return {
+      ok: false,
+      exit: 2,
+      message: `a run manifest requires the evidence item to declare --purpose \u2014 one of: ` + EVIDENCE_PURPOSES.join(", ")
+    };
+  }
+  const assembled = assembleBundle({
+    reducer: reducerJson,
+    domain: args.domain,
+    ...args.kind ? { kind: args.kind } : {},
+    ...args.role ? { role: args.role } : {},
+    columnRoles: roles.map,
+    claimedUnits: units.map,
+    ...args.scenario ? { scenario: args.scenario } : {},
+    ...args.fluidId ? { fluidId: args.fluidId } : {},
+    ...args.evidenceId ? { evidenceId: args.evidenceId } : {},
+    ...args.purpose ? { purpose: args.purpose } : {},
+    ...params.overrides !== void 0 ? { userCheckOverrides: params.overrides } : {}
+  });
+  if (!assembled.ok) return { ok: false, exit: 2, message: assembled.message };
+  const pf = preflight(assembled.bundle);
+  if (!pf.ok) return { ok: false, exit: 2, fieldErrors: pf.fieldErrors };
+  const bytes = serializedByteLength(pf.data);
+  if (bytes > bodyCap) {
+    return {
+      ok: false,
+      exit: 2,
+      message: `assembled bundle is ${bytes} bytes, over the ${bodyCap}-byte body cap. ` + BODY_CAP_GUIDANCE
+    };
+  }
+  return { ok: true, bundle: pf.data, bytes };
+}
+
+// src/output/render-json.ts
+function renderJson(value) {
+  const json2 = JSON.stringify(value, null, 2);
+  let out = "";
+  for (let i = 0; i < json2.length; i += 1) {
+    const unit2 = json2.charCodeAt(i);
+    if (unit2 >= 127 && isUnsafeTextCodeUnit(unit2)) {
+      out += `\\u${unit2.toString(16).padStart(4, "0")}`;
+      continue;
+    }
+    out += json2[i];
+  }
+  return `${out}
+`;
+}
+
+// src/output/render-pretty.ts
+function renderReport(report, opts) {
+  const { color } = opts;
+  const r = asRecord(report);
+  const rec = asRecord(r["recommendation"]);
+  const lines = [];
+  lines.push(safe`${bold2("Validation report", color)}`);
+  lines.push(safe`  recommendation: ${statusColor(rec["action"], color)} — ${rec["reason"]}`);
+  const completion = asRecord(r["profile_completion"]);
+  if (Object.keys(completion).length > 0) lines.push(...profileBlock(completion, rec, color));
+  if (r["summary"]) {
+    const s3 = asRecord(r["summary"]);
+    lines.push(
+      safe`  summary: total=${s3["total_checks"]} pass=${s3["definitive_passes"]} fail=${s3["definitive_failures"]} uncertain=${s3["uncertain"]} not_run=${s3["not_run"]} overall=${statusColor(s3["overall_status"], color)}`
+    );
+  }
+  const triggers = asArray2(rec["escalation_triggers"]);
+  if (triggers.length > 0) {
+    const joined = triggers.map((t2) => safe`${t2}`).join(", ");
+    lines.push(safe`  escalation: ${joined}`);
+  }
+  const claims = asArray2(r["claims"]);
+  if (claims.length > 0) {
+    lines.push("");
+    lines.push(safe`${bold2("Claims", color)}`);
+    for (const claim2 of claims) {
+      const c = asRecord(claim2);
+      lines.push(safe`  - ${c["id"]}: ${statusColor(c["status"], color)}`);
+      if (c["question"]) lines.push(safe`    ${dim(c["question"], color)}`);
+    }
+  }
+  const checks = asArray2(r["checks"]);
+  if (checks.length > 0) {
+    lines.push("");
+    lines.push(safe`${bold2("Checks", color)}`);
+    for (const check2 of checks) {
+      const c = asRecord(check2);
+      lines.push(safe`  - ${c["id"]}: ${statusColor(c["status"], color)}`);
+      if (c["evidence"]) lines.push(safe`    ${dim(c["evidence"], color)}`);
+    }
+  }
+  lines.push("");
+  return [...lines, ""].join("\n");
+}
+function isMember(members2, value) {
+  return members2.includes(value);
+}
+function profileBlock(completion, rec, color) {
+  const identity = asRecord(completion["profile"]);
+  const state = completion["state"];
+  const action = rec["action"];
+  const reading = isMember(PROFILE_COMPLETION_STATES, state) && isMember(RECOMMENDATION_ACTIONS, action) ? profileReading({ state }, { action }) : "?";
+  const lines = [
+    safe`  profile: ${identity["id"]} ${identity["version"]} — reading: ${statusColor(reading, color)}, completion: ${state}`
+  ];
+  const itemLine = (label, items, render) => {
+    if (items.length === 0) return;
+    lines.push(safe`    ${label}: ${items.map(render).join(", ")}`);
+  };
+  if (state === "incomplete") {
+    const inState = (key, itemState) => asArray2(completion[key]).filter((item) => asRecord(item)["state"] === itemState);
+    const check2 = (item) => {
+      const c = asRecord(item);
+      if (typeof c["source_reason"] === "string") return safe`${c["id"]} (${c["source_reason"]})`;
+      if (c["source_status"] === null) return safe`${c["id"]} (absent)`;
+      return safe`${c["id"]}`;
+    };
+    const group = (g2) => safe`${asRecord(g2)["label"]}`;
+    itemLine("missing checks", inState("checks", "missing"), check2);
+    itemLine("unresolved checks", inState("checks", "unresolved"), check2);
+    itemLine("missing groups", inState("any_of", "missing"), group);
+    itemLine("unresolved groups", inState("any_of", "unresolved"), group);
+    itemLine(
+      "missing evidence",
+      inState("evidence", "missing"),
+      (e) => safe`${asRecord(e)["purpose"]}`
+    );
+  }
+  itemLine("notices", asArray2(completion["notices"]), (n) => safe`${n}`);
+  return lines;
+}
+function renderValidateSuccess(wrapper, opts) {
+  const { color } = opts;
+  const w = asRecord(wrapper);
+  return [
+    safe`${dim("Report", color)}      ${w["reportId"]}\n`,
+    safe`${dim("Correlation", color)} ${w["correlationId"]}\n\n`,
+    renderReport(w["report"], opts)
+  ].join("");
+}
+function renderReportResponse(rr, opts) {
+  const { color } = opts;
+  const r = asRecord(rr);
+  const owner = asRecord(r["owner"]);
+  const lines = [
+    safe`${dim("Report", color)}      ${r["reportId"]}`,
+    safe`${dim("Created", color)}     ${r["createdAt"]}`,
+    safe`${dim("Owner", color)}       ${owner["source"]}:${owner["userId"]}`,
+    safe`${dim("Correlation", color)} ${r["correlationId"]}`,
+    safe`${dim("Domain", color)}      ${r["domain"]}`,
+    ""
+  ];
+  if (r["status"] === "success" && r["report"]) {
+    if (r["overallStatus"]) {
+      lines.push(safe`${dim("Overall status", color)} ${statusColor(r["overallStatus"], color)}`);
+      lines.push("");
+    }
+    return [lines.join("\n"), renderReport(r["report"], opts)].join("");
+  }
+  if (r["status"] === "failure" && r["error"]) {
+    const error62 = asRecord(r["error"]);
+    lines.push(safe`${bold2("Failure", color)}: ${error62["kind"]}: ${error62["message"]}`);
+    const cause = asRecord(error62["cause"]);
+    if (typeof cause["type"] === "string") lines.push(safe`  cause: ${cause["type"]}`);
+    for (const [k, v] of Object.entries(cause)) {
+      if (k === "type") continue;
+      if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+        lines.push(safe`  ${k}: ${v}`);
+      }
+    }
+    return [...lines, ""].join("\n");
+  }
+  return [...lines, ""].join("\n");
+}
+function listField(v) {
+  return typeof v === "string" ? v : "?";
+}
+function renderReportList(page, opts) {
+  const { color } = opts;
+  const p = asRecord(page);
+  const reports = asArray2(p["reports"]);
+  const cursor = p["nextCursor"];
+  const lines = [];
+  for (const entry of reports) {
+    const r = asRecord(entry);
+    const agentId = r["agentId"];
+    const agent = agentId === null || agentId === void 0 ? "" : safe`  ${listField(agentId)}`;
+    lines.push(
+      safe`${dim(listField(r["createdAt"]), color)}  ${statusColor(listField(r["status"]), color)}  ${listField(r["domain"])}  ${bold2(listField(r["id"]), color)}${agent}`
+    );
+  }
+  if (cursor !== null && cursor !== void 0) {
+    if (lines.length > 0) lines.push("");
+    lines.push(
+      safe`${dim("Next page (repeat the same filters):", color)} --cursor ${listField(cursor)}`
+    );
+  } else if (lines.length === 0) {
+    lines.push("No reports match.");
+  }
+  return [...lines, ""].join("\n");
+}
+
+// src/output/export-file.ts
+import * as fsp from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import path5 from "node:path";
+
+// src/client/export-page.ts
+var FULL_LIMIT_MAX = 50;
+var MAX_RATE_LIMIT_WAITS = 10;
+var MAX_RETRY_AFTER_SECONDS = 60;
+function parseWholeNumber(raw) {
+  if (raw === null || !/^[0-9]+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) ? n : null;
+}
+function countCsvRecords(text) {
+  let records = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && c === "\r" && text[i + 1] === "\n") {
+      records += 1;
+      i += 1;
+      if (i === text.length - 1) return records;
+    }
+  }
+  return text.length === 0 ? 0 : null;
+}
+function countJsonLines(text) {
+  if (text.length === 0) return 0;
+  if (!text.endsWith("\n")) return null;
+  const lines = text.slice(0, -1).split("\n");
+  for (const line of lines) {
+    let value;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return null;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  }
+  return lines.length;
+}
+var refuse = (reason) => ({ ok: false, reason });
+function acceptPage(input2) {
+  const count = parseWholeNumber(input2.headers.get("x-export-count"));
+  const unavailable = parseWholeNumber(input2.headers.get("x-export-unavailable"));
+  if (count === null || unavailable === null || unavailable > count) {
+    return refuse("the page counts are missing or not whole numbers");
+  }
+  const complete = input2.headers.get("x-export-complete");
+  const cursor = input2.headers.get("x-export-next-cursor");
+  if (complete === "true") {
+    if (cursor !== null) return refuse("a complete page carried a next cursor");
+  } else if (complete === "false") {
+    if (cursor === null || cursor === "" || input2.usedCursors.has(cursor) || count === 0) {
+      return refuse("an incomplete page had no new next cursor or no reports");
+    }
+  } else {
+    return refuse("the page did not say whether the export is complete");
+  }
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(input2.body);
+  } catch {
+    return refuse("the page is not valid UTF-8");
+  }
+  if (input2.format === "jsonl") {
+    if (countJsonLines(text) !== count)
+      return refuse("the page body does not hold the counted records");
+    return {
+      ok: true,
+      page: { bytes: input2.body, count, unavailable, nextCursor: cursor, header: null }
+    };
+  }
+  const headerEnd = text.indexOf("\r\n");
+  if (headerEnd === -1) return refuse("the CSV page has no header line");
+  const header = text.slice(0, headerEnd);
+  if (input2.header !== null && header !== input2.header) {
+    return refuse("the CSV header differs from the first page");
+  }
+  if (countCsvRecords(text.slice(headerEnd + 2)) !== count) {
+    return refuse("the page body does not hold the counted records");
+  }
+  const bytes = input2.header === null ? input2.body : input2.body.subarray(new TextEncoder().encode(text.slice(0, headerEnd + 2)).byteLength);
+  return { ok: true, page: { bytes, count, unavailable, nextCursor: cursor, header } };
+}
+function nextPageLimit(limit, count) {
+  if (count < limit) return Math.max(count, 1);
+  return Math.min(limit * 2, FULL_LIMIT_MAX);
+}
+function retryAfterMs(raw) {
+  const seconds = parseWholeNumber(raw);
+  if (seconds === null || seconds > MAX_RETRY_AFTER_SECONDS) return MAX_RETRY_AFTER_SECONDS * 1e3;
+  return Math.max(seconds, 1) * 1e3;
+}
+function nextAttempt(outcome, done) {
+  if (outcome.kind === "http" && outcome.status === 429) {
+    if (done.waits >= MAX_RATE_LIMIT_WAITS) return null;
+    return { kind: "rate_limit", delayMs: retryAfterMs(outcome.retryAfter) };
+  }
+  const retryable = outcome.kind === "network" || outcome.status >= 500 && outcome.status <= 599;
+  const backoff = RETRY_DELAYS_MS[done.retries];
+  if (!retryable || backoff === void 0) return null;
+  return { kind: "retry", delayMs: backoff };
+}
+
+// src/output/export-file.ts
+var ExportFileError = class extends Error {
+  constructor(kind, message, options) {
+    super(message, options);
+    this.kind = kind;
+    this.name = "ExportFileError";
+  }
+  kind;
+};
+var nodeExportFs = {
+  lstat: fsp.lstat,
+  stat: fsp.stat,
+  open: fsp.open,
+  rename: fsp.rename,
+  link: fsp.link,
+  unlink: fsp.unlink,
+  readFile: fsp.readFile
+};
+var FILTER_KEYS = ["domain", "status", "agent_id", "from", "to"];
+var NO_HARD_LINK_CODES = /* @__PURE__ */ new Set(["ENOTSUP", "EOPNOTSUPP", "EPERM", "ENOSYS"]);
+function isRecord(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function isCount(v) {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+}
+function parseRequest(v) {
+  if (!isRecord(v)) return null;
+  const { format, content, filters } = v;
+  if (format !== "csv" && format !== "jsonl") return null;
+  if (content !== "summary" && content !== "full") return null;
+  if (content === "full" && format === "csv") return null;
+  if (!isRecord(filters)) return null;
+  const kept = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (!FILTER_KEYS.includes(key) || typeof value !== "string") return null;
+    kept[key] = value;
+  }
+  return { format, content, filters: kept };
+}
+function parseExportState(text) {
+  let v;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isRecord(v) || v.version !== 1 || typeof v.host !== "string") return null;
+  const request = parseRequest(v.request);
+  if (request === null) return null;
+  const { complete, cursor, limit, header, bytes, reports, unavailable } = v;
+  if (typeof complete !== "boolean") return null;
+  if (cursor !== null && (typeof cursor !== "string" || cursor === "")) return null;
+  if (!isCount(bytes) || !isCount(reports) || !isCount(unavailable) || unavailable > reports) {
+    return null;
+  }
+  if (request.content === "full") {
+    if (!isCount(limit) || limit < 1 || limit > FULL_LIMIT_MAX) return null;
+  } else if (limit !== null) return null;
+  if (request.format === "csv" && (bytes > 0 || complete)) {
+    if (typeof header !== "string" || header === "") return null;
+  } else if (header !== null) return null;
+  if (complete) {
+    if (cursor !== null) return null;
+  } else if (cursor === null) {
+    if (bytes !== 0 || reports !== 0) return null;
+  } else if (bytes === 0 || reports === 0) return null;
+  return {
+    version: 1,
+    host: v.host,
+    request,
+    complete,
+    cursor,
+    limit,
+    header,
+    bytes,
+    reports,
+    unavailable
+  };
+}
+function sameRequest(a, b) {
+  if (a.format !== b.format || a.content !== b.content) return false;
+  const af = a.filters;
+  const bf = b.filters;
+  const keys = Object.keys(af);
+  return keys.length === Object.keys(bf).length && keys.every((k) => af[k] === bf[k]);
+}
+function errnoCode(err) {
+  return isRecord(err) && typeof err.code === "string" ? err.code : void 0;
+}
+function refused(message) {
+  return new ExportFileError("refused", message);
+}
+function ioError(err, message) {
+  return err instanceof ExportFileError ? err : new ExportFileError("io", message, { cause: err });
+}
+async function statOrNull(call, target) {
+  try {
+    return await call(target);
+  } catch (err) {
+    const code = errnoCode(err);
+    if (code === "ENOENT" || code === "ENOTDIR") return null;
+    throw ioError(err, `could not read ${target}`);
+  }
+}
+async function checkHardLinks(fs, dir, out) {
+  const base = path5.join(dir, `.${path5.basename(out)}.${randomUUID()}`);
+  const probe = `${base}.probe`;
+  const linkName = `${base}.probe-link`;
+  let created = false;
+  let linked = false;
+  try {
+    const handle = await fs.open(probe, "wx");
+    created = true;
+    await handle.close();
+    try {
+      await fs.link(probe, linkName);
+      linked = true;
+    } catch (err) {
+      if (NO_HARD_LINK_CODES.has(errnoCode(err) ?? "")) {
+        throw new ExportFileError(
+          "io",
+          `the folder of ${out} does not support hard links, which the export needs; choose another folder for --out`,
+          { cause: err }
+        );
+      }
+      throw err;
+    }
+  } catch (err) {
+    throw ioError(err, `could not write in the folder of ${out}`);
+  } finally {
+    if (linked) await fs.unlink(linkName).catch(() => void 0);
+    if (created) await fs.unlink(probe).catch(() => void 0);
+  }
+}
+async function startsWith2(fs, file2, prefix2) {
+  const expected2 = Buffer.from(prefix2, "utf8");
+  const handle = await fs.open(file2, "r");
+  try {
+    const actual = Buffer.alloc(expected2.byteLength);
+    const { bytesRead } = await handle.read(actual, 0, actual.byteLength, 0);
+    return bytesRead === expected2.byteLength && actual.equals(expected2);
+  } finally {
+    await handle.close();
+  }
+}
+function progressOf(state) {
+  const { complete, cursor, limit, header, bytes, reports, unavailable } = state;
+  return { complete, cursor, limit, header, bytes, reports, unavailable };
+}
+var PartialExport = class {
+  constructor(fs, paths, host, request, progress, published, handle) {
+    this.fs = fs;
+    this.paths = paths;
+    this.host = host;
+    this.request = request;
+    this.progress = progress;
+    this.published = published;
+    this.handle = handle;
+    this.bytes = progress?.bytes ?? 0;
+    this.resumable = progress !== null && !published;
+  }
+  fs;
+  paths;
+  host;
+  request;
+  progress;
+  published;
+  handle;
+  bytes;
+  resumable;
+  async append(bytes, next2) {
+    const { partial: partial2 } = this.paths;
+    try {
+      if (this.handle === null) {
+        await this.saveState({
+          complete: false,
+          cursor: null,
+          limit: this.request.content === "full" ? FULL_LIMIT_MAX : null,
+          header: null,
+          bytes: 0,
+          reports: 0,
+          unavailable: 0
+        });
+        try {
+          this.handle = await this.fs.open(partial2, "ax");
+          this.resumable = true;
+        } catch (err) {
+          if (errnoCode(err) === "EEXIST") {
+            throw refused(
+              `${partial2} appeared while the export started; another run may be using it`
+            );
+          }
+          throw err;
+        }
+      }
+      await this.handle.appendFile(bytes);
+      await this.handle.sync();
+      this.bytes += bytes.byteLength;
+      await this.saveState({ ...next2, bytes: this.bytes });
+    } catch (err) {
+      throw ioError(err, `could not write ${partial2}`);
+    }
+  }
+  async publish() {
+    const { out, partial: partial2, statePath } = this.paths;
+    await this.close();
+    try {
+      await this.fs.link(partial2, out);
+    } catch (err) {
+      if (errnoCode(err) === "EEXIST") {
+        throw refused(
+          `${out} appeared before the export could be published and was left as is; move it, then run again with --resume`
+        );
+      }
+      throw ioError(err, `could not create ${out} from ${partial2}`);
+    }
+    try {
+      await this.fs.unlink(partial2);
+      this.resumable = false;
+      await this.fs.unlink(statePath);
+    } catch (err) {
+      throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
+    }
+  }
+  async close() {
+    const handle = this.handle;
+    if (handle === null) return;
+    this.handle = null;
+    try {
+      await handle.close();
+    } catch (err) {
+      throw ioError(err, `could not close ${this.paths.partial}`);
+    }
+  }
+  async saveState(p) {
+    const state = {
+      version: 1,
+      host: this.host,
+      request: this.request,
+      complete: p.complete,
+      cursor: p.cursor,
+      limit: p.limit,
+      header: p.header,
+      bytes: p.bytes,
+      reports: p.reports,
+      unavailable: p.unavailable
+    };
+    const { dir, statePath } = this.paths;
+    const tmp = path5.join(dir, `.${path5.basename(statePath)}.${randomUUID()}.tmp`);
+    let handle = null;
+    let created = false;
+    try {
+      handle = await this.fs.open(tmp, "wx");
+      created = true;
+      await handle.writeFile(JSON.stringify(state));
+      await handle.sync();
+      await handle.close();
+      handle = null;
+      await this.fs.rename(tmp, statePath);
+    } catch (err) {
+      await handle?.close().catch(() => void 0);
+      if (created) await this.fs.unlink(tmp).catch(() => void 0);
+      throw err;
+    }
+  }
+};
+async function openExportFile(opts, fs = nodeExportFs) {
+  const { out, host, request } = opts;
+  const partial2 = `${out}.partial`;
+  const paths = { out, partial: partial2, statePath: `${partial2}.json`, dir: path5.dirname(out) };
+  const folder = await statOrNull((p) => fs.stat(p), paths.dir);
+  if (!folder?.isDirectory()) throw refused(`the folder for ${out} does not exist`);
+  const outStat = await statOrNull((p) => fs.lstat(p), out);
+  const partialStat = await statOrNull((p) => fs.lstat(p), partial2);
+  const exists = `${out} already exists and is never replaced; choose another --out`;
+  if (!opts.resume) {
+    if (outStat) throw refused(exists);
+    if (partialStat) {
+      throw refused(
+        `an unfinished export is at ${partial2}; add --resume to continue it, or delete ${partial2} to start again`
+      );
+    }
+    await checkHardLinks(fs, paths.dir, out);
+    return new PartialExport(fs, paths, host, request, null, false, null);
+  }
+  if (!partialStat?.isFile()) throw refused(`there is no unfinished export at ${partial2} to resume`);
+  const stateStat = await statOrNull((p) => fs.lstat(p), paths.statePath);
+  const startAgain = `delete ${partial2} to start again`;
+  if (!stateStat?.isFile()) {
+    throw refused(`the state ${paths.statePath} is missing or not a regular file; ${startAgain}`);
+  }
+  let text;
+  try {
+    text = await fs.readFile(paths.statePath, "utf8");
+  } catch (err) {
+    throw ioError(err, `could not read ${paths.statePath}`);
+  }
+  const state = parseExportState(text);
+  if (state === null) throw refused(`the state ${paths.statePath} is not valid; ${startAgain}`);
+  if (state.host !== host || !sameRequest(state.request, request)) {
+    throw refused(
+      `${partial2} was started with another host, format, content or filter; resume with the same ones, or ${startAgain}`
+    );
+  }
+  const lengthOk = state.complete ? partialStat.size === state.bytes : partialStat.size >= state.bytes;
+  let headerOk = true;
+  if (lengthOk && state.header !== null) {
+    try {
+      headerOk = await startsWith2(fs, partial2, `${state.header}\r
+`);
+    } catch (err) {
+      throw ioError(err, `could not read ${partial2}`);
+    }
+  }
+  if (!lengthOk || !headerOk) throw refused(`${partial2} does not match its state; ${startAgain}`);
+  if (outStat) {
+    if (state.complete && outStat.dev === partialStat.dev && outStat.ino === partialStat.ino) {
+      try {
+        await fs.unlink(partial2);
+        await fs.unlink(paths.statePath);
+      } catch (err) {
+        throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
+      }
+      return new PartialExport(fs, paths, host, request, progressOf(state), true, null);
+    }
+    throw refused(exists);
+  }
+  await checkHardLinks(fs, paths.dir, out);
+  let handle = null;
+  if (!state.complete) {
+    try {
+      handle = await fs.open(partial2, "a");
+      await handle.truncate(state.bytes);
+    } catch (err) {
+      await handle?.close().catch(() => void 0);
+      throw ioError(err, `could not open ${partial2}`);
+    }
+  }
+  return new PartialExport(fs, paths, host, request, progressOf(state), false, handle);
+}
+
+// src/output/render-error.ts
+function renderError(err, opts) {
+  const { color } = opts;
+  const record2 = asRecord(err);
+  if (record2["kind"] !== void 0 && !(err instanceof Error)) {
+    if (record2["kind"] === "caller") {
+      const cid = record2["correlationId"];
+      const correlation = cid ? safe` (correlationId=${cid})` : "";
+      const lines = [
+        safe`${red("Error", color)}: ${record2["code"]}: ${record2["message"]}${correlation}`
+      ];
+      for (const fe of asArray2(record2["fieldErrors"])) {
+        const f = asRecord(fe);
+        lines.push(safe`  - ${f["path"]}: ${f["message"]}`);
+      }
+      if (record2["artifactId"]) lines.push(safe`  artifactId: ${record2["artifactId"]}`);
+      return [...lines, ""].join("\n");
+    }
+    if (record2["kind"] === "server") {
+      const cid = record2["correlationId"];
+      const correlation = cid ? safe` (correlationId=${cid})` : "";
+      return safe`${red("Server error", color)}: ${record2["code"]}: ${record2["message"]}${correlation}\n`;
+    }
+    return safe`${red("Network error", color)}: ${asRecord(record2["cause"])["message"]}\n`;
+  }
+  if (err instanceof LoadBundleError) {
+    if (err.kind === "missing_bundle") {
+      return safe`${red("Error", color)}: ${err.message}\n`;
+    }
+    const causeMessage = asRecord(err.cause)["message"];
+    if (err.kind === "parse_failed") {
+      const pos = err.position !== void 0 ? safe` (position ${err.position})` : "";
+      return safe`${red("Error", color)}: failed to parse bundle JSON${pos}: ${causeMessage}\n`;
+    }
+    return safe`${red("Error", color)}: failed to load bundle: ${causeMessage ?? err.message}\n`;
+  }
+  if (err instanceof ExportFileError) {
+    return safe`${red("Error", color)}: ${err.message}\n`;
+  }
+  if (err instanceof InvalidHostError) {
+    const reasonMsg = {
+      not_a_url: "not a valid URL",
+      unsupported_scheme: "unsupported URL scheme (use https://, or http:// for localhost)",
+      cleartext_non_loopback: "cleartext http:// is only allowed on loopback addresses",
+      userinfo_not_allowed: "URL must not contain user:password"
+    }[err.reason];
+    return safe`${red("Error", color)}: invalid host: ${reasonMsg}\n`;
+  }
+  if (err instanceof ResolveAuthError) {
+    if (err.detail.kind === "missing_api_key") {
+      return safe`${red("Error", color)}: no API key configured. Run 'det auth login' or export DETERMINISTIC_API_KEY.\n`;
+    }
+    return renderError(err.detail.cause, opts);
+  }
+  if (err instanceof CredentialsErrorThrowable) {
+    if (err.detail.kind === "lock_contended") {
+      const age = err.detail.ageMs === null ? "" : safe` (held for ${Math.round(err.detail.ageMs / 1e3)}s)`;
+      return [
+        safe`${red("Error", color)}: another auth command is updating credentials; lock held at ${err.detail.path}${age}.\n`,
+        safe`  If no other det command is running, remove it: rm ${err.detail.path}\n`
+      ].join("");
+    }
+    if (err.detail.kind === "lock_release_failed") {
+      return [
+        safe`${red("Error", color)}: the credentials update completed, but its lock at ${err.detail.path} could not be removed.\n`,
+        safe`  Any credentials written by this command are saved. Remove the lock before the next auth command: rm ${err.detail.path}\n`
+      ].join("");
+    }
+    const map2 = {
+      symlink_refused: safe`credentials file at ${err.detail.path} is a symlink; refusing to read/write`,
+      permissive_mode: safe`credentials file at ${err.detail.path} has overly permissive mode; run \`chmod 0600 ${err.detail.path}\``,
+      parent_symlink_refused: safe`credentials parent at ${err.detail.path} is a symlink; refusing`,
+      parent_not_directory: safe`credentials parent at ${err.detail.path} is not a directory`,
+      parent_permissive_mode: safe`credentials parent at ${err.detail.path} has overly permissive mode; run \`chmod 0700 ${err.detail.path}\``,
+      parse_failed: safe`credentials file at ${err.detail.path} is malformed JSON`,
+      io_failed: safe`credentials I/O failed at ${err.detail.path}`
+    };
+    return safe`${red("Error", color)}: ${map2[err.detail.kind] ?? err.message}\n`;
+  }
+  return safe`${red("Error", color)}: ${record2["message"]}\n`;
+}
+
+// src/output/exit-codes.ts
+function exitCodeForReport(report) {
+  return report.recommendation.action === "accept" ? 0 : 1;
+}
+function exitCodeForError(err) {
+  if (err.kind === "caller") return 2;
+  if (err.kind === "server") return 3;
+  return 4;
+}
+
+// src/output/pick-renderer.ts
+function pickRenderer(opts) {
+  if (opts.json) return "json";
+  if (opts.pretty) return "pretty";
+  return process.stdout.isTTY ? "pretty" : "json";
+}
+
+// src/generated/sample-bundle.json
+var sample_bundle_default = {
+  version: "1",
+  domain: "fluid-simulation",
+  mode: "instant",
+  context: {
+    scenario: "fully developed laminar pipe flow",
+    method: "analytical",
+    operating_regime: "incompressible",
+    claimed_units: {
+      velocity: "m/s",
+      pressure: "Pa",
+      length: "m"
+    }
+  },
+  evidence: [
+    {
+      id: "velocity-profile",
+      kind: "table",
+      role: "primary_result",
+      schema: {
+        r_m: {
+          description: "radial position (m)",
+          role: "length",
+          type: "number"
+        },
+        u_ms: {
+          description: "axial velocity (m/s)",
+          role: "velocity",
+          type: "number"
+        },
+        pressure_Pa: {
+          description: "static pressure (Pa)",
+          role: "pressure",
+          type: "number"
+        }
+      },
+      value: [
+        {
+          r_m: 0,
+          u_ms: 2.5,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 1e-3,
+          u_ms: 2.475,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 2e-3,
+          u_ms: 2.4,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 3e-3,
+          u_ms: 2.275,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 4e-3,
+          u_ms: 2.1,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 5e-3,
+          u_ms: 1.875,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 6e-3,
+          u_ms: 1.6,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 7e-3,
+          u_ms: 1.275,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 8e-3,
+          u_ms: 0.9,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 9e-3,
+          u_ms: 0.475,
+          pressure_Pa: 101425
+        },
+        {
+          r_m: 0.01,
+          u_ms: 0,
+          pressure_Pa: 101425
+        }
+      ]
+    },
+    {
+      id: "analytical-reference",
+      kind: "table",
+      role: "reference",
+      schema: {
+        r_m: {
+          description: "radial position (m)",
+          role: "length",
+          type: "number"
+        },
+        u_ms: {
+          description: "analytical axial velocity (m/s)",
+          role: "velocity",
+          type: "number"
+        }
+      },
+      value: [
+        {
+          r_m: 0,
+          u_ms: 2.5
+        },
+        {
+          r_m: 1e-3,
+          u_ms: 2.475
+        },
+        {
+          r_m: 2e-3,
+          u_ms: 2.4
+        },
+        {
+          r_m: 3e-3,
+          u_ms: 2.275
+        },
+        {
+          r_m: 4e-3,
+          u_ms: 2.1
+        },
+        {
+          r_m: 5e-3,
+          u_ms: 1.875
+        },
+        {
+          r_m: 6e-3,
+          u_ms: 1.6
+        },
+        {
+          r_m: 7e-3,
+          u_ms: 1.275
+        },
+        {
+          r_m: 8e-3,
+          u_ms: 0.9
+        },
+        {
+          r_m: 9e-3,
+          u_ms: 0.475
+        },
+        {
+          r_m: 0.01,
+          u_ms: 0
+        }
+      ]
+    }
+  ],
+  claims: [
+    {
+      id: "structurally-reviewable",
+      kind: "invariant",
+      subject: "Are the outputs structurally valid enough to review?",
+      expectation: "The evidence tables are complete, correctly typed, free of non-finite values, and consistently ordered."
+    },
+    {
+      id: "values-in-regime",
+      kind: "range",
+      subject: "Do the computed velocity and pressure values fall within the expected operating regime?",
+      expectation: "Every reported physical quantity stays within its absolute and regime-specific plausibility bounds for incompressible laminar pipe flow."
+    },
+    {
+      id: "mass-conserved",
+      kind: "consistency",
+      subject: "Is mass conserved across the reported flow field?",
+      expectation: "The mass flux implied by the velocity profile stays constant across the reported cross-sections."
+    },
+    {
+      id: "stable-in-time",
+      kind: "temporal",
+      subject: "Did the run converge to a stable, bounded solution?",
+      expectation: "Residuals and the response trend toward a bounded, smoothly converged state."
+    },
+    {
+      id: "matches-analytical-reference",
+      kind: "comparative",
+      subject: "Does the computed velocity profile agree with the closed-form Poiseuille solution?",
+      expectation: "Across the supplied radial stations, the axial-velocity RMSE and absolute mean signed error against the analytical reference remain within the declared tolerances."
+    }
+  ],
+  customer_questions: [
+    "Does the computed velocity profile agree with the closed-form Poiseuille solution?"
+  ],
+  user_check_overrides: {
+    "comparative.benchmark_delta": {
+      benchmark_field: "u_ms",
+      benchmark_tolerance: 0.05
+    },
+    "comparative.benchmark_bias": {
+      benchmark_field: "u_ms",
+      bias_tolerance: 0.02
+    }
+  }
+};
+
+// src/output/write-stdout.ts
+async function writeStdout(text, stream = process.stdout) {
+  const failure2 = await new Promise((resolve2) => {
+    stream.once("error", resolve2);
+    stream.write(text, (err) => resolve2(err ?? void 0));
+  });
+  if (failure2 === void 0 || failure2.code === "EPIPE") return;
+  process.stderr.write(`Error: could not write to stdout (${failure2.code ?? "unknown"})
+`);
+  process.exit(4);
+}
+
+// src/commands/validate.ts
+var SELECTOR_FLAGS = ["bundle", "from-extract", "sample"];
+var REJECTED_WITH_SAMPLE = [
+  "domain",
+  "mode",
+  "result-source",
+  "scenario",
+  "method",
+  "operating-regime",
+  "fluid-id",
+  "time-basis",
+  "agent-id",
+  "surface",
+  "all-surfaces",
+  "probe",
+  "probe-to",
+  "resolution",
+  "fields",
+  "kind",
+  "role",
+  "roles",
+  "units",
+  "evidence-id",
+  "body-cap",
+  "allow-uvx"
+];
+var REPLAY_NOTE = "note: replayed an earlier identical request (idempotency key)";
+var SAMPLE_ESCALATE_NOTE = "note: sample case is expected to escalate (uncertain \u2260 fail) \u2014 exit 1 is the expected outcome; see https://deterministic.sh/docs/examples/sample-request.json";
+function isSet(value) {
+  return value !== void 0 && value !== false;
+}
+function formatFlagList(flags) {
+  return `${flags.slice(0, -1).join(", ")} and ${flags.slice(-1).join("")}`;
+}
+var validateCommand = defineCommand({
+  meta: {
+    name: "validate",
+    description: "Submit an evidence bundle for validation."
+  },
+  args: {
+    bundle: {
+      type: "string",
+      description: 'Path to a ValidationRequest JSON file, or "-" for stdin.'
+    },
+    // #740: one-shot reduce→prepare→validate. Mutually exclusive with --bundle.
+    "from-extract": {
+      type: "string",
+      description: "Reduce a surface/probe simulation file and validate inline evidence (native Nastran/MAPDL: use `det prepare`)."
+    },
+    sample: {
+      type: "boolean",
+      description: "Validate the bundled sample request (no input file, no reducer); expected to escalate (exit 1)."
+    },
+    surface: { type: "string", description: "[--from-extract] named boundary surface." },
+    "all-surfaces": { type: "boolean", description: "[--from-extract] outer / all surfaces." },
+    probe: {
+      type: "string",
+      description: '[--from-extract] probe line start "x,y,z" (needs --probe-to).'
+    },
+    "probe-to": { type: "string", description: '[--from-extract] probe line end "x,y,z".' },
+    resolution: { type: "string", description: "[--from-extract] probe line resolution." },
+    fields: { type: "string", description: "[--from-extract] comma-separated field allowlist." },
+    kind: {
+      type: "string",
+      description: "[--from-extract] evidence kind: table (default) or series."
+    },
+    role: { type: "string", description: "[--from-extract] evidence artifact role." },
+    roles: {
+      type: "string",
+      description: '[--from-extract] per-column roles "col=dimension,..." (e.g. displacement_z=length or u=velocity).'
+    },
+    units: { type: "string", description: '[--from-extract] claimed units "dimension=unit,...".' },
+    "evidence-id": {
+      type: "string",
+      description: "[--from-extract] evidence item id (default reduced_extract)."
+    },
+    "body-cap": {
+      type: "string",
+      description: "[--from-extract] target body cap in bytes (default 2097152, the Free plan's request cap)."
+    },
+    "allow-uvx": {
+      type: "boolean",
+      description: "[--from-extract] Removed: has no effect. det never fetches the reducer from a package index."
+    },
+    domain: { type: "string", description: "Override domain (required with --from-extract)." },
+    mode: { type: "string", description: "Override mode (instant|flag|gate)." },
+    "result-source": { type: "string", description: "Override result_source." },
+    scenario: { type: "string", description: "Override context.scenario." },
+    method: { type: "string", description: "Override context.method." },
+    "operating-regime": { type: "string", description: "Override context.operating_regime." },
+    "fluid-id": { type: "string", description: "Override context.fluid_id." },
+    "time-basis": { type: "string", description: "Override context.time_basis." },
+    "agent-id": {
+      type: "string",
+      description: "Caller-supplied agent label correlating this validation to one of your agents."
+    },
+    "idempotency-key": {
+      type: "string",
+      description: "Idempotency-Key sent on every attempt (default: a generated det-<uuid>); a repeat returns the original report unbilled."
+    },
+    host: { type: "string", description: "API host URL (https://; http:// loopback only)." },
+    json: { type: "boolean", description: "Force JSON output." },
+    pretty: { type: "boolean", description: "Force pretty output." },
+    verbose: {
+      type: "boolean",
+      description: "Print applied flag overrides at startup, and the reducer resolution with --from-extract."
+    }
+  },
+  async run({ args }) {
+    const color = process.stdout.isTTY && !process.env.NO_COLOR;
+    try {
+      const fromExtract = args["from-extract"];
+      const sample = args.sample === true;
+      const selectors = SELECTOR_FLAGS.filter((flag) => isSet(args[flag])).map(
+        (flag) => `--${flag}`
+      );
+      if (selectors.length > 1) {
+        process.stderr.write(`Error: ${formatFlagList(selectors)} are mutually exclusive
+`);
+        process.exit(2);
+      }
+      const idempotencyKeyFlag = args["idempotency-key"];
+      if (idempotencyKeyFlag !== void 0 && !/^[\x21-\x7e]{1,255}$/.test(idempotencyKeyFlag)) {
+        process.stderr.write(
+          "Error: --idempotency-key must be 1 to 255 printable ASCII characters with no spaces\n"
+        );
+        process.exit(2);
+      }
+      if (sample) {
+        const offending = REJECTED_WITH_SAMPLE.find((flag) => isSet(args[flag]));
+        if (offending !== void 0) {
+          process.stderr.write(`Error: --sample cannot be combined with --${offending}
+`);
+          process.exit(2);
+        }
+      }
+      let requestBody;
+      if (sample) {
+        const pf = preflight(sample_bundle_default);
+        if (!pf.ok) {
+          const cli = {
+            kind: "caller",
+            code: "invalid_request",
+            message: "bundled sample request failed client-side schema preflight",
+            fieldErrors: pf.fieldErrors
+          };
+          process.stderr.write(renderError(cli, { color }));
+          process.exit(exitCodeForError(cli));
+        }
+        requestBody = pf.data;
+      } else if (fromExtract !== void 0) {
+        const outcome = await runPrepare(
+          {
+            input: fromExtract,
+            domain: args.domain,
+            surface: args.surface,
+            allSurfaces: args["all-surfaces"],
+            probe: args.probe,
+            probeTo: args["probe-to"],
+            resolution: args.resolution,
+            fields: args.fields,
+            kind: args.kind,
+            role: args.role,
+            roles: args.roles,
+            units: args.units,
+            evidenceId: args["evidence-id"],
+            // Context/top-level overrides are applied via mergeFlags below so
+            // --from-extract honors the same override surface as --bundle (F1).
+            bodyCap: args["body-cap"],
+            allowUvx: args["allow-uvx"],
+            verbose: args.verbose,
+            noModeMessage: "select one of --surface <name>, --all-surfaces, or --probe <p1> --probe-to <p2>; native Nastran/MAPDL: det prepare \u2026 | det validate --bundle -"
+          },
+          {
+            env: process.env,
+            envShell: defaultEnvShellDeps(),
+            captureSpawn: defaultCaptureSpawn,
+            onNote: (line) => process.stderr.write(`${line}
+`)
+          }
+        );
+        if (!outcome.ok) {
+          if (outcome.fieldErrors) {
+            const cli = {
+              kind: "caller",
+              code: "invalid_request",
+              message: "assembled bundle failed client-side schema preflight",
+              fieldErrors: outcome.fieldErrors
+            };
+            process.stderr.write(renderError(cli, { color }));
+          } else if (outcome.message) {
+            process.stderr.write(`Error: ${outcome.message}
+`);
+          }
+          process.exit(outcome.exit);
+        }
+        const flags = {
+          domain: args.domain,
+          mode: args.mode,
+          "result-source": args["result-source"],
+          scenario: args.scenario,
+          method: args.method,
+          "operating-regime": args["operating-regime"],
+          "fluid-id": args["fluid-id"],
+          "time-basis": args["time-basis"],
+          "agent-id": args["agent-id"]
+        };
+        const { merged } = mergeFlags(outcome.bundle, flags);
+        const pf = preflight(merged);
+        if (!pf.ok) {
+          const cli = {
+            kind: "caller",
+            code: "invalid_request",
+            message: "request body failed client-side schema preflight after overrides",
+            fieldErrors: pf.fieldErrors
+          };
+          process.stderr.write(renderError(cli, { color }));
+          process.exit(exitCodeForError(cli));
+        }
+        requestBody = pf.data;
+      } else {
+        const bundle = await loadBundle({
+          path: args.bundle,
+          stdin: process.stdin
+        });
+        const flags = {
+          domain: args.domain,
+          mode: args.mode,
+          "result-source": args["result-source"],
+          scenario: args.scenario,
+          method: args.method,
+          "operating-regime": args["operating-regime"],
+          "fluid-id": args["fluid-id"],
+          "time-basis": args["time-basis"],
+          "agent-id": args["agent-id"]
+        };
+        const { merged, applied } = mergeFlags(bundle, flags);
+        if (args.verbose && applied.length > 0) {
+          for (const a of applied)
+            process.stderr.write(`override: ${a.path} = ${JSON.stringify(a.value)}
+`);
+        }
+        const pf = preflight(merged);
+        if (!pf.ok) {
+          const cli = {
+            kind: "caller",
+            code: "invalid_request",
+            message: "request body failed client-side schema preflight",
+            fieldErrors: pf.fieldErrors
+          };
+          process.stderr.write(renderError(cli, { color }));
+          process.exit(exitCodeForError(cli));
+        }
+        requestBody = pf.data;
+      }
+      const auth = await resolveAuth({
+        env: process.env,
+        flags: { host: args.host }
+      });
+      validateHost(auth.host);
+      const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
+      const idempotencyKey = idempotencyKeyFlag ?? generateIdempotencyKey();
+      let retries = 0;
+      let result2;
+      let data;
+      for (; ; ) {
+        try {
+          result2 = await client.POST("/api/v1/validate", {
+            params: { header: { "Idempotency-Key": idempotencyKey } },
+            body: requestBody,
+            parseAs: "text"
+          });
+          data = result2.data ? parseJson(result2.data) : void 0;
+        } catch (err) {
+          const delay5 = nextRetryDelayMs({ kind: "network", error: err }, retries);
+          if (delay5 === null) throw err;
+          await sleep(delay5);
+          retries += 1;
+          continue;
+        }
+        if (!result2.error && data) break;
+        const { response: response2 } = result2;
+        const bodyText = getErrorBodyText(response2) ?? "";
+        const cli = decodeError({ status: response2.status, headers: response2.headers, bodyText });
+        const delay4 = nextRetryDelayMs(
+          {
+            kind: "http",
+            status: response2.status,
+            retryAfter: response2.headers.get("retry-after"),
+            errorCode: cli.kind === "network" ? null : cli.code
+          },
+          retries
+        );
+        if (delay4 === null) {
+          process.stderr.write(renderError(cli, { color }));
+          process.exit(exitCodeForError(cli));
+        }
+        await sleep(delay4);
+        retries += 1;
+      }
+      const { response } = result2;
+      const wrapper = data;
+      const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(wrapper) : renderValidateSuccess(wrapper, { color });
+      await writeStdout(rendered);
+      if (response.headers.get("idempotent-replayed") === "true") {
+        process.stderr.write(`${REPLAY_NOTE}
+`);
+      }
+      if (sample) process.stderr.write(`${SAMPLE_ESCALATE_NOTE}
+`);
+      process.exit(exitCodeForReport(wrapper.report));
+    } catch (err) {
+      if (err instanceof LoadBundleError || err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
+        process.stderr.write(renderError(err, { color }));
+        process.exit(2);
+      }
+      const cli = decodeNetworkError(err);
+      process.stderr.write(renderError(cli, { color }));
+      process.exit(exitCodeForError(cli));
+    }
+  }
+});
+
+// src/commands/prepare.ts
+import { writeFile as writeFile2 } from "node:fs/promises";
+var prepareCommand = defineCommand({
+  meta: {
+    name: "prepare",
+    description: "Reduce a simulation file and assemble an inline ValidationRequest bundle."
+  },
+  args: {
+    input: { type: "positional", required: true, description: "Input simulation file / case dir." },
+    domain: { type: "string", description: "Validation domain (required)." },
+    out: { type: "string", description: 'Output bundle path, or "-" for stdout (default).' },
+    surface: { type: "string", description: "Extract a named boundary surface." },
+    "all-surfaces": { type: "boolean", description: "Extract the outer / all surfaces." },
+    probe: { type: "string", description: 'Probe line start "x,y,z" (requires --probe-to).' },
+    "probe-to": { type: "string", description: 'Probe line end "x,y,z".' },
+    resolution: { type: "string", description: "Probe line resolution (default 100)." },
+    fields: { type: "string", description: "Comma-separated field allowlist." },
+    kind: { type: "string", description: "Evidence kind: table (default) or series." },
+    role: { type: "string", description: "Evidence artifact role (default primary_result)." },
+    roles: {
+      type: "string",
+      description: 'Per-column roles "col=dimension,..." (e.g. displacement_z=length or u=velocity).'
+    },
+    units: {
+      type: "string",
+      description: 'Claimed units "dimension=unit,..." (e.g. velocity=m/s).'
+    },
+    param: {
+      type: "string",
+      description: 'Check parameter "<check-id>.<name>=<value>"; repeatable (e.g. range.displacement_sanity.model_characteristic_length_m=1.0).'
+    },
+    scenario: { type: "string", description: "context.scenario." },
+    "fluid-id": { type: "string", description: "context.fluid_id." },
+    "evidence-id": { type: "string", description: "Evidence item id (default reduced_extract)." },
+    "body-cap": {
+      type: "string",
+      description: `Target body cap in bytes (default ${DEFAULT_BODY_CAP_BYTES}, the Free plan's request cap; Team 4194304, Scale 10485760).`
+    },
+    solver: {
+      type: "string",
+      description: "Caller-declared solver identity; supplying this emits a run_manifest (#1033)."
+    },
+    "solver-version": {
+      type: "string",
+      description: "Caller-declared solver version (requires --solver)."
+    },
+    "run-id": {
+      type: "string",
+      description: "Caller-declared run/job identity (requires --solver)."
+    },
+    ...nastranFlagDefinitions,
+    ...mapdlFlagDefinitions,
+    purpose: {
+      type: "string",
+      description: "Evidence item purpose (EVIDENCE_PURPOSES vocabulary); required when the reducer output carries a run_manifest."
+    },
+    "allow-uvx": {
+      type: "boolean",
+      description: "Removed: has no effect. det never fetches the reducer from a package index."
+    },
+    verbose: {
+      type: "boolean",
+      description: "Print reducer resolution (source, reader set, command, expected version) to stderr."
+    }
+  },
+  async run({ args, rawArgs }) {
+    const color = process.stdout.isTTY && !process.env.NO_COLOR;
+    const params = collectParamFlags(rawArgs);
+    if (!params.ok) {
+      process.stderr.write(`Error: ${params.message}
+`);
+      process.exit(2);
+    }
+    const outcome = await runPrepare(
+      {
+        input: args.input,
+        domain: args.domain,
+        surface: args.surface,
+        allSurfaces: args["all-surfaces"],
+        probe: args.probe,
+        probeTo: args["probe-to"],
+        resolution: args.resolution,
+        fields: args.fields,
+        kind: args.kind,
+        role: args.role,
+        roles: args.roles,
+        units: args.units,
+        params: params.values,
+        scenario: args.scenario,
+        fluidId: args["fluid-id"],
+        evidenceId: args["evidence-id"],
+        bodyCap: args["body-cap"],
+        solver: args.solver,
+        solverVersion: args["solver-version"],
+        runId: args["run-id"],
+        purpose: args.purpose,
+        allowUvx: args["allow-uvx"],
+        verbose: args.verbose,
+        ...readNastranReducerArgs(args),
+        ...readMapdlReducerArgs(args)
+      },
+      {
+        env: process.env,
+        envShell: defaultEnvShellDeps(),
+        captureSpawn: defaultCaptureSpawn,
+        onNote: (line) => process.stderr.write(`${line}
+`)
+      }
+    );
+    if (!outcome.ok) {
+      if (outcome.fieldErrors) {
+        const cli = {
+          kind: "caller",
+          code: "invalid_request",
+          message: "assembled bundle failed client-side schema preflight",
+          fieldErrors: outcome.fieldErrors
+        };
+        process.stderr.write(renderError(cli, { color }));
+      } else if (outcome.message) {
+        process.stderr.write(`Error: ${outcome.message}
+`);
+      }
+      process.exit(outcome.exit);
+    }
+    const outText = `${JSON.stringify(outcome.bundle, null, 2)}
+`;
+    const outPath = args.out ?? "-";
+    if (outPath === "-") {
+      await writeStdout(outText);
+    } else {
+      await writeFile2(outPath, outText);
+      process.stderr.write(`wrote ${outPath} (${outcome.bytes} bytes)
+`);
+    }
+    process.exit(0);
+  }
+});
 
 // src/output/render-preflight.ts
 var DOCS_ORIGIN = "https://deterministic.sh";
