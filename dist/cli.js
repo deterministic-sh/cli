@@ -27498,6 +27498,33 @@ function renderReportResponse(rr, opts) {
   }
   return [...lines, ""].join("\n");
 }
+function listField(v) {
+  return typeof v === "string" ? v : "?";
+}
+function renderReportList(page, opts) {
+  const { color } = opts;
+  const p = asRecord(page);
+  const reports = asArray(p["reports"]);
+  const cursor = p["nextCursor"];
+  const lines = [];
+  for (const entry of reports) {
+    const r = asRecord(entry);
+    const agentId = r["agentId"];
+    const agent = agentId === null || agentId === void 0 ? "" : safe`  ${listField(agentId)}`;
+    lines.push(
+      safe`${dim(listField(r["createdAt"]), color)}  ${statusColor(listField(r["status"]), color)}  ${listField(r["domain"])}  ${bold2(listField(r["id"]), color)}${agent}`
+    );
+  }
+  if (cursor !== null && cursor !== void 0) {
+    if (lines.length > 0) lines.push("");
+    lines.push(
+      safe`${dim("Next page (repeat the same filters):", color)} --cursor ${listField(cursor)}`
+    );
+  } else if (lines.length === 0) {
+    lines.push("No reports match.");
+  }
+  return [...lines, ""].join("\n");
+}
 
 // src/output/render-error.ts
 function renderError(err, opts) {
@@ -38015,6 +38042,35 @@ var reducerInstallCommand = defineCommand({
   }
 });
 
+// src/commands/api-read.ts
+async function runApiRead(opts) {
+  const color = Boolean(process.stdout.isTTY && !process.env.NO_COLOR);
+  try {
+    const auth = await resolveAuth({ env: process.env, flags: { host: opts.host } });
+    validateHost(auth.host);
+    const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
+    const { data: text, error: error62, response } = await opts.request(client);
+    const data = text ? parseJson(text) : void 0;
+    if (error62 || !data) {
+      const bodyText = getErrorBodyText(response) ?? "";
+      const cli = decodeError({ status: response.status, headers: response.headers, bodyText });
+      process.stderr.write(renderError(cli, { color }));
+      process.exit(exitCodeForError(cli));
+    }
+    const rendered = pickRenderer({ json: opts.json, pretty: opts.pretty }) === "json" ? renderJson(data) : opts.renderPretty(data, { color });
+    process.stdout.write(rendered);
+    process.exit(0);
+  } catch (err) {
+    if (err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
+      process.stderr.write(renderError(err, { color }));
+      process.exit(2);
+    }
+    const cli = decodeNetworkError(err);
+    process.stderr.write(renderError(cli, { color }));
+    process.exit(exitCodeForError(cli));
+  }
+}
+
 // src/commands/get-report.ts
 var getReportCommand = defineCommand({
   meta: {
@@ -38029,42 +38085,16 @@ var getReportCommand = defineCommand({
     verbose: { type: "boolean", description: "Verbose mode." }
   },
   async run({ args }) {
-    const color = process.stdout.isTTY && !process.env.NO_COLOR;
-    try {
-      const auth = await resolveAuth({
-        env: process.env,
-        flags: { host: args.host }
-      });
-      validateHost(auth.host);
-      const client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
-      const {
-        data: text,
-        error: error62,
-        response
-      } = await client.GET("/api/v1/reports/{id}", {
+    await runApiRead({
+      host: args.host,
+      json: args.json,
+      pretty: args.pretty,
+      request: (client) => client.GET("/api/v1/reports/{id}", {
         params: { path: { id: args.id } },
         parseAs: "text"
-      });
-      const data = text ? parseJson(text) : void 0;
-      if (error62 || !data) {
-        const bodyText = getErrorBodyText(response) ?? "";
-        const cli = decodeError({ status: response.status, headers: response.headers, bodyText });
-        process.stderr.write(renderError(cli, { color }));
-        process.exit(exitCodeForError(cli));
-      }
-      const rr = data;
-      const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(rr) : renderReportResponse(rr, { color });
-      process.stdout.write(rendered);
-      process.exit(0);
-    } catch (err) {
-      if (err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
-        process.stderr.write(renderError(err, { color }));
-        process.exit(2);
-      }
-      const cli = decodeNetworkError(err);
-      process.stderr.write(renderError(cli, { color }));
-      process.exit(exitCodeForError(cli));
-    }
+      }),
+      renderPretty: renderReportResponse
+    });
   }
 });
 var getCommand = defineCommand({
@@ -38074,6 +38104,111 @@ var getCommand = defineCommand({
   },
   subCommands: {
     report: getReportCommand
+  }
+});
+
+// src/input/report-list-query.ts
+var STATUSES = ReportsListResponseSchema.shape.reports.element.shape.status.options;
+var LIMIT_MIN = 1;
+var LIMIT_MAX = 100;
+function isStatus(value) {
+  return STATUSES.includes(value);
+}
+function parseLimit(raw) {
+  if (!/^[0-9]+$/.test(raw)) return void 0;
+  const n = Number(raw);
+  return n >= LIMIT_MIN && n <= LIMIT_MAX ? n : void 0;
+}
+function buildReportListQuery(flags) {
+  const query = {};
+  if (flags.domain !== void 0) query.domain = flags.domain;
+  if (flags.status !== void 0) {
+    if (!isStatus(flags.status)) {
+      return { ok: false, message: `--status must be one of: ${STATUSES.join(", ")}` };
+    }
+    query.status = flags.status;
+  }
+  if (flags.agentId !== void 0) query.agent_id = flags.agentId;
+  for (const key of ["from", "to"]) {
+    const value = flags[key];
+    if (value === void 0) continue;
+    if (Number.isNaN(Date.parse(value))) {
+      return {
+        ok: false,
+        message: `--${key} must be an ISO 8601 date or timestamp (for example 2026-01-31 or 2026-01-31T12:00:00Z)`
+      };
+    }
+    query[key] = value;
+  }
+  if (flags.limit !== void 0) {
+    const limit = parseLimit(flags.limit);
+    if (limit === void 0) {
+      return {
+        ok: false,
+        message: `--limit must be a whole number from ${LIMIT_MIN} to ${LIMIT_MAX}`
+      };
+    }
+    query.limit = limit;
+  }
+  if (flags.cursor !== void 0) query.cursor = flags.cursor;
+  return { ok: true, query };
+}
+
+// src/commands/list-reports.ts
+var listReportsCommand = defineCommand({
+  meta: {
+    name: "reports",
+    description: "List your account's validation reports, newest first, one page per call."
+  },
+  args: {
+    domain: { type: "string", description: "Only reports for this domain id." },
+    status: {
+      type: "string",
+      description: "Only reports with this status: pass, fail, uncertain, not_run or errored."
+    },
+    "agent-id": { type: "string", description: "Only reports sent with this agent label." },
+    from: { type: "string", description: "Only reports created at or after this ISO 8601 time." },
+    to: { type: "string", description: "Only reports created at or before this ISO 8601 time." },
+    limit: { type: "string", description: "Reports per page, 1 to 100 (server default 20)." },
+    cursor: {
+      type: "string",
+      description: "The cursor printed by the previous page. Pass the same filters with it."
+    },
+    host: { type: "string", description: "API host URL." },
+    json: { type: "boolean", description: "Force JSON output." },
+    pretty: { type: "boolean", description: "Force pretty output." }
+  },
+  async run({ args }) {
+    const built = buildReportListQuery({
+      domain: args.domain,
+      status: args.status,
+      agentId: args["agent-id"],
+      from: args.from,
+      to: args.to,
+      limit: args.limit,
+      cursor: args.cursor
+    });
+    if (!built.ok) {
+      process.stderr.write(`Error: ${built.message}
+`);
+      process.exit(2);
+    }
+    await runApiRead({
+      host: args.host,
+      json: args.json,
+      pretty: args.pretty,
+      request: (client) => client.GET("/api/v1/reports", { params: { query: built.query }, parseAs: "text" }),
+      renderPretty: renderReportList
+    });
+  }
+});
+var listCommand = defineCommand({
+  meta: {
+    name: "list",
+    description: "List resources from the API."
+  },
+  subCommands: {
+    reports: listReportsCommand
   }
 });
 
@@ -39324,6 +39459,7 @@ var main = defineCommand({
     reducer: reducerCommand,
     preflight: preflightCommand,
     get: getCommand,
+    list: listCommand,
     auth: authCommand
   }
 });
