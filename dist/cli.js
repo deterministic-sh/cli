@@ -26101,6 +26101,7 @@ var formats_default = {
 
 // src/subprocess/reducer-env.ts
 var DETERMINISTIC_EXTRACT_VERSION = "0.3.0";
+var REDUCER_CALLER_ENV = "DETERMINISTIC_EXTRACT_CALLER";
 var READER_SETS = ["base", "vtk", "nastran", "ansys"];
 var REDUCER_PYTHON_VERSION = "3.11";
 var READER_SET_SIZES = {
@@ -26584,8 +26585,13 @@ function runReducerCapture(resolution, reducerArgs, spawn3, maxBytes = DEFAULT_M
 
 // src/subprocess/spawn.ts
 import { spawn as nodeSpawn } from "node:child_process";
-var defaultSpawn = (command, args) => nodeSpawn(command, [...args], { stdio: "inherit", shell: false });
-var defaultCaptureSpawn = (command, args) => nodeSpawn(command, [...args], { stdio: ["ignore", "pipe", "inherit"], shell: false });
+var reducerEnv = () => ({ ...process.env, [REDUCER_CALLER_ENV]: "det" });
+var defaultSpawn = (command, args) => nodeSpawn(command, [...args], { stdio: "inherit", shell: false, env: reducerEnv() });
+var defaultCaptureSpawn = (command, args) => nodeSpawn(command, [...args], {
+  stdio: ["ignore", "pipe", "inherit"],
+  shell: false,
+  env: reducerEnv()
+});
 
 // src/commands/nastran-flags.ts
 var declaration = (description) => ({
@@ -26751,9 +26757,6 @@ function appendNastranFamily(args, prefix2, argv) {
   ].some((name) => values(name) !== void 0);
   if (result2 === void 0)
     return supplied ? `--${prefix2}-* flags are only valid with --${prefix2}-result` : void 0;
-  const missing = nastranFields.filter((name) => values(name) === void 0);
-  if (missing.length)
-    return `--${prefix2}-result requires ${missing.map((name) => `--${prefix2}-${name}`).join(", ")}`;
   const modeIndex = values("mode-index");
   const modeValue = values("mode-value");
   const timeIndex = values("time-index");
@@ -26769,8 +26772,10 @@ function appendNastranFamily(args, prefix2, argv) {
     ...nastranFields,
     ...modeIndex !== void 0 ? ["mode-index", "mode-value"] : [],
     ...timeIndex !== void 0 ? ["time-index", "time-value"] : []
-  ])
-    argv.push(`--${prefix2}-${name}=${values(name)}`);
+  ]) {
+    const value = values(name);
+    if (value !== void 0) argv.push(`--${prefix2}-${name}=${value}`);
+  }
 }
 var mapdlDeclarations = [
   "units",
@@ -26801,19 +26806,15 @@ function appendMapdlFamily(args, argv) {
   const supplied = mapdlFamilyKeys.some((key) => args[key] !== void 0);
   if (result2 === void 0)
     return supplied ? "--mapdl-* flags are only valid with --mapdl-result" : void 0;
-  const missing = mapdlDeclarations.filter((name) => values[name] === void 0);
-  if (missing.length)
-    return `--mapdl-result requires ${missing.map((name) => `--mapdl-${name}`).join(", ")}`;
-  const hasIndex = args.mapdlSetIndex !== void 0;
-  const hasValue = args.mapdlSetValue !== void 0;
-  if (hasIndex && hasValue) return "--mapdl-set-index and --mapdl-set-value are mutually exclusive";
-  if (!hasIndex && !hasValue)
-    return "--mapdl-result requires one of --mapdl-set-index or --mapdl-set-value";
+  if (args.mapdlSetIndex !== void 0 && args.mapdlSetValue !== void 0)
+    return "--mapdl-set-index and --mapdl-set-value are mutually exclusive";
   argv.push(`--mapdl-result=${result2}`);
-  argv.push(
-    hasIndex ? `--mapdl-set-index=${args.mapdlSetIndex}` : `--mapdl-set-value=${args.mapdlSetValue}`
-  );
-  for (const name of mapdlDeclarations) argv.push(`--mapdl-${name}=${values[name]}`);
+  if (args.mapdlSetIndex !== void 0) argv.push(`--mapdl-set-index=${args.mapdlSetIndex}`);
+  if (args.mapdlSetValue !== void 0) argv.push(`--mapdl-set-value=${args.mapdlSetValue}`);
+  for (const name of mapdlDeclarations) {
+    const value = values[name];
+    if (value !== void 0) argv.push(`--mapdl-${name}=${value}`);
+  }
   return void 0;
 }
 function buildReducerArgs(args) {
