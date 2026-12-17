@@ -9,6 +9,7 @@ manage credentials:
 det validate --bundle evidence.json --domain fluid_simulation
 det extract results.op2 --inspect
 det get report <id>
+det list reports --status fail
 det auth login | logout | whoami
 ```
 
@@ -39,9 +40,9 @@ first use of a format downloads Python 3.11 and the reader packages it needs
 arm64 name the sets you need instead, because `all` includes the ANSYS readers.
 
 Supported on Linux (x86_64 and arm64, glibc) and macOS (arm64 and x86_64). Linux
-arm64 cannot read ANSYS RST/RTH files. Windows x86_64 is supported from the next
-release after 0.0.1-alpha.7 (install uv there with `winget install --id=astral-sh.uv -e`);
-0.0.1-alpha.7 does not support Windows. Windows on ARM is not supported.
+arm64 cannot read ANSYS RST/RTH files. Windows x86_64 is supported
+from 0.0.1-alpha.8; install uv there with `winget install --id=astral-sh.uv -e`.
+Windows on ARM is not supported.
 
 ## About this repository
 
