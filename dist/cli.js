@@ -25780,8 +25780,8 @@ var formats_default = {
   manifest_version: 1,
   reducer: {
     package: "deterministic-extract",
-    distribution: "design-partner",
-    note: "Available to audited design-partner installations; not published to PyPI while the licence gate in publish-extract.yml stands."
+    distribution: "public",
+    note: "Ships inside @deterministic-sh/cli (det runs it through uv); not published to PyPI."
   },
   public_routes: {
     caller_authored_tables: {
@@ -25837,7 +25837,7 @@ var formats_default = {
         "structural_simulation",
         "thermal_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25861,7 +25861,7 @@ var formats_default = {
       domains: [
         "fluid_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25885,7 +25885,7 @@ var formats_default = {
       domains: [
         "fluid_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25909,7 +25909,7 @@ var formats_default = {
       domains: [
         "fluid_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25935,7 +25935,7 @@ var formats_default = {
       domains: [
         "fluid_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25961,7 +25961,7 @@ var formats_default = {
         "structural_simulation",
         "thermal_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -25989,7 +25989,7 @@ var formats_default = {
       domains: [
         "structural_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -26016,7 +26016,7 @@ var formats_default = {
       domains: [
         "structural_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -26049,7 +26049,7 @@ var formats_default = {
         "structural_simulation",
         "thermal_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {
@@ -26073,7 +26073,7 @@ var formats_default = {
       domains: [
         "structural_simulation"
       ],
-      distribution: "design-partner",
+      distribution: "public",
       public_route: "caller_authored_tables"
     },
     {

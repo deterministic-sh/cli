@@ -35,7 +35,8 @@ Nastran OP2/F06 and ANSYS MAPDL RST/RTH. You install
 [`uv`](https://docs.astral.sh/uv/getting-started/installation/) yourself. The
 first use of a format downloads Python 3.11 and the reader packages it needs
 (about 350 MB to 2 GB); later runs need no network.
-`det reducer install --readers all` downloads everything ahead of time.
+`det reducer install --readers all` downloads everything ahead of time; on Linux
+arm64 name the sets you need instead, because `all` includes the ANSYS readers.
 
 Supported on Linux (x86_64 and arm64, glibc) and macOS (arm64 and x86_64). Linux
 arm64 cannot read ANSYS RST/RTH files. Windows x86_64 is supported from the next
