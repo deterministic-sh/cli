@@ -2,10 +2,12 @@
 
 `det` is the typed terminal client for [Deterministic](https://deterministic.sh)
 — runtime verification for AI-generated science and engineering. Run
-validations over the HTTP API, fetch receipts, and manage credentials:
+validations over the HTTP API, reduce solver output locally, fetch receipts, and
+manage credentials:
 
 ```
 det validate --bundle evidence.json --domain fluid_simulation
+det extract results.op2 --inspect
 det get report <id>
 det auth login | logout | whoami
 ```
@@ -20,15 +22,30 @@ det --version
 ```
 
 Runtime: Node.js 24.24.0+. The CLI ships as a single-file ES-module bundle with
-zero runtime dependencies, published with npm provenance via Trusted Publishers
+no npm dependencies, published with npm provenance via Trusted Publishers
 OIDC from this repository. If the version you need is not on npm yet, design
 partners receive preview builds through their onboarding channel.
+
+## Extracting solver output
+
+From version 0.0.1-alpha.7, this package includes the Python reducer that
+`det extract` and `det prepare` use to read solver files on your machine:
+VTK/VTU, OpenFOAM, EnSight Gold, CGNS, Fluent CFF, CalculiX FRD and `.dat`,
+Nastran OP2/F06 and ANSYS MAPDL RST/RTH. You install
+[`uv`](https://docs.astral.sh/uv/getting-started/installation/) yourself. The
+first use of a format downloads Python 3.11 and the reader packages it needs
+(about 350 MB to 2 GB); later runs need no network.
+`det reducer install --readers all` downloads everything ahead of time.
+
+Supported on Linux (x86_64 and arm64, glibc) and macOS (arm64 and x86_64). Linux
+arm64 cannot read ANSYS RST/RTH files. Extraction does not support Windows yet.
 
 ## About this repository
 
 This is a **distribution repo**, updated automatically from a private canonical
 source (see `.github/mirror-manifest.json` for the source commit of the current
-snapshot). `dist/cli.js` is the built artifact; development, issues triage, and
+snapshot). `dist/` holds the built artifacts: `cli.js` and, under `reducer/`, the
+Python reducer wheel and its pinned package list; development, issues triage, and
 review happen upstream — issues are welcome here, but pull requests cannot be
 merged into a mirror. Releases are cut here (signed `cli-v*` tags → the
 Trusted-Publishers OIDC workflow in `.github/workflows/publish-cli.yml`), so npm
@@ -38,8 +55,12 @@ provenance attests exactly this repository and workflow.
 
 - Credentials are stored at `~/.config/deterministic/credentials.json` with
   `0600` permissions; the key is never echoed or logged.
-- The CLI talks only to the configured Deterministic host over HTTPS (loopback
-  `http:` allowed for local development).
+- The CLI's own requests go only to the configured Deterministic host over HTTPS
+  (loopback `http:` allowed for local development).
+- The first use of an extraction format also runs `uv`, which downloads Python and
+  the reader packages from the sources uv is configured to use (by default GitHub
+  and PyPI). Each package is checked against a SHA-256 hash shipped in this
+  package. Solver files are read locally and are not sent in these downloads.
 - Report vulnerabilities to security@deterministic.sh.
 
 ## License
