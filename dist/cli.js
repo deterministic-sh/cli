@@ -28316,6 +28316,18 @@ var sample_bundle_default = {
   }
 };
 
+// src/output/write-stdout.ts
+async function writeStdout(text, stream = process.stdout) {
+  const failure2 = await new Promise((resolve2) => {
+    stream.once("error", resolve2);
+    stream.write(text, (err) => resolve2(err ?? void 0));
+  });
+  if (failure2 === void 0 || failure2.code === "EPIPE") return;
+  process.stderr.write(`Error: could not write to stdout (${failure2.code ?? "unknown"})
+`);
+  process.exit(4);
+}
+
 // src/commands/validate.ts
 var SELECTOR_FLAGS = ["bundle", "from-extract", "sample"];
 var REJECTED_WITH_SAMPLE = [
@@ -28619,7 +28631,7 @@ var validateCommand = defineCommand({
       const { response } = result2;
       const wrapper = data;
       const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(wrapper) : renderValidateSuccess(wrapper, { color });
-      process.stdout.write(rendered);
+      await writeStdout(rendered);
       if (response.headers.get("idempotent-replayed") === "true") {
         process.stderr.write(`${REPLAY_NOTE}
 `);
@@ -28756,7 +28768,7 @@ var prepareCommand = defineCommand({
 `;
     const outPath = args.out ?? "-";
     if (outPath === "-") {
-      process.stdout.write(outText);
+      await writeStdout(outText);
     } else {
       await writeFile2(outPath, outText);
       process.stderr.write(`wrote ${outPath} (${outcome.bytes} bytes)
@@ -38491,7 +38503,7 @@ var preflightCommand = defineCommand({
     }
     const result2 = await evaluatePreflight(body);
     const rendered = pickRenderer({ json: args.json, pretty: args.pretty }) === "json" ? renderJson(result2) : renderPreflight(result2, { color });
-    process.stdout.write(rendered);
+    await writeStdout(rendered);
     process.exit(exitCodeForPreflight(result2));
   }
 });
@@ -38549,7 +38561,7 @@ async function runApiRead(opts) {
       process.exit(exitCodeForError(cli));
     }
     const rendered = pickRenderer({ json: opts.json, pretty: opts.pretty }) === "json" ? renderJson(data) : opts.renderPretty(data, { color });
-    process.stdout.write(rendered);
+    await writeStdout(rendered);
     process.exit(0);
   } catch (err) {
     if (isAccessError(err)) {
