@@ -134,9 +134,9 @@ var require_picocolors = __commonJS({
     var argv = p.argv || [];
     var env = p.env || {};
     var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open3, close, replace = open3) => (input2) => {
-      let string4 = "" + input2, index = string4.indexOf(close, open3.length);
-      return ~index ? open3 + replaceClose(string4, close, replace, index) + close : open3 + string4 + close;
+    var formatter = (open4, close, replace = open4) => (input2) => {
+      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
+      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
     };
     var replaceClose = (string4, close, replace, index) => {
       let result2 = "", cursor = 0;
@@ -686,8 +686,8 @@ var require_src = __commonJS({
       });
     };
     exports.writeToString = writeToString;
-    var writeToPath = (path6, rows, options) => {
-      const stream = fs.createWriteStream(path6, { encoding: "utf8" });
+    var writeToPath = (path7, rows, options) => {
+      const stream = fs.createWriteStream(path7, { encoding: "utf8" });
       return (0, exports.write)(rows, options).pipe(stream);
     };
     exports.writeToPath = writeToPath;
@@ -1904,28 +1904,28 @@ function validateHdf5FieldName(name, role) {
     throw new Error(`HDF5 ${role} "${name}" contains characters outside [A-Za-z0-9_.-]`);
   }
 }
-function validateHdf5DatasetPath(path6) {
-  if (typeof path6 !== "string" || path6.length === 0) {
+function validateHdf5DatasetPath(path7) {
+  if (typeof path7 !== "string" || path7.length === 0) {
     throw new Error("HDF5 dataset path is empty or non-string");
   }
-  if (path6.length > PATH_MAX_TOTAL) {
+  if (path7.length > PATH_MAX_TOTAL) {
     throw new Error(`HDF5 dataset path exceeds total length cap of ${PATH_MAX_TOTAL} chars`);
   }
-  if (path6[0] !== "/") {
-    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path6}"`);
+  if (path7[0] !== "/") {
+    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path7}"`);
   }
-  for (let i = 0; i < path6.length; i++) {
-    const code = path6.charCodeAt(i);
+  for (let i = 0; i < path7.length; i++) {
+    const code = path7.charCodeAt(i);
     if (code === 0 || code < 32 || code > 126) {
       throw new Error(
         `HDF5 dataset path contains invalid byte 0x${code.toString(16)} at index ${i}`
       );
     }
   }
-  const components = path6.slice(1).split("/");
+  const components = path7.slice(1).split("/");
   for (const comp of components) {
     if (comp.length === 0) {
-      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path6}"`);
+      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path7}"`);
     }
     if (comp.length > PATH_MAX_COMPONENT) {
       throw new Error(`HDF5 dataset path component exceeds ${PATH_MAX_COMPONENT} chars: "${comp}"`);
@@ -2078,8 +2078,8 @@ function findSingleSupportedDataset(group, groupPath) {
       continue;
     }
     if (candidate !== void 0) return void 0;
-    const path6 = (groupPath === "/" ? "/" : groupPath + "/") + k;
-    candidate = { path: path6, dataset: child };
+    const path7 = (groupPath === "/" ? "/" : groupPath + "/") + k;
+    candidate = { path: path7, dataset: child };
   }
   return candidate;
 }
@@ -2799,7 +2799,7 @@ function _getBuiltinFlags(long, short, userNames, userAliases) {
 // src/cli.ts
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath as fileURLToPath2, pathToFileURL as pathToFileURL2 } from "node:url";
-import path5 from "node:path";
+import path6 from "node:path";
 
 // src/config/credentials.ts
 import { open, lstat, mkdir, rename, unlink } from "node:fs/promises";
@@ -2831,9 +2831,9 @@ function isParentPermissive(modeBits) {
   return (modeBits & 63) !== 0;
 }
 async function statParent(parent) {
-  let stat;
+  let stat2;
   try {
-    stat = await lstat(parent);
+    stat2 = await lstat(parent);
   } catch (err) {
     if (err.code === ENOENT) {
       return { path: parent, state: "absent" };
@@ -2844,13 +2844,13 @@ async function statParent(parent) {
       cause: err
     });
   }
-  if (stat.isSymbolicLink()) {
+  if (stat2.isSymbolicLink()) {
     return { path: parent, state: { kind: "parent_symlink_refused" } };
   }
-  if (!stat.isDirectory()) {
+  if (!stat2.isDirectory()) {
     return { path: parent, state: { kind: "parent_not_directory" } };
   }
-  const mode = fileMode(stat.mode);
+  const mode = fileMode(stat2.mode);
   if (isParentPermissive(mode)) {
     return { path: parent, state: { kind: "parent_permissive_mode", mode } };
   }
@@ -2876,9 +2876,9 @@ async function loadCredentials(env = process.env) {
   const parentStatus = await statParent(parent);
   if (parentStatus.state === "absent") return null;
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
-  let stat;
+  let stat2;
   try {
-    stat = await lstat(target);
+    stat2 = await lstat(target);
   } catch (err) {
     if (err.code === ENOENT) return null;
     throw new CredentialsErrorThrowable({
@@ -2887,10 +2887,10 @@ async function loadCredentials(env = process.env) {
       cause: err
     });
   }
-  if (stat.isSymbolicLink()) {
+  if (stat2.isSymbolicLink()) {
     throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
   }
-  const mode = fileMode(stat.mode);
+  const mode = fileMode(stat2.mode);
   if (isPermissive(mode)) {
     throw new CredentialsErrorThrowable({
       kind: "permissive_mode",
@@ -2953,8 +2953,8 @@ async function saveCredentials(credentials, env = process.env) {
   }
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
   try {
-    const stat = await lstat(target);
-    if (stat.isSymbolicLink()) {
+    const stat2 = await lstat(target);
+    if (stat2.isSymbolicLink()) {
       throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
     }
   } catch (err) {
@@ -3101,7 +3101,7 @@ async function acquireAndRun(env, fn, opts, provisionParent) {
 var PARENT_ABSENT = /* @__PURE__ */ Symbol("credentials-lock:parent-absent");
 async function acquireLockFile(lockPath, opts, provisionParent) {
   const retries = opts.contention === "retry" ? LOCK_RETRY_ATTEMPTS : 0;
-  const sleep2 = opts.sleep ?? ((ms2) => delay(ms2));
+  const sleep3 = opts.sleep ?? ((ms2) => delay(ms2));
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await open(
@@ -3128,7 +3128,7 @@ async function acquireLockFile(lockPath, opts, provisionParent) {
           holderPid
         });
       }
-      await sleep2(LOCK_RETRY_DELAY_MS);
+      await sleep3(LOCK_RETRY_DELAY_MS);
     }
   }
 }
@@ -3145,8 +3145,8 @@ async function deleteCredentials(env = process.env) {
   if (parentStatus.state === "absent") return;
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
   try {
-    const stat = await lstat(target);
-    if (stat.isSymbolicLink()) {
+    const stat2 = await lstat(target);
+    if (stat2.isSymbolicLink()) {
       throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
     }
   } catch (err) {
@@ -4587,10 +4587,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path6) {
-  if (!path6)
+function getElementAtPath(obj, path7) {
+  if (!path7)
     return obj;
-  return path6.reduce((acc, key) => acc?.[key], obj);
+  return path7.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -4930,11 +4930,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path6, issues) {
+function prefixIssues(path7, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path6);
+    iss.path.unshift(path7);
     return iss;
   });
 }
@@ -5396,16 +5396,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path7 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path7, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -5444,17 +5444,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path7 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path7, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -5493,8 +5493,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path6) {
+  const path7 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path7) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -22632,13 +22632,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path6 = ref.slice(1).split("/").filter(Boolean);
-  if (path6.length === 0) {
+  const path7 = ref.slice(1).split("/").filter(Boolean);
+  if (path7.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path6[0] === defsKey) {
-    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
+  if (path7[0] === defsKey) {
+    const key = path7[1] === void 0 ? void 0 : decodeJSONPointerSegment(path7[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -24248,15 +24248,15 @@ var CONTEXT_PARAMETERS_PREFIX = "context.parameters.";
 var VERDICT_PATH_SET = new Set(CONTEXT_VERDICT_PATHS);
 var DESCRIPTIVE_PATH_SET = new Set(CONTEXT_DESCRIPTIVE_PATHS);
 var CONTEXT_PARAMETERS_KEY_SET = new Set(CONTEXT_PARAMETERS_VERDICT_KEYS);
-function isAllowedContextParametersPath(path6) {
-  if (!path6.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
-  const key = path6.slice(CONTEXT_PARAMETERS_PREFIX.length);
+function isAllowedContextParametersPath(path7) {
+  if (!path7.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
+  const key = path7.slice(CONTEXT_PARAMETERS_PREFIX.length);
   return CONTEXT_PARAMETERS_KEY_SET.has(key);
 }
-function isAllowedContextProvenancePath(path6) {
-  if (VERDICT_PATH_SET.has(path6)) return true;
-  if (DESCRIPTIVE_PATH_SET.has(path6)) return true;
-  return isAllowedContextParametersPath(path6);
+function isAllowedContextProvenancePath(path7) {
+  if (VERDICT_PATH_SET.has(path7)) return true;
+  if (DESCRIPTIVE_PATH_SET.has(path7)) return true;
+  return isAllowedContextParametersPath(path7);
 }
 
 // ../validation-engine/src/run-manifest.ts
@@ -24381,11 +24381,11 @@ var RunManifestSchema = external_exports.strictObject({
   artifacts: external_exports.array(RunManifestArtifactSchema).min(1).max(MAX_RUN_MANIFEST_ARTIFACTS_LEN),
   lifecycle: RunManifestLifecycleSchema.optional()
 }).superRefine((manifest, ctx) => {
-  const requiresSolverConfig = (block, path6) => {
+  const requiresSolverConfig = (block, path7) => {
     if (block?.provenance === "copied_from_solver_config" && manifest.solver_config === void 0) {
       ctx.addIssue({
         code: "custom",
-        path: [...path6, "provenance"],
+        path: [...path7, "provenance"],
         message: '"copied_from_solver_config" requires the run-level solver_config block to be present'
       });
     }
@@ -25728,11 +25728,11 @@ var OVERRIDES = [
 function isPlainObject3(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
-function setPath(obj, path6, value) {
-  if (path6.length === 0) return;
+function setPath(obj, path7, value) {
+  if (path7.length === 0) return;
   let cur = obj;
-  for (let i = 0; i < path6.length - 1; i++) {
-    const seg = path6[i];
+  for (let i = 0; i < path7.length - 1; i++) {
+    const seg = path7[i];
     if (seg === void 0) return;
     const next2 = cur[seg];
     if (isPlainObject3(next2)) {
@@ -25742,7 +25742,7 @@ function setPath(obj, path6, value) {
     }
     cur = cur[seg];
   }
-  const last = path6[path6.length - 1];
+  const last = path7[path7.length - 1];
   if (last !== void 0) cur[last] = value;
 }
 function mergeFlags(bundle, flags) {
@@ -27562,6 +27562,455 @@ function renderReportList(page, opts) {
   return [...lines, ""].join("\n");
 }
 
+// src/output/export-file.ts
+import * as fsp from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import path5 from "node:path";
+
+// src/client/export-page.ts
+var FULL_LIMIT_MAX = 50;
+var MAX_RATE_LIMIT_WAITS = 10;
+var MAX_RETRY_AFTER_SECONDS = 60;
+function parseWholeNumber(raw) {
+  if (raw === null || !/^[0-9]+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) ? n : null;
+}
+function countCsvRecords(text) {
+  let records = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && c === "\r" && text[i + 1] === "\n") {
+      records += 1;
+      i += 1;
+      if (i === text.length - 1) return records;
+    }
+  }
+  return text.length === 0 ? 0 : null;
+}
+function countJsonLines(text) {
+  if (text.length === 0) return 0;
+  if (!text.endsWith("\n")) return null;
+  const lines = text.slice(0, -1).split("\n");
+  for (const line of lines) {
+    let value;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return null;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  }
+  return lines.length;
+}
+var refuse = (reason) => ({ ok: false, reason });
+function acceptPage(input2) {
+  const count = parseWholeNumber(input2.headers.get("x-export-count"));
+  const unavailable = parseWholeNumber(input2.headers.get("x-export-unavailable"));
+  if (count === null || unavailable === null || unavailable > count) {
+    return refuse("the page counts are missing or not whole numbers");
+  }
+  const complete = input2.headers.get("x-export-complete");
+  const cursor = input2.headers.get("x-export-next-cursor");
+  if (complete === "true") {
+    if (cursor !== null) return refuse("a complete page carried a next cursor");
+  } else if (complete === "false") {
+    if (cursor === null || cursor === "" || input2.usedCursors.has(cursor) || count === 0) {
+      return refuse("an incomplete page had no new next cursor or no reports");
+    }
+  } else {
+    return refuse("the page did not say whether the export is complete");
+  }
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(input2.body);
+  } catch {
+    return refuse("the page is not valid UTF-8");
+  }
+  if (input2.format === "jsonl") {
+    if (countJsonLines(text) !== count)
+      return refuse("the page body does not hold the counted records");
+    return {
+      ok: true,
+      page: { bytes: input2.body, count, unavailable, nextCursor: cursor, header: null }
+    };
+  }
+  const headerEnd = text.indexOf("\r\n");
+  if (headerEnd === -1) return refuse("the CSV page has no header line");
+  const header = text.slice(0, headerEnd);
+  if (input2.header !== null && header !== input2.header) {
+    return refuse("the CSV header differs from the first page");
+  }
+  if (countCsvRecords(text.slice(headerEnd + 2)) !== count) {
+    return refuse("the page body does not hold the counted records");
+  }
+  const bytes = input2.header === null ? input2.body : input2.body.subarray(new TextEncoder().encode(text.slice(0, headerEnd + 2)).byteLength);
+  return { ok: true, page: { bytes, count, unavailable, nextCursor: cursor, header } };
+}
+function nextPageLimit(limit, count) {
+  if (count < limit) return Math.max(count, 1);
+  return Math.min(limit * 2, FULL_LIMIT_MAX);
+}
+function retryAfterMs(raw) {
+  const seconds = parseWholeNumber(raw);
+  if (seconds === null || seconds > MAX_RETRY_AFTER_SECONDS) return MAX_RETRY_AFTER_SECONDS * 1e3;
+  return Math.max(seconds, 1) * 1e3;
+}
+function nextAttempt(outcome, done) {
+  if (outcome.kind === "http" && outcome.status === 429) {
+    if (done.waits >= MAX_RATE_LIMIT_WAITS) return null;
+    return { kind: "rate_limit", delayMs: retryAfterMs(outcome.retryAfter) };
+  }
+  const retryable = outcome.kind === "network" || outcome.status >= 500 && outcome.status <= 599;
+  const backoff = RETRY_DELAYS_MS[done.retries];
+  if (!retryable || backoff === void 0) return null;
+  return { kind: "retry", delayMs: backoff };
+}
+
+// src/output/export-file.ts
+var ExportFileError = class extends Error {
+  constructor(kind, message, options) {
+    super(message, options);
+    this.kind = kind;
+    this.name = "ExportFileError";
+  }
+  kind;
+};
+var nodeExportFs = {
+  lstat: fsp.lstat,
+  stat: fsp.stat,
+  open: fsp.open,
+  rename: fsp.rename,
+  link: fsp.link,
+  unlink: fsp.unlink,
+  readFile: fsp.readFile
+};
+var FILTER_KEYS = ["domain", "status", "agent_id", "from", "to"];
+var NO_HARD_LINK_CODES = /* @__PURE__ */ new Set(["ENOTSUP", "EOPNOTSUPP", "EPERM", "ENOSYS"]);
+function isRecord(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function isCount(v) {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+}
+function parseRequest(v) {
+  if (!isRecord(v)) return null;
+  const { format, content, filters } = v;
+  if (format !== "csv" && format !== "jsonl") return null;
+  if (content !== "summary" && content !== "full") return null;
+  if (content === "full" && format === "csv") return null;
+  if (!isRecord(filters)) return null;
+  const kept = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (!FILTER_KEYS.includes(key) || typeof value !== "string") return null;
+    kept[key] = value;
+  }
+  return { format, content, filters: kept };
+}
+function parseExportState(text) {
+  let v;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isRecord(v) || v.version !== 1 || typeof v.host !== "string") return null;
+  const request = parseRequest(v.request);
+  if (request === null) return null;
+  const { complete, cursor, limit, header, bytes, reports, unavailable } = v;
+  if (typeof complete !== "boolean") return null;
+  if (cursor !== null && (typeof cursor !== "string" || cursor === "")) return null;
+  if (!isCount(bytes) || !isCount(reports) || !isCount(unavailable) || unavailable > reports) {
+    return null;
+  }
+  if (request.content === "full") {
+    if (!isCount(limit) || limit < 1 || limit > FULL_LIMIT_MAX) return null;
+  } else if (limit !== null) return null;
+  if (request.format === "csv" && (bytes > 0 || complete)) {
+    if (typeof header !== "string" || header === "") return null;
+  } else if (header !== null) return null;
+  if (complete) {
+    if (cursor !== null) return null;
+  } else if (cursor === null) {
+    if (bytes !== 0 || reports !== 0) return null;
+  } else if (bytes === 0 || reports === 0) return null;
+  return {
+    version: 1,
+    host: v.host,
+    request,
+    complete,
+    cursor,
+    limit,
+    header,
+    bytes,
+    reports,
+    unavailable
+  };
+}
+function sameRequest(a, b) {
+  if (a.format !== b.format || a.content !== b.content) return false;
+  const af = a.filters;
+  const bf = b.filters;
+  const keys = Object.keys(af);
+  return keys.length === Object.keys(bf).length && keys.every((k) => af[k] === bf[k]);
+}
+function errnoCode(err) {
+  return isRecord(err) && typeof err.code === "string" ? err.code : void 0;
+}
+function refused(message) {
+  return new ExportFileError("refused", message);
+}
+function ioError(err, message) {
+  return err instanceof ExportFileError ? err : new ExportFileError("io", message, { cause: err });
+}
+async function statOrNull(call, target) {
+  try {
+    return await call(target);
+  } catch (err) {
+    const code = errnoCode(err);
+    if (code === "ENOENT" || code === "ENOTDIR") return null;
+    throw ioError(err, `could not read ${target}`);
+  }
+}
+async function checkHardLinks(fs, dir, out) {
+  const base = path5.join(dir, `.${path5.basename(out)}.${randomUUID()}`);
+  const probe = `${base}.probe`;
+  const linkName = `${base}.probe-link`;
+  let created = false;
+  let linked = false;
+  try {
+    const handle = await fs.open(probe, "wx");
+    created = true;
+    await handle.close();
+    try {
+      await fs.link(probe, linkName);
+      linked = true;
+    } catch (err) {
+      if (NO_HARD_LINK_CODES.has(errnoCode(err) ?? "")) {
+        throw new ExportFileError(
+          "io",
+          `the folder of ${out} does not support hard links, which the export needs; choose another folder for --out`,
+          { cause: err }
+        );
+      }
+      throw err;
+    }
+  } catch (err) {
+    throw ioError(err, `could not write in the folder of ${out}`);
+  } finally {
+    if (linked) await fs.unlink(linkName).catch(() => void 0);
+    if (created) await fs.unlink(probe).catch(() => void 0);
+  }
+}
+async function startsWith(fs, file2, prefix2) {
+  const expected2 = Buffer.from(prefix2, "utf8");
+  const handle = await fs.open(file2, "r");
+  try {
+    const actual = Buffer.alloc(expected2.byteLength);
+    const { bytesRead } = await handle.read(actual, 0, actual.byteLength, 0);
+    return bytesRead === expected2.byteLength && actual.equals(expected2);
+  } finally {
+    await handle.close();
+  }
+}
+function progressOf(state) {
+  const { complete, cursor, limit, header, bytes, reports, unavailable } = state;
+  return { complete, cursor, limit, header, bytes, reports, unavailable };
+}
+var PartialExport = class {
+  constructor(fs, paths, host, request, progress, published, handle) {
+    this.fs = fs;
+    this.paths = paths;
+    this.host = host;
+    this.request = request;
+    this.progress = progress;
+    this.published = published;
+    this.handle = handle;
+    this.bytes = progress?.bytes ?? 0;
+    this.resumable = progress !== null && !published;
+  }
+  fs;
+  paths;
+  host;
+  request;
+  progress;
+  published;
+  handle;
+  bytes;
+  resumable;
+  async append(bytes, next2) {
+    const { partial: partial2 } = this.paths;
+    try {
+      if (this.handle === null) {
+        await this.saveState({
+          complete: false,
+          cursor: null,
+          limit: this.request.content === "full" ? FULL_LIMIT_MAX : null,
+          header: null,
+          bytes: 0,
+          reports: 0,
+          unavailable: 0
+        });
+        try {
+          this.handle = await this.fs.open(partial2, "ax");
+          this.resumable = true;
+        } catch (err) {
+          if (errnoCode(err) === "EEXIST") {
+            throw refused(
+              `${partial2} appeared while the export started; another run may be using it`
+            );
+          }
+          throw err;
+        }
+      }
+      await this.handle.appendFile(bytes);
+      await this.handle.sync();
+      this.bytes += bytes.byteLength;
+      await this.saveState({ ...next2, bytes: this.bytes });
+    } catch (err) {
+      throw ioError(err, `could not write ${partial2}`);
+    }
+  }
+  async publish() {
+    const { out, partial: partial2, statePath } = this.paths;
+    await this.close();
+    try {
+      await this.fs.link(partial2, out);
+    } catch (err) {
+      if (errnoCode(err) === "EEXIST") {
+        throw refused(
+          `${out} appeared before the export could be published and was left as is; move it, then run again with --resume`
+        );
+      }
+      throw ioError(err, `could not create ${out} from ${partial2}`);
+    }
+    try {
+      await this.fs.unlink(partial2);
+      this.resumable = false;
+      await this.fs.unlink(statePath);
+    } catch (err) {
+      throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
+    }
+  }
+  async close() {
+    const handle = this.handle;
+    if (handle === null) return;
+    this.handle = null;
+    try {
+      await handle.close();
+    } catch (err) {
+      throw ioError(err, `could not close ${this.paths.partial}`);
+    }
+  }
+  async saveState(p) {
+    const state = {
+      version: 1,
+      host: this.host,
+      request: this.request,
+      complete: p.complete,
+      cursor: p.cursor,
+      limit: p.limit,
+      header: p.header,
+      bytes: p.bytes,
+      reports: p.reports,
+      unavailable: p.unavailable
+    };
+    const { dir, statePath } = this.paths;
+    const tmp = path5.join(dir, `.${path5.basename(statePath)}.${randomUUID()}.tmp`);
+    let handle = null;
+    let created = false;
+    try {
+      handle = await this.fs.open(tmp, "wx");
+      created = true;
+      await handle.writeFile(JSON.stringify(state));
+      await handle.sync();
+      await handle.close();
+      handle = null;
+      await this.fs.rename(tmp, statePath);
+    } catch (err) {
+      await handle?.close().catch(() => void 0);
+      if (created) await this.fs.unlink(tmp).catch(() => void 0);
+      throw err;
+    }
+  }
+};
+async function openExportFile(opts, fs = nodeExportFs) {
+  const { out, host, request } = opts;
+  const partial2 = `${out}.partial`;
+  const paths = { out, partial: partial2, statePath: `${partial2}.json`, dir: path5.dirname(out) };
+  const folder = await statOrNull((p) => fs.stat(p), paths.dir);
+  if (!folder?.isDirectory()) throw refused(`the folder for ${out} does not exist`);
+  const outStat = await statOrNull((p) => fs.lstat(p), out);
+  const partialStat = await statOrNull((p) => fs.lstat(p), partial2);
+  const exists = `${out} already exists and is never replaced; choose another --out`;
+  if (!opts.resume) {
+    if (outStat) throw refused(exists);
+    if (partialStat) {
+      throw refused(
+        `an unfinished export is at ${partial2}; add --resume to continue it, or delete ${partial2} to start again`
+      );
+    }
+    await checkHardLinks(fs, paths.dir, out);
+    return new PartialExport(fs, paths, host, request, null, false, null);
+  }
+  if (!partialStat?.isFile()) throw refused(`there is no unfinished export at ${partial2} to resume`);
+  const stateStat = await statOrNull((p) => fs.lstat(p), paths.statePath);
+  const startAgain = `delete ${partial2} to start again`;
+  if (!stateStat?.isFile()) {
+    throw refused(`the state ${paths.statePath} is missing or not a regular file; ${startAgain}`);
+  }
+  let text;
+  try {
+    text = await fs.readFile(paths.statePath, "utf8");
+  } catch (err) {
+    throw ioError(err, `could not read ${paths.statePath}`);
+  }
+  const state = parseExportState(text);
+  if (state === null) throw refused(`the state ${paths.statePath} is not valid; ${startAgain}`);
+  if (state.host !== host || !sameRequest(state.request, request)) {
+    throw refused(
+      `${partial2} was started with another host, format, content or filter; resume with the same ones, or ${startAgain}`
+    );
+  }
+  const lengthOk = state.complete ? partialStat.size === state.bytes : partialStat.size >= state.bytes;
+  let headerOk = true;
+  if (lengthOk && state.header !== null) {
+    try {
+      headerOk = await startsWith(fs, partial2, `${state.header}\r
+`);
+    } catch (err) {
+      throw ioError(err, `could not read ${partial2}`);
+    }
+  }
+  if (!lengthOk || !headerOk) throw refused(`${partial2} does not match its state; ${startAgain}`);
+  if (outStat) {
+    if (state.complete && outStat.dev === partialStat.dev && outStat.ino === partialStat.ino) {
+      try {
+        await fs.unlink(partial2);
+        await fs.unlink(paths.statePath);
+      } catch (err) {
+        throw ioError(err, `${out} is complete, but ${partial2} or its state could not be removed`);
+      }
+      return new PartialExport(fs, paths, host, request, progressOf(state), true, null);
+    }
+    throw refused(exists);
+  }
+  await checkHardLinks(fs, paths.dir, out);
+  let handle = null;
+  if (!state.complete) {
+    try {
+      handle = await fs.open(partial2, "a");
+      await handle.truncate(state.bytes);
+    } catch (err) {
+      await handle?.close().catch(() => void 0);
+      throw ioError(err, `could not open ${partial2}`);
+    }
+  }
+  return new PartialExport(fs, paths, host, request, progressOf(state), false, handle);
+}
+
 // src/output/render-error.ts
 function renderError(err, opts) {
   const { color } = opts;
@@ -27597,6 +28046,9 @@ function renderError(err, opts) {
       return safe`${red("Error", color)}: failed to parse bundle JSON${pos}: ${causeMessage}\n`;
     }
     return safe`${red("Error", color)}: failed to load bundle: ${causeMessage ?? err.message}\n`;
+  }
+  if (err instanceof ExportFileError) {
+    return safe`${red("Error", color)}: ${err.message}\n`;
   }
   if (err instanceof InvalidHostError) {
     const reasonMsg = {
@@ -28323,7 +28775,7 @@ var DETECT_HEAD_BYTES = 1024;
 var DETECT_TAIL_BYTES = 16;
 var HDF5_MAGIC = new Uint8Array([137, 72, 68, 70, 13, 10, 26, 10]);
 var PARQUET_MAGIC = new Uint8Array([80, 65, 82, 49]);
-function startsWith(buf, prefix2) {
+function startsWith2(buf, prefix2) {
   if (buf.byteLength < prefix2.byteLength) return false;
   for (let i = 0; i < prefix2.byteLength; i++) {
     if (buf[i] !== prefix2[i]) return false;
@@ -28387,8 +28839,8 @@ function looksLikeCsv(head) {
   }
 }
 function detectFormat(head, tail) {
-  if (startsWith(head, HDF5_MAGIC)) return "hdf5";
-  if (startsWith(head, PARQUET_MAGIC) && endsWith(tail, PARQUET_MAGIC)) return "parquet";
+  if (startsWith2(head, HDF5_MAGIC)) return "hdf5";
+  if (startsWith2(head, PARQUET_MAGIC) && endsWith(tail, PARQUET_MAGIC)) return "parquet";
   const wsOffset = skipJsonWhitespaceOffset(head);
   if (wsOffset < head.byteLength && isJsonValueStartAt(head, wsOffset)) return "json";
   if (looksLikeCsv(head)) return "csv";
@@ -31636,12 +32088,12 @@ var Assembler = class _Assembler {
     return (this.stack.length >> 1) + (this.done ? 0 : 1);
   }
   get path() {
-    const path6 = [];
+    const path7 = [];
     for (let i = 0; i < this.stack.length; i += 2) {
       const key = this.stack[i + 1];
-      path6.push(key === null ? this.stack[i].length : key);
+      path7.push(key === null ? this.stack[i].length : key);
     }
-    return path6;
+    return path7;
   }
   dropToLevel(level) {
     if (level < this.depth) {
@@ -32442,30 +32894,30 @@ function parseFloat16(bytes) {
 }
 
 // ../../node_modules/hyparquet/src/schema.js
-function schemaTree(schema, rootIndex, path6) {
+function schemaTree(schema, rootIndex, path7) {
   const element = schema[rootIndex];
   const children = [];
   let count = 1;
   if (element.num_children) {
     while (children.length < element.num_children) {
       const childElement = schema[rootIndex + count];
-      const child = schemaTree(schema, rootIndex + count, [...path6, childElement.name]);
+      const child = schemaTree(schema, rootIndex + count, [...path7, childElement.name]);
       count += child.count;
       children.push(child);
     }
   }
-  return { count, element, children, path: path6 };
+  return { count, element, children, path: path7 };
 }
 function getSchemaPath(schema, name) {
   let tree = schemaTree(schema, 0, []);
-  const path6 = [tree];
+  const path7 = [tree];
   for (const part of name) {
     const child = tree.children.find((child2) => child2.element.name === part);
     if (!child) throw new Error(`parquet schema element not found: ${name}`);
-    path6.push(child);
+    path7.push(child);
     tree = child;
   }
-  return path6;
+  return path7;
 }
 function getPhysicalColumns(schemaTree2) {
   const columns = [];
@@ -33189,7 +33641,7 @@ function pathsNeededForFilter(filter) {
   return [...new Set(paths)];
 }
 function columnsNeededForFilter(filter) {
-  return [...new Set(pathsNeededForFilter(filter).map((path6) => path6.split(".")[0]))];
+  return [...new Set(pathsNeededForFilter(filter).map((path7) => path7.split(".")[0]))];
 }
 function matchFilter(record2, filter, strict = true) {
   if ("$and" in filter && Array.isArray(filter.$and)) {
@@ -33394,9 +33846,9 @@ function unionRanges(a, b) {
   }
   return out;
 }
-function resolve(record2, path6) {
+function resolve(record2, path7) {
   let value = record2;
-  for (const part of path6.split(".")) {
+  for (const part of path7.split(".")) {
     value = value?.[part];
   }
   return value;
@@ -34056,7 +34508,7 @@ function assembleLists(output2, definitionLevels, repetitionLevels, values, sche
   return output2;
 }
 function assembleNested(subcolumnData, schema, parsers, depth = 0) {
-  const path6 = schema.path.join(".");
+  const path7 = schema.path.join(".");
   const optional2 = schema.element.repetition_type === "OPTIONAL";
   const nextDepth = optional2 ? depth + 1 : depth;
   if (isListLike(schema)) {
@@ -34071,7 +34523,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const values = subcolumnData.get(subcolumn);
     if (!values) throw new Error("parquet list column missing values");
     if (optional2) flattenAtDepth(values, depth);
-    subcolumnData.set(path6, values);
+    subcolumnData.set(path7, values);
     subcolumnData.delete(subcolumn);
     return;
   }
@@ -34079,8 +34531,8 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const mapName = schema.children[0].element.name;
     assembleNested(subcolumnData, schema.children[0].children[0], parsers, nextDepth + 1);
     assembleNested(subcolumnData, schema.children[0].children[1], parsers, nextDepth + 1);
-    const keys = subcolumnData.get(`${path6}.${mapName}.key`);
-    const values = subcolumnData.get(`${path6}.${mapName}.value`);
+    const keys = subcolumnData.get(`${path7}.${mapName}.key`);
+    const values = subcolumnData.get(`${path7}.${mapName}.value`);
     if (!keys) throw new Error("parquet map column missing keys");
     if (!values) throw new Error("parquet map column missing values");
     if (keys.length !== values.length) {
@@ -34088,9 +34540,9 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     }
     const out = assembleMaps(keys, values, nextDepth);
     if (optional2) flattenAtDepth(out, depth);
-    subcolumnData.delete(`${path6}.${mapName}.key`);
-    subcolumnData.delete(`${path6}.${mapName}.value`);
-    subcolumnData.set(path6, out);
+    subcolumnData.delete(`${path7}.${mapName}.key`);
+    subcolumnData.delete(`${path7}.${mapName}.value`);
+    subcolumnData.set(path7, out);
     return;
   }
   if (schema.children.length) {
@@ -34110,7 +34562,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
       inverted = decodeVariantColumn(inverted, parsers);
     }
     if (optional2) flattenAtDepth(inverted, depth);
-    subcolumnData.set(path6, inverted);
+    subcolumnData.set(path7, inverted);
   }
 }
 function flattenAtDepth(arr, depth) {
@@ -35723,22 +36175,22 @@ function normalizeValidationContext(context) {
 }
 var ContextProvenancePathError = class extends Error {
   path;
-  constructor(path6) {
-    super(`unknown context_provenance path: "${path6}"`);
+  constructor(path7) {
+    super(`unknown context_provenance path: "${path7}"`);
     this.name = "ContextProvenancePathError";
-    this.path = path6;
+    this.path = path7;
   }
 };
 var ContextProvenanceConflictError = class extends Error {
   path;
   first_tag;
   conflicting_tag;
-  constructor(path6, firstTag, conflictingTag) {
+  constructor(path7, firstTag, conflictingTag) {
     super(
-      `conflicting context_provenance tags on path "${path6}": first "${firstTag}", conflicting "${conflictingTag}"`
+      `conflicting context_provenance tags on path "${path7}": first "${firstTag}", conflicting "${conflictingTag}"`
     );
     this.name = "ContextProvenanceConflictError";
-    this.path = path6;
+    this.path = path7;
     this.first_tag = firstTag;
     this.conflicting_tag = conflictingTag;
   }
@@ -37650,13 +38102,13 @@ async function evaluatePreflight(body, catalog = preflight_catalog_default) {
   const ingested = await safeIngestValidationRequest(request, contents, { hdf5Enabled: false });
   if (!ingested.ok) {
     const { code, field, artifact_id } = ingested.error;
-    const refused = finding("evidence_refused", {
+    const refused2 = finding("evidence_refused", {
       ingestion_code: code,
       ...field !== void 0 ? { field } : {},
       ...artifact_id !== void 0 ? { artifact_id } : {},
       ...FORMAT_REFUSALS.has(code) ? { values: [...catalog.public_route_formats] } : {}
     });
-    return result([refused], domain2, reviewProfile ?? null);
+    return result([refused2], domain2, reviewProfile ?? null);
   }
   const ctx = {
     summary: ingested.summary,
@@ -38079,6 +38531,9 @@ var reducerInstallCommand = defineCommand({
 });
 
 // src/commands/api-read.ts
+function isAccessError(err) {
+  return err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError;
+}
 async function runApiRead(opts) {
   const color = Boolean(process.stdout.isTTY && !process.env.NO_COLOR);
   try {
@@ -38097,7 +38552,7 @@ async function runApiRead(opts) {
     process.stdout.write(rendered);
     process.exit(0);
   } catch (err) {
-    if (err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
+    if (isAccessError(err)) {
       process.stderr.write(renderError(err, { color }));
       process.exit(2);
     }
@@ -38245,6 +38700,266 @@ var listCommand = defineCommand({
   },
   subCommands: {
     reports: listReportsCommand
+  }
+});
+
+// src/commands/export-reports.ts
+import { setTimeout as sleep2 } from "node:timers/promises";
+
+// src/input/report-export-query.ts
+function formatOf(flags, out) {
+  if (flags.format !== void 0) {
+    return flags.format === "csv" || flags.format === "jsonl" ? flags.format : void 0;
+  }
+  if (/\.csv$/i.test(out)) return "csv";
+  if (/\.jsonl$/i.test(out)) return "jsonl";
+  return void 0;
+}
+function buildReportExportRequest(flags) {
+  const out = flags.out;
+  if (out === void 0 || out === "" || out === "-") {
+    return { ok: false, message: "--out must name the file to write (stdout is not supported)" };
+  }
+  const format = formatOf(flags, out);
+  if (format === void 0) {
+    return {
+      ok: false,
+      message: flags.format === void 0 ? "--format is required when --out does not end in .csv or .jsonl (use csv or jsonl)" : "--format must be csv or jsonl"
+    };
+  }
+  const content = flags.content ?? "summary";
+  if (content !== "summary" && content !== "full") {
+    return { ok: false, message: "--content must be summary or full" };
+  }
+  if (content === "full" && format === "csv") {
+    return { ok: false, message: "--content full needs --format jsonl; CSV holds summaries only" };
+  }
+  const built = buildReportListQuery({
+    domain: flags.domain,
+    status: flags.status,
+    agentId: flags.agentId,
+    from: flags.from,
+    to: flags.to
+  });
+  if (!built.ok) return built;
+  return { ok: true, out, request: { format, content, filters: built.query } };
+}
+
+// src/commands/export-reports.ts
+var PAGE_TIMEOUT_MS = 12e4;
+function fileFailure(error62, saved) {
+  return { ok: false, exit: error62.kind === "refused" ? 2 : 4, error: error62, saved };
+}
+async function runReportExport(opts, deps) {
+  const { request } = opts;
+  let file2;
+  try {
+    file2 = await openExportFile(opts, deps.fs ?? nodeExportFs);
+  } catch (err) {
+    if (err instanceof ExportFileError) return fileFailure(err, null);
+    throw err;
+  }
+  try {
+    const stored = file2.progress;
+    if (file2.published && stored) {
+      return { ok: true, reports: stored.reports, unavailable: stored.unavailable };
+    }
+    let complete = stored?.complete ?? false;
+    let cursor = stored?.cursor ?? null;
+    let header = stored?.header ?? null;
+    let limit = request.content === "full" ? stored?.limit ?? FULL_LIMIT_MAX : null;
+    let reports = stored?.reports ?? 0;
+    let unavailable = stored?.unavailable ?? 0;
+    const usedCursors = /* @__PURE__ */ new Set();
+    while (!complete) {
+      const saved = file2.resumable ? reports : null;
+      const query = {
+        format: request.format,
+        content: request.content,
+        ...request.filters,
+        ...cursor !== null ? { cursor } : {},
+        ...limit !== null ? { limit } : {}
+      };
+      if (cursor !== null) usedCursors.add(cursor);
+      let response = null;
+      const done = { waits: 0, retries: 0 };
+      for (; ; ) {
+        try {
+          response = await deps.fetchPage(query);
+        } catch (err) {
+          const next3 = nextAttempt({ kind: "network" }, done);
+          if (next3 === null) return { ok: false, exit: 4, error: decodeNetworkError(err), saved };
+          done.retries += 1;
+          await deps.sleep(next3.delayMs);
+          continue;
+        }
+        const { status, headers } = response;
+        if (status === 200) break;
+        if (status < 400 || status > 599) {
+          return { ok: false, exit: 3, error: invalidResponse("an unexpected HTTP status"), saved };
+        }
+        const failure2 = decodeError({
+          status,
+          headers,
+          bodyText: new TextDecoder().decode(response.body)
+        });
+        const next2 = nextAttempt(
+          { kind: "http", status, retryAfter: headers.get("retry-after") },
+          done
+        );
+        if (next2 === null)
+          return { ok: false, exit: exitCodeForError(failure2), error: failure2, saved };
+        if (next2.kind === "rate_limit") {
+          done.waits += 1;
+          deps.note(
+            `Rate limited: waiting ${next2.delayMs / 1e3} s; ${countOf(reports)} written so far.`
+          );
+        } else {
+          done.retries += 1;
+        }
+        await deps.sleep(next2.delayMs);
+      }
+      const accepted = acceptPage({
+        headers: response.headers,
+        body: response.body,
+        format: request.format,
+        header,
+        usedCursors
+      });
+      if (!accepted.ok) {
+        return { ok: false, exit: 3, error: invalidResponse(accepted.reason), saved };
+      }
+      const { page } = accepted;
+      const before = reports;
+      reports += page.count;
+      unavailable += page.unavailable;
+      header = page.header;
+      cursor = page.nextCursor;
+      complete = cursor === null;
+      if (limit !== null) limit = nextPageLimit(limit, page.count);
+      try {
+        await file2.append(page.bytes, { complete, cursor, limit, header, reports, unavailable });
+      } catch (err) {
+        if (err instanceof ExportFileError) return fileFailure(err, file2.resumable ? before : null);
+        throw err;
+      }
+    }
+    try {
+      await file2.publish();
+    } catch (err) {
+      if (err instanceof ExportFileError) return fileFailure(err, file2.resumable ? reports : null);
+      throw err;
+    }
+    return { ok: true, reports, unavailable };
+  } finally {
+    await file2.close().catch(() => void 0);
+  }
+}
+function countOf(reports) {
+  return reports === 1 ? "1 report" : `${reports} reports`;
+}
+function invalidResponse(reason) {
+  return { kind: "server", code: "invalid_response", message: `malformed export page: ${reason}` };
+}
+function clientFetchPage(client, timeoutMs = PAGE_TIMEOUT_MS) {
+  return async (query) => {
+    const { data, response } = await client.GET("/api/v1/reports/export", {
+      params: { query },
+      parseAs: "arrayBuffer",
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    const body = response.ok ? new Uint8Array(data ?? new ArrayBuffer(0)) : new TextEncoder().encode(getErrorBodyText(response) ?? "");
+    return { status: response.status, headers: response.headers, body };
+  };
+}
+var exportReportsCommand = defineCommand({
+  meta: {
+    name: "reports",
+    description: "Export your account's reports into one CSV or JSON Lines file; an unfinished export continues with --resume."
+  },
+  args: {
+    out: {
+      type: "string",
+      description: "The file to write. It appears only when the export is complete."
+    },
+    format: {
+      type: "string",
+      description: "csv or jsonl. Default: taken from a .csv or .jsonl ending of --out."
+    },
+    content: {
+      type: "string",
+      description: "summary (default) or full report bodies; full needs jsonl."
+    },
+    domain: { type: "string", description: "Only reports for this domain id." },
+    status: {
+      type: "string",
+      description: "Only reports with this status: pass, fail, uncertain, not_run or errored."
+    },
+    "agent-id": { type: "string", description: "Only reports sent with this agent label." },
+    from: { type: "string", description: "Only reports created at or after this ISO 8601 time." },
+    to: { type: "string", description: "Only reports created at or before this ISO 8601 time." },
+    resume: {
+      type: "boolean",
+      description: "Continue the unfinished export of the same command from <out>.partial."
+    },
+    host: { type: "string", description: "API host URL." }
+  },
+  async run({ args }) {
+    const color = Boolean(process.stderr.isTTY && !process.env.NO_COLOR);
+    const built = buildReportExportRequest({
+      out: args.out,
+      format: args.format,
+      content: args.content,
+      domain: args.domain,
+      status: args.status,
+      agentId: args["agent-id"],
+      from: args.from,
+      to: args.to
+    });
+    if (!built.ok) {
+      process.stderr.write(`Error: ${built.message}
+`);
+      process.exit(2);
+    }
+    let host;
+    let client;
+    try {
+      const auth = await resolveAuth({
+        env: process.env,
+        flags: { host: args.host }
+      });
+      validateHost(auth.host);
+      host = auth.host;
+      client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
+    } catch (err) {
+      if (isAccessError(err)) {
+        process.stderr.write(renderError(err, { color }));
+        process.exit(2);
+      }
+      throw err;
+    }
+    const { out } = built;
+    const result2 = await runReportExport(
+      { out, host, request: built.request, resume: Boolean(args.resume) },
+      {
+        fetchPage: clientFetchPage(client),
+        sleep: (ms2) => sleep2(ms2),
+        note: (line) => process.stderr.write(`${line}
+`)
+      }
+    );
+    if (result2.ok) {
+      const unavailable = result2.unavailable > 0 ? safe`, ${result2.unavailable} of them unavailable` : "";
+      process.stderr.write(safe`Wrote ${countOf(result2.reports)} to ${out}${unavailable}.\n`);
+      process.exit(0);
+    }
+    process.stderr.write(renderError(result2.error, { color }));
+    if (result2.saved !== null) {
+      process.stderr.write(
+        safe`${countOf(result2.saved)} saved in ${out}.partial; run the same command with --resume to continue.\n`
+      );
+    }
+    process.exit(result2.exit);
   }
 });
 
@@ -38526,15 +39241,15 @@ function parseCreateResponse(status, bodyText, retryAfterHeader) {
     return { ok: false, error: serverError("protocol_error", MESSAGES.createStatusMismatch) };
   }
   if (code === "rate_limited") {
-    const retryAfterMs = parseRetryAfter(retryAfterHeader);
-    if (retryAfterMs === null) {
+    const retryAfterMs2 = parseRetryAfter(retryAfterHeader);
+    if (retryAfterMs2 === null) {
       return { ok: false, error: serverError("protocol_error", MESSAGES.createRetryAfterUnusable) };
     }
     return {
       ok: false,
       error: callerError(
         "rate_limited",
-        `The server is rate limiting device authorization \u2014 try again in ${retryAfterMs / 1e3} s.`
+        `The server is rate limiting device authorization \u2014 try again in ${retryAfterMs2 / 1e3} s.`
       )
     };
   }
@@ -38589,14 +39304,14 @@ function parsePollResponse(status, bodyText, retryAfterHeader) {
     case "terms_not_accepted":
       return { kind: "retry", cls: "terms" };
     case "rate_limited": {
-      const retryAfterMs = parseRetryAfter(retryAfterHeader);
-      if (retryAfterMs === null) {
+      const retryAfterMs2 = parseRetryAfter(retryAfterHeader);
+      if (retryAfterMs2 === null) {
         return {
           kind: "fail",
           error: serverError("protocol_error", MESSAGES.pollRetryAfterUnusable)
         };
       }
-      return { kind: "retry", cls: "rate_limited", retryAfterMs };
+      return { kind: "retry", cls: "rate_limited", retryAfterMs: retryAfterMs2 };
     }
     case "expired_token":
       return { kind: "fail", error: callerError(code, MESSAGES.pollExpiredToken) };
@@ -38699,8 +39414,8 @@ function decidePollOutcome(state, outcome) {
     return { decision: { kind: "fail", error: budgetExhaustedError(state) }, state };
   }
   if (outcome.cls === "rate_limited") {
-    const retryAfterMs = outcome.retryAfterMs ?? 0;
-    if (retryAfterMs >= budget) {
+    const retryAfterMs2 = outcome.retryAfterMs ?? 0;
+    if (retryAfterMs2 >= budget) {
       return {
         decision: {
           kind: "fail",
@@ -38714,7 +39429,7 @@ function decidePollOutcome(state, outcome) {
         state
       };
     }
-    return { decision: { kind: "sleep", ms: clampSleep(retryAfterMs, budget) }, state };
+    return { decision: { kind: "sleep", ms: clampSleep(retryAfterMs2, budget) }, state };
   }
   const requestedMs = outcome.cls === "slow_down" ? state.intervalMs * 2 : state.intervalMs;
   const showHint = outcome.cls === "terms" && !state.tosHintShown;
@@ -39453,8 +40168,8 @@ function hasAnyMetaFlag(seen) {
 // src/cli.ts
 function loadVersion() {
   try {
-    const here = path5.dirname(fileURLToPath2(import.meta.url));
-    const pkgPath = path5.resolve(here, "..", "package.json");
+    const here = path6.dirname(fileURLToPath2(import.meta.url));
+    const pkgPath = path6.resolve(here, "..", "package.json");
     const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
     return pkg.version ?? "0.0.0";
   } catch {
@@ -39482,6 +40197,15 @@ var reducerCommand = defineCommand({
     install: reducerInstallCommand
   }
 });
+var exportCommand = defineCommand({
+  meta: {
+    name: "export",
+    description: "Export resources from the API into a file."
+  },
+  subCommands: {
+    reports: exportReportsCommand
+  }
+});
 var main = defineCommand({
   meta: {
     name: "det",
@@ -39496,6 +40220,7 @@ var main = defineCommand({
     preflight: preflightCommand,
     get: getCommand,
     list: listCommand,
+    export: exportCommand,
     auth: authCommand
   }
 });
