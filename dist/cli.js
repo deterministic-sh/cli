@@ -25140,6 +25140,31 @@ var HandlerCheckResultSchema = external_exports.discriminatedUnion("status", [
 
 // ../validation-engine/src/claims.ts
 init_limits();
+
+// ../validation-engine/src/not-run-disposition.ts
+var DISPOSITIONS = {
+  missing_required_artifact: "silent",
+  not_applicable: "silent",
+  not_configured: "silent",
+  degenerate_evidence: "degenerate",
+  missing_required_field: "blocking",
+  missing_parameter: "blocking",
+  invalid_parameter: "blocking",
+  ambiguous_evidence: "blocking",
+  unknown_material_id: "blocking",
+  untrusted_fluid_entry: "blocking",
+  untrusted_material_entry: "blocking",
+  fixture_coverage_gap: "blocking",
+  missing_material_property: "blocking",
+  pending_clarification: "blocking",
+  gated_by_policy: "blocking",
+  unsupported_claim_type: "blocking"
+};
+function notRunDisposition(reason) {
+  return DISPOSITIONS[reason];
+}
+
+// ../validation-engine/src/claims.ts
 var ClaimResultSchema = external_exports.object({
   // Same cap as the request-side `ClaimInputSchema.id` — a report claim id is
   // either the caller's own id echoed back or an engine-authored
@@ -35177,6 +35202,76 @@ function isMet(requirement, table, overrides) {
 function firstUnmetFieldRequirement(requirements, table, overrides) {
   return requirements.find((requirement) => !isMet(requirement, table, overrides));
 }
+function fieldGapNotRunReason(requirement, table, overrides) {
+  switch (requirement.kind) {
+    case "ordered_axis": {
+      const orderingField = overrides?.["ordering_field"];
+      const axisNamed = orderingField !== void 0 && orderingField !== "" || table.declared_ordering_axis !== void 0;
+      return axisNamed ? "missing_required_field" : "not_configured";
+    }
+    case "dimension_role": {
+      const fieldRoles = overrides?.["field_roles"];
+      return fieldRoles === void 0 || fieldRoles === null ? "not_applicable" : "missing_required_field";
+    }
+    case "dimension_unit":
+      return "missing_required_field";
+  }
+}
+
+// ../validation-engine/src/required-parameters.ts
+var RequiredParameterSchema = external_exports.strictObject({
+  name: external_exports.string().min(1),
+  when: external_exports.discriminatedUnion("kind", [
+    // Whenever the check's evidence is selected.
+    external_exports.strictObject({ kind: external_exports.literal("evidence") }),
+    // Only when a requirement matched an artifact by purpose; on the untagged fallback
+    // the handler reports `not_configured` (silent) instead.
+    external_exports.strictObject({ kind: external_exports.literal("tagged") }),
+    // Tagged, or any allowed override of the check is supplied: the structural
+    // `untaggedFallbackNotConfigured` exit.
+    external_exports.strictObject({ kind: external_exports.literal("tagged_or_declared") }),
+    // Another override's value is one of `in`.
+    external_exports.strictObject({
+      kind: external_exports.literal("value"),
+      parameter: external_exports.string().min(1),
+      in: external_exports.array(external_exports.string()).min(1)
+    })
+  ])
+});
+var RequiredParametersSchema = external_exports.discriminatedUnion("state", [
+  external_exports.strictObject({ state: external_exports.literal("not_declared") }),
+  external_exports.strictObject({
+    state: external_exports.literal("declared"),
+    parameters: external_exports.array(RequiredParameterSchema).refine((list2) => new Set(list2.map((p) => p.name)).size === list2.length, {
+      message: "a parameter name may appear at most once"
+    })
+  })
+]);
+function isSupplied(overrides, key) {
+  if (overrides === void 0 || !Object.hasOwn(overrides, key)) return false;
+  const value = overrides[key];
+  return value !== void 0 && value !== null;
+}
+function holds(when, input2) {
+  switch (when.kind) {
+    case "evidence":
+      return true;
+    case "tagged":
+      return input2.tagged;
+    case "tagged_or_declared":
+      return input2.tagged || input2.allowedOverrides.some((key) => isSupplied(input2.overrides, key));
+    case "value": {
+      if (input2.overrides === void 0 || !Object.hasOwn(input2.overrides, when.parameter)) {
+        return false;
+      }
+      const value = input2.overrides[when.parameter];
+      return typeof value === "string" && when.in.includes(value);
+    }
+  }
+}
+function missingRequiredParameters(parameters, input2) {
+  return parameters.filter((p) => holds(p.when, input2) && !isSupplied(input2.overrides, p.name)).map((p) => p.name);
+}
 
 // ../validation-engine/src/rule-set.ts
 var EvidenceRequirementSchema = external_exports.object({
@@ -35443,6 +35538,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles",
             "mass_flow_rate_signed"
@@ -35467,6 +35566,17 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "bias_tolerance",
+                when: {
+                  kind: "evidence"
+                }
+              }
+            ]
           },
           parameters: [
             "benchmark_field",
@@ -35494,6 +35604,17 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "benchmark_tolerance",
+                when: {
+                  kind: "evidence"
+                }
+              }
+            ]
+          },
           parameters: [
             "benchmark_field",
             "benchmark_tolerance",
@@ -35512,6 +35633,9 @@ var preflight_catalog_default = {
             }
           ],
           field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
             state: "not_declared"
           },
           parameters: [
@@ -35534,6 +35658,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "boundary_conditions",
             "pressure_reference",
@@ -35552,6 +35680,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "relationships",
@@ -35574,6 +35706,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "eos_specific_gas_constant",
             "eos_tolerance",
@@ -35592,6 +35728,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "mass_conservation_window_size",
@@ -35613,6 +35753,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "monotonic_field",
             "monotonic_direction",
@@ -35633,6 +35777,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: []
         },
         {
@@ -35647,6 +35795,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "field_roles"
@@ -35664,6 +35816,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "declared_phase",
@@ -35685,6 +35841,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -35702,6 +35862,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "residual_field",
@@ -35722,6 +35886,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "residual_field",
@@ -35749,6 +35917,10 @@ var preflight_catalog_default = {
               }
             ]
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "max_sampling_jitter_fraction",
             "max_step_to_median_ratio",
@@ -35770,6 +35942,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "required_fields",
             "field_roles"
@@ -35789,6 +35965,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -35806,6 +35986,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "smoothness_field",
@@ -35827,6 +36011,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: []
         },
@@ -35854,6 +36042,10 @@ var preflight_catalog_default = {
                 override: "field_roles"
               }
             ]
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "field_roles"
@@ -35883,6 +36075,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "required_fields",
             "field_roles"
@@ -35902,6 +36098,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: []
         },
         {
@@ -35917,6 +36117,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: []
         },
@@ -35939,6 +36143,10 @@ var preflight_catalog_default = {
                 override: "ordering_field"
               }
             ]
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "max_sampling_jitter_fraction",
@@ -35972,6 +36180,10 @@ var preflight_catalog_default = {
               }
             ]
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -35989,6 +36201,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "field_roles"
@@ -36014,6 +36230,23 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "coordinate_frame",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "load_case_id",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
+          },
           parameters: [
             "coordinate_frame",
             "load_case_id",
@@ -36034,6 +36267,23 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "coordinate_frame",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "load_case_id",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
           },
           parameters: [
             "applied_resultant_fx",
@@ -36062,6 +36312,47 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "stress_field",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "stress_entity_location",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "stress_averaging_policy",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "stress_measure",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "allowable_basis",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "safety_factor",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
+          },
           parameters: [
             "stress_field",
             "stress_entity_location",
@@ -36088,6 +36379,23 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "displacement_field",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "model_characteristic_length_m",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
+          },
           parameters: [
             "displacement_field",
             "model_characteristic_length_m",
@@ -36108,6 +36416,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "modal_band_min_hz",
             "modal_band_max_hz"
@@ -36127,6 +36439,17 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "expected_rigid_body_modes",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
+          },
           parameters: [
             "expected_rigid_body_modes"
           ]
@@ -36145,6 +36468,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: []
         },
         {
@@ -36159,6 +36486,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "relationships",
@@ -36178,6 +36509,39 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "refinement_field",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "convergence_field",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "refinement_direction",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "refinement_spatial_dimension",
+                when: {
+                  kind: "value",
+                  parameter: "refinement_direction",
+                  in: [
+                    "dof_increasing"
+                  ]
+                }
+              }
+            ]
           },
           parameters: [
             "refinement_field",
@@ -36201,6 +36565,27 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "mode_selection",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              },
+              {
+                name: "target_mode_index",
+                when: {
+                  kind: "value",
+                  parameter: "mode_selection",
+                  in: [
+                    "declared_index"
+                  ]
+                }
+              }
+            ]
+          },
           parameters: [
             "required_load_factor",
             "mode_selection",
@@ -36222,6 +36607,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "zero_threshold_relative",
             "dynamic_range_guard_bound"
@@ -36240,6 +36629,17 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "expected_distinct_modes",
+                when: {
+                  kind: "tagged_or_declared"
+                }
+              }
+            ]
           },
           parameters: [
             "expected_distinct_modes",
@@ -36266,6 +36666,9 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "not_declared"
+          },
           parameters: [
             "damage_limit",
             "near_boundary_delta",
@@ -36290,6 +36693,9 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "not_declared"
+          },
           parameters: [
             "slope_band_min_abs",
             "slope_band_max_abs",
@@ -36310,6 +36716,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "mean_field",
             "r_field"
@@ -36327,6 +36737,9 @@ var preflight_catalog_default = {
             }
           ],
           field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
             state: "not_declared"
           },
           parameters: [
@@ -36424,6 +36837,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "required_fields",
             "field_roles"
@@ -36443,6 +36860,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: []
         },
         {
@@ -36458,6 +36879,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "declared",
             requirements: []
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: []
         },
@@ -36480,6 +36905,10 @@ var preflight_catalog_default = {
                 override: "ordering_field"
               }
             ]
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "max_sampling_jitter_fraction",
@@ -36513,6 +36942,10 @@ var preflight_catalog_default = {
               }
             ]
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -36531,6 +36964,10 @@ var preflight_catalog_default = {
             state: "declared",
             requirements: []
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -36548,6 +36985,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -36564,6 +37005,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "field_roles",
@@ -36585,6 +37030,38 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "energy_balance_formulation",
+                when: {
+                  kind: "tagged"
+                }
+              },
+              {
+                name: "heat_flow_sign_convention",
+                when: {
+                  kind: "value",
+                  parameter: "energy_balance_formulation",
+                  in: [
+                    "steady",
+                    "transient"
+                  ]
+                }
+              },
+              {
+                name: "storage_term_form",
+                when: {
+                  kind: "value",
+                  parameter: "energy_balance_formulation",
+                  in: [
+                    "transient"
+                  ]
+                }
+              }
+            ]
+          },
           parameters: [
             "field_roles",
             "energy_balance_formulation",
@@ -36605,6 +37082,21 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: [
+              {
+                name: "residual_field",
+                when: {
+                  kind: "value",
+                  parameter: "steady_state_evidence_mode",
+                  in: [
+                    "residual"
+                  ]
+                }
+              }
+            ]
           },
           parameters: [
             "field_roles",
@@ -36628,6 +37120,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles"
           ]
@@ -36646,6 +37142,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles",
             "interface_flux_tolerance"
@@ -36656,6 +37156,9 @@ var preflight_catalog_default = {
           docs_path: "/docs/domains/thermal/checks/consistency-biot_fourier_regime/",
           evidence_requirements: [],
           field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
             state: "not_declared"
           },
           parameters: [
@@ -36682,6 +37185,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "convection_regime",
             "field_roles"
@@ -36700,6 +37207,10 @@ var preflight_catalog_default = {
           field_requirements: {
             state: "not_declared"
           },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
           parameters: [
             "field_roles",
             "declared_monotonic_direction"
@@ -36717,6 +37228,10 @@ var preflight_catalog_default = {
           ],
           field_requirements: {
             state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
           },
           parameters: [
             "field_roles"
@@ -36838,6 +37353,12 @@ var PREFLIGHT_CODES = [
     message: "The material id is not in the material registry."
   },
   {
+    code: "check_will_not_run",
+    class: "gap",
+    exit: 1,
+    message: "A check will not run on this bundle for a reason the server escalates."
+  },
+  {
     code: "no_review_profile",
     class: "notice",
     exit: 0,
@@ -36871,6 +37392,9 @@ var FORMAT_REFUSALS = /* @__PURE__ */ new Set([
 function finding(code, extra = {}) {
   const row = ROWS.get(code);
   return { code, class: row.class, message: row.message, ...extra };
+}
+function isCallerCausedNotRun(reason) {
+  return notRunDisposition(reason) !== "silent";
 }
 function exitCodeForPreflight(result2) {
   return result2.state === "refused" ? 2 : result2.state === "incomplete" ? 1 : 0;
@@ -36942,6 +37466,7 @@ async function evaluatePreflight(body, catalog = BUNDLED_PREFLIGHT_CATALOG) {
   const materialGap = materialIdGap(request.context.material_id, domainEntry);
   const gaps = profile !== void 0 && profileDomain !== void 0 ? profileGaps(request, profile, profileDomain, ctx) : [];
   const checks = domainEntry?.checks.map((c) => readinessOf(assessCheck(domainEntry, c.id, ctx))) ?? [];
+  const willNotRun = checkWillNotRunGaps(checks, profile?.checks ?? []);
   if (request.approved_requirements !== void 0) {
     notices.push(finding("approved_requirements_not_assessed"));
   }
@@ -36950,7 +37475,12 @@ async function evaluatePreflight(body, catalog = BUNDLED_PREFLIGHT_CATALOG) {
     if (notAssessed.length > 0)
       notices.push(finding("field_requirements_not_assessed", { check_ids: notAssessed }));
   }
-  return result([...materialGap, ...gaps, ...notices], domain2, reviewProfile ?? null, checks);
+  return result(
+    [...materialGap, ...gaps, ...willNotRun, ...notices],
+    domain2,
+    reviewProfile ?? null,
+    checks
+  );
 }
 function materialIdGap(materialId, domain2) {
   const ids = domain2?.material_ids;
@@ -36967,7 +37497,7 @@ function materialIdGap(materialId, domain2) {
 function result(findings, domain2, reviewProfile, checks = []) {
   const state = findings.some((f) => f.class === "refusal") ? "refused" : findings.some((f) => f.class === "gap") ? "incomplete" : "ready";
   return {
-    preflight_version: 1,
+    preflight_version: 2,
     state,
     physics_assessed: false,
     remote_acceptance_assessed: false,
@@ -36993,8 +37523,11 @@ function assessCheck(domain2, checkId, ctx) {
     throw new Error(`preflight catalog has no check ${checkId} in ${domain2.domain}`);
   let gaps = [];
   const collected = [];
+  let tagged = false;
   for (const requirement of check2.evidence_requirements) {
-    const ids = selectEvidence(requirement, ctx.summary).artifact_ids;
+    const selection = selectEvidence(requirement, ctx.summary);
+    const ids = selection.artifact_ids;
+    if (selection.matched === "purpose") tagged = true;
     collected.push(...ids);
     if (requirement.required && ids.length === 0)
       gaps.push({ requirement, absent: true, candidates: [] });
@@ -37004,22 +37537,36 @@ function assessCheck(domain2, checkId, ctx) {
   const requirements = check2.evidence_requirements;
   if (requirements.length > 0 && requirements.every((r) => !r.required) && collected.length === 0)
     gaps = requirements.map((requirement) => ({ requirement, absent: true, candidates: [] }));
-  if (gaps.length > 0 || check2.field_requirements.state !== "declared") return { check: check2, gaps };
-  const artifactId = collected.find((id) => ctx.tables.has(id));
-  if (artifactId === void 0) return { check: check2, gaps };
-  const unmet = firstUnmetFieldRequirement(
-    check2.field_requirements.requirements,
-    ctx.tables.get(artifactId),
-    ctx.overrides?.[checkId]
-  );
-  if (unmet === void 0) return { check: check2, gaps };
-  return {
-    check: check2,
-    gaps,
-    fieldGap: { artifact_id: artifactId, requirement: unmet.kind, override: unmet.override }
-  };
+  if (gaps.length > 0) return { check: check2, gaps };
+  const overrides = ctx.overrides?.[checkId];
+  if (check2.field_requirements.state === "declared") {
+    const artifactId = collected.find((id) => ctx.tables.has(id));
+    const table = artifactId === void 0 ? void 0 : ctx.tables.get(artifactId);
+    const unmet = table === void 0 ? void 0 : firstUnmetFieldRequirement(check2.field_requirements.requirements, table, overrides);
+    if (unmet !== void 0 && table !== void 0 && artifactId !== void 0) {
+      return {
+        check: check2,
+        gaps,
+        fieldGap: { artifact_id: artifactId, requirement: unmet.kind, override: unmet.override },
+        fieldGapReason: fieldGapNotRunReason(unmet, table, overrides)
+      };
+    }
+  }
+  if (check2.required_parameters.state !== "declared") return { check: check2, gaps };
+  const missing = missingRequiredParameters(check2.required_parameters.parameters, {
+    tagged,
+    overrides,
+    allowedOverrides: check2.parameters
+  });
+  return missing.length > 0 ? { check: check2, gaps, missingParameters: missing } : { check: check2, gaps };
 }
-function readinessOf({ check: check2, gaps, fieldGap }) {
+function readinessOf({
+  check: check2,
+  gaps,
+  fieldGap,
+  fieldGapReason,
+  missingParameters
+}) {
   const evidence_problems = gaps.map((g2) => ({
     kind: g2.absent ? "missing_artifact" : "ambiguous_evidence",
     requirement: requirementShape(g2.requirement),
@@ -37027,17 +37574,44 @@ function readinessOf({ check: check2, gaps, fieldGap }) {
   }));
   const base = { check_id: check2.id, docs_path: check2.docs_path, evidence_problems };
   const [first] = evidence_problems;
-  if (first !== void 0) return { ...base, readiness: first.kind };
+  if (first !== void 0)
+    return first.kind === "missing_artifact" ? { ...base, readiness: first.kind, not_run_reason: "missing_required_artifact" } : { ...base, readiness: first.kind };
+  if (fieldGap !== void 0)
+    return {
+      ...base,
+      readiness: "missing_field",
+      artifact_id: fieldGap.artifact_id,
+      field_requirement: fieldGap.requirement,
+      override: fieldGap.override,
+      ...fieldGapReason !== void 0 ? { not_run_reason: fieldGapReason } : {}
+    };
+  if (missingParameters !== void 0)
+    return {
+      ...base,
+      readiness: "missing_parameter",
+      not_run_reason: "missing_parameter",
+      parameters: missingParameters
+    };
   if (check2.field_requirements.state !== "declared")
     return { ...base, readiness: "fields_not_assessed" };
-  if (fieldGap === void 0) return { ...base, readiness: "evidence_ready" };
-  return {
-    ...base,
-    readiness: "missing_field",
-    artifact_id: fieldGap.artifact_id,
-    field_requirement: fieldGap.requirement,
-    override: fieldGap.override
-  };
+  return { ...base, readiness: "evidence_ready" };
+}
+function checkWillNotRunGaps(checks, profileChecks) {
+  return checks.flatMap((c) => {
+    const reason = c.not_run_reason;
+    if (reason === void 0 || !isCallerCausedNotRun(reason)) return [];
+    if (c.readiness === "missing_field" && profileChecks.includes(c.check_id)) return [];
+    const { parameters, artifact_id, field_requirement, override } = c;
+    const detail = parameters !== void 0 ? { parameters } : artifact_id !== void 0 && field_requirement !== void 0 && override !== void 0 ? { artifact_id, requirement: field_requirement, override } : {};
+    return [
+      finding("check_will_not_run", {
+        check_ids: [c.check_id],
+        docs_path: c.docs_path,
+        not_run_reason: reason,
+        ...detail
+      })
+    ];
+  });
 }
 function requirementShape(r) {
   return {
@@ -38872,6 +39446,7 @@ var COUNT_LABELS = [
   ["missing_artifact", "missing artifact"],
   ["ambiguous_evidence", "ambiguous evidence"],
   ["missing_field", "missing field"],
+  ["missing_parameter", "missing parameter"],
   ["fields_not_assessed", "fields not assessed"]
 ];
 function fieldGapLines(checkId, gap, pad, color) {
@@ -38881,6 +39456,11 @@ function fieldGapLines(checkId, gap, pad, color) {
     safe`${pad}${dim("reason:", color)} ${FIELD_GAP_SENTENCES[gap.requirement]}`,
     safe`${pad}${dim("hint:", color)} set user_check_overrides["${checkId}"].${gap.override}`
   ];
+}
+function paramHintLines(checkId, names, label, pad, color) {
+  return names.map(
+    (name) => safe`${pad}${dim(label, color)} det prepare --param ${checkId}.${name}=<value>`
+  );
 }
 function list(items) {
   return items.map((item) => safe`${item}`).join(", ");
@@ -38897,6 +39477,8 @@ function findingLines(f, color) {
   field("kind:", f.kind);
   field("role:", f.role);
   field("ingestion code:", f.ingestion_code);
+  if (f.not_run_reason !== void 0) field("reason:", safe`not_run/${f.not_run_reason}`);
+  if (f.parameters !== void 0) field("parameters:", list(f.parameters));
   const checkId = f.check_ids?.[0];
   if (checkId !== void 0 && f.artifact_id !== void 0 && f.requirement !== void 0 && f.override !== void 0) {
     const gap = { artifact_id: f.artifact_id, requirement: f.requirement, override: f.override };
@@ -38912,6 +39494,8 @@ function findingLines(f, color) {
   field("path:", f.path);
   field("detail:", f.detail);
   if (formatRefusal) field("hint:", "det prepare <input> --out <bundle.json>");
+  if (checkId !== void 0 && f.parameters !== void 0)
+    lines.push(...paramHintLines(checkId, f.parameters, "hint:", "      ", color));
   if (f.purpose !== void 0 && PREPARE_HINT_CODES.has(f.code)) {
     field("hint:", safe`det prepare --purpose ${f.purpose}`);
   }
@@ -38950,17 +39534,26 @@ function readinessLines(checks, color) {
     "",
     safe`${bold2("Check readiness", color)}`,
     safe`  ${counts}`,
-    "  readiness is not a prediction: applicability, parameters, trust gates and physics are judged only by the server"
+    "  readiness is not a prediction: applicability, context declarations, parameter values, trust gates and physics are judged only by the server"
   ];
   const rest = (c, pad) => c.evidence_problems.slice(1).flatMap((p) => problemLines(p, pad, color, true));
   for (const c of of("missing_field")) {
     const requirement = c.field_requirement;
     const guidance = READINESS_GUIDANCE[requirement];
+    const mark = c.not_run_reason === void 0 ? "missing field" : isCallerCausedNotRun(c.not_run_reason) ? "missing field; escalates" : "missing field; will not run, does not affect the recommendation";
     lines.push(
-      safe`  - ${bold2(c.check_id, color)} (missing field)`,
+      safe`  - ${bold2(c.check_id, color)} (${mark})`,
       safe`      ${dim("artifact:", color)} ${c.artifact_id ?? ""}`,
       safe`      ${dim("requirement:", color)} ${requirement}: ${guidance.missing}`,
       safe`      ${dim("fix:", color)} ${guidance.fix}`
+    );
+  }
+  for (const c of of("missing_parameter")) {
+    const names = c.parameters ?? [];
+    lines.push(
+      safe`  - ${bold2(c.check_id, color)} (missing parameter; escalates)`,
+      safe`      ${dim("parameters:", color)} ${list(names)}`,
+      ...paramHintLines(c.check_id, names, "fix:", "      ", color)
     );
   }
   for (const c of of("ambiguous_evidence")) {
@@ -38993,8 +39586,12 @@ function readinessLines(checks, color) {
 function renderPreflight(result2, opts) {
   const { color } = opts;
   const profile = result2.review_profile;
+  const willNotRun = result2.findings.filter((f) => f.code === "check_will_not_run").length;
   const lines = [
     safe`${bold2("Preflight", color)}: ${statusColor(result2.state, color)}`,
+    ...willNotRun > 0 ? [
+      safe`  ${willNotRun} check(s) will not run on this bundle; validating it now would escalate`
+    ] : [],
     safe`  domain: ${result2.domain ?? "unknown"}`,
     profile === null ? "  profile: none" : safe`  profile: ${profile.id} ${profile.version} (${profile.state})`,
     "  boundary: completeness only; physics not assessed; remote acceptance not assessed",
@@ -39014,7 +39611,7 @@ function renderPreflight(result2, opts) {
 var preflightCommand = defineCommand({
   meta: {
     name: "preflight",
-    description: "Check a bundle locally for refusals, an unknown material id, per-check evidence readiness and review-profile gaps; never contacts the server and needs no API key."
+    description: "Check a bundle locally for refusals, an unknown material id, per-check evidence readiness, required check parameters and review-profile gaps; never contacts the server and needs no API key."
   },
   args: {
     bundle: {
