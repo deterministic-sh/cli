@@ -127,6 +127,78 @@ var init_limits = __esm({
   }
 });
 
+// ../../node_modules/picocolors/picocolors.js
+var require_picocolors = __commonJS({
+  "../../node_modules/picocolors/picocolors.js"(exports, module) {
+    var p = process || {};
+    var argv = p.argv || [];
+    var env = p.env || {};
+    var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
+    var formatter = (open4, close, replace = open4) => (input2) => {
+      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
+      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
+    };
+    var replaceClose = (string4, close, replace, index) => {
+      let result2 = "", cursor = 0;
+      do {
+        result2 += string4.substring(cursor, index) + replace;
+        cursor = index + close.length;
+        index = string4.indexOf(close, cursor);
+      } while (~index);
+      return result2 + string4.substring(cursor);
+    };
+    var createColors2 = (enabled = isColorSupported) => {
+      let f = enabled ? formatter : () => String;
+      return {
+        isColorSupported: enabled,
+        reset: f("\x1B[0m", "\x1B[0m"),
+        bold: f("\x1B[1m", "\x1B[22m", "\x1B[22m\x1B[1m"),
+        dim: f("\x1B[2m", "\x1B[22m", "\x1B[22m\x1B[2m"),
+        italic: f("\x1B[3m", "\x1B[23m"),
+        underline: f("\x1B[4m", "\x1B[24m"),
+        inverse: f("\x1B[7m", "\x1B[27m"),
+        hidden: f("\x1B[8m", "\x1B[28m"),
+        strikethrough: f("\x1B[9m", "\x1B[29m"),
+        black: f("\x1B[30m", "\x1B[39m"),
+        red: f("\x1B[31m", "\x1B[39m"),
+        green: f("\x1B[32m", "\x1B[39m"),
+        yellow: f("\x1B[33m", "\x1B[39m"),
+        blue: f("\x1B[34m", "\x1B[39m"),
+        magenta: f("\x1B[35m", "\x1B[39m"),
+        cyan: f("\x1B[36m", "\x1B[39m"),
+        white: f("\x1B[37m", "\x1B[39m"),
+        gray: f("\x1B[90m", "\x1B[39m"),
+        bgBlack: f("\x1B[40m", "\x1B[49m"),
+        bgRed: f("\x1B[41m", "\x1B[49m"),
+        bgGreen: f("\x1B[42m", "\x1B[49m"),
+        bgYellow: f("\x1B[43m", "\x1B[49m"),
+        bgBlue: f("\x1B[44m", "\x1B[49m"),
+        bgMagenta: f("\x1B[45m", "\x1B[49m"),
+        bgCyan: f("\x1B[46m", "\x1B[49m"),
+        bgWhite: f("\x1B[47m", "\x1B[49m"),
+        blackBright: f("\x1B[90m", "\x1B[39m"),
+        redBright: f("\x1B[91m", "\x1B[39m"),
+        greenBright: f("\x1B[92m", "\x1B[39m"),
+        yellowBright: f("\x1B[93m", "\x1B[39m"),
+        blueBright: f("\x1B[94m", "\x1B[39m"),
+        magentaBright: f("\x1B[95m", "\x1B[39m"),
+        cyanBright: f("\x1B[96m", "\x1B[39m"),
+        whiteBright: f("\x1B[97m", "\x1B[39m"),
+        bgBlackBright: f("\x1B[100m", "\x1B[49m"),
+        bgRedBright: f("\x1B[101m", "\x1B[49m"),
+        bgGreenBright: f("\x1B[102m", "\x1B[49m"),
+        bgYellowBright: f("\x1B[103m", "\x1B[49m"),
+        bgBlueBright: f("\x1B[104m", "\x1B[49m"),
+        bgMagentaBright: f("\x1B[105m", "\x1B[49m"),
+        bgCyanBright: f("\x1B[106m", "\x1B[49m"),
+        bgWhiteBright: f("\x1B[107m", "\x1B[49m")
+      };
+    };
+    module.exports = createColors2();
+    module.exports.createColors = createColors2;
+  }
+});
+
 // ../../node_modules/@fast-csv/format/build/src/FormatterOptions.js
 var require_FormatterOptions = __commonJS({
   "../../node_modules/@fast-csv/format/build/src/FormatterOptions.js"(exports) {
@@ -2254,78 +2326,6 @@ var init_hdf5 = __esm({
     PATH_MAX_COMPONENT = 256;
     RESERVED_COMPONENTS = /* @__PURE__ */ new Set(["..", ".", "__proto__", "constructor", "prototype"]);
     parseCounter = 0;
-  }
-});
-
-// ../../node_modules/picocolors/picocolors.js
-var require_picocolors = __commonJS({
-  "../../node_modules/picocolors/picocolors.js"(exports, module) {
-    var p = process || {};
-    var argv = p.argv || [];
-    var env = p.env || {};
-    var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open4, close, replace = open4) => (input2) => {
-      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
-      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
-    };
-    var replaceClose = (string4, close, replace, index) => {
-      let result2 = "", cursor = 0;
-      do {
-        result2 += string4.substring(cursor, index) + replace;
-        cursor = index + close.length;
-        index = string4.indexOf(close, cursor);
-      } while (~index);
-      return result2 + string4.substring(cursor);
-    };
-    var createColors2 = (enabled = isColorSupported) => {
-      let f = enabled ? formatter : () => String;
-      return {
-        isColorSupported: enabled,
-        reset: f("\x1B[0m", "\x1B[0m"),
-        bold: f("\x1B[1m", "\x1B[22m", "\x1B[22m\x1B[1m"),
-        dim: f("\x1B[2m", "\x1B[22m", "\x1B[22m\x1B[2m"),
-        italic: f("\x1B[3m", "\x1B[23m"),
-        underline: f("\x1B[4m", "\x1B[24m"),
-        inverse: f("\x1B[7m", "\x1B[27m"),
-        hidden: f("\x1B[8m", "\x1B[28m"),
-        strikethrough: f("\x1B[9m", "\x1B[29m"),
-        black: f("\x1B[30m", "\x1B[39m"),
-        red: f("\x1B[31m", "\x1B[39m"),
-        green: f("\x1B[32m", "\x1B[39m"),
-        yellow: f("\x1B[33m", "\x1B[39m"),
-        blue: f("\x1B[34m", "\x1B[39m"),
-        magenta: f("\x1B[35m", "\x1B[39m"),
-        cyan: f("\x1B[36m", "\x1B[39m"),
-        white: f("\x1B[37m", "\x1B[39m"),
-        gray: f("\x1B[90m", "\x1B[39m"),
-        bgBlack: f("\x1B[40m", "\x1B[49m"),
-        bgRed: f("\x1B[41m", "\x1B[49m"),
-        bgGreen: f("\x1B[42m", "\x1B[49m"),
-        bgYellow: f("\x1B[43m", "\x1B[49m"),
-        bgBlue: f("\x1B[44m", "\x1B[49m"),
-        bgMagenta: f("\x1B[45m", "\x1B[49m"),
-        bgCyan: f("\x1B[46m", "\x1B[49m"),
-        bgWhite: f("\x1B[47m", "\x1B[49m"),
-        blackBright: f("\x1B[90m", "\x1B[39m"),
-        redBright: f("\x1B[91m", "\x1B[39m"),
-        greenBright: f("\x1B[92m", "\x1B[39m"),
-        yellowBright: f("\x1B[93m", "\x1B[39m"),
-        blueBright: f("\x1B[94m", "\x1B[39m"),
-        magentaBright: f("\x1B[95m", "\x1B[39m"),
-        cyanBright: f("\x1B[96m", "\x1B[39m"),
-        whiteBright: f("\x1B[97m", "\x1B[39m"),
-        bgBlackBright: f("\x1B[100m", "\x1B[49m"),
-        bgRedBright: f("\x1B[101m", "\x1B[49m"),
-        bgGreenBright: f("\x1B[102m", "\x1B[49m"),
-        bgYellowBright: f("\x1B[103m", "\x1B[49m"),
-        bgBlueBright: f("\x1B[104m", "\x1B[49m"),
-        bgMagentaBright: f("\x1B[105m", "\x1B[49m"),
-        bgCyanBright: f("\x1B[106m", "\x1B[49m"),
-        bgWhiteBright: f("\x1B[107m", "\x1B[49m")
-      };
-    };
-    module.exports = createColors2();
-    module.exports.createColors = createColors2;
   }
 });
 
@@ -26239,6 +26239,76 @@ var formats_default = {
   ]
 };
 
+// src/output/terminal-safe.ts
+var import_picocolors = __toESM(require_picocolors(), 1);
+var MAX_TERMINAL_VALUE_CHARS = 4096;
+var colors = (0, import_picocolors.createColors)(true);
+function strip(value) {
+  let out = "";
+  for (let i = 0; i < value.length; i += 1) {
+    if (!isUnsafeTextCodeUnit(value.charCodeAt(i))) out += value[i];
+  }
+  return out;
+}
+function sanitizeForTerminal(value, maxLen) {
+  return strip(value).slice(0, maxLen);
+}
+function toText(v) {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
+  if (v === null || v === void 0) return "?";
+  return "[non-text value]";
+}
+function display(v) {
+  const text = strip(toText(v));
+  return text.length > MAX_TERMINAL_VALUE_CHARS ? `${text.slice(0, MAX_TERMINAL_VALUE_CHARS)}\u2026` : text;
+}
+var STYLED = /* @__PURE__ */ Symbol("styled");
+function styled(text) {
+  return { [STYLED]: text };
+}
+function styledText(s3) {
+  return s3[STYLED];
+}
+function isStyled(v) {
+  return typeof v === "object" && v !== null && STYLED in v;
+}
+function safe(parts, ...values) {
+  let out = parts[0] ?? "";
+  for (let i = 0; i < values.length; i += 1) {
+    const v = values[i];
+    out += isStyled(v) ? styledText(v) : display(v);
+    out += parts[i + 1] ?? "";
+  }
+  return out;
+}
+function bold2(value, color) {
+  const text = display(value);
+  return styled(color ? colors.bold(text) : text);
+}
+function dim(value, color) {
+  const text = display(value);
+  return styled(color ? colors.dim(text) : text);
+}
+function red(value, color) {
+  const text = display(value);
+  return styled(color ? colors.red(text) : text);
+}
+function statusColor(value, color) {
+  const text = display(value);
+  if (!color) return styled(text);
+  if (text === "accept" || text === "pass" || text === "accepted") return styled(colors.green(text));
+  if (text === "reject" || text === "fail" || text === "rejected") return styled(colors.red(text));
+  return styled(colors.yellow(text));
+}
+function asRecord(v) {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
+  return v;
+}
+function asArray(v) {
+  return Array.isArray(v) ? v : [];
+}
+
 // src/subprocess/reducer-env.ts
 var DETERMINISTIC_EXTRACT_VERSION = "0.3.0";
 var REDUCER_CALLER_ENV = "DETERMINISTIC_EXTRACT_CALLER";
@@ -26367,6 +26437,39 @@ function firstUseNotice(set2, version2) {
 function readyNotice(set2, seconds) {
   return `det: ${set2} readers ready (${seconds.toFixed(1)} s)`;
 }
+var QUIET_FIRST_USE_NOTICE = `det: preparing the reducer's readers (first use only: downloads Python ${REDUCER_PYTHON_VERSION} and pinned packages; this can take a few minutes). Later runs need no network. Pass --verbose to see progress.`;
+var UV_EXCERPT_HEADING = "det: uv output (last lines):";
+var UV_EXCERPT_MAX_LINES = 40;
+var UV_EXCERPT_MAX_BYTES = 8 * 1024;
+function lastBytesOf(line, maxBytes) {
+  const chars = Array.from(line);
+  let bytes = 0;
+  let start = chars.length;
+  while (start > 0) {
+    const size = Buffer.byteLength(chars[start - 1] ?? "", "utf8");
+    if (bytes + size > maxBytes) break;
+    bytes += size;
+    start -= 1;
+  }
+  return chars.slice(start).join("");
+}
+function uvFailureExcerpt(tail) {
+  const lines = tail.split(/\r?\n/).map((line) => sanitizeForTerminal(line, line.length));
+  while (lines.length > 0 && lines.at(-1) === "") lines.pop();
+  const kept = [];
+  let bytes = 0;
+  for (let i = lines.length - 1; i >= 0 && kept.length < UV_EXCERPT_MAX_LINES; i -= 1) {
+    const line = lines[i] ?? "";
+    const size = Buffer.byteLength(line, "utf8") + (kept.length > 0 ? 1 : 0);
+    if (bytes + size > UV_EXCERPT_MAX_BYTES) {
+      if (kept.length === 0) kept.push(lastBytesOf(line, UV_EXCERPT_MAX_BYTES));
+      break;
+    }
+    kept.unshift(line);
+    bytes += size;
+  }
+  return kept.join("\n");
+}
 var UV_INSTALL_URL = "https://docs.astral.sh/uv/getting-started/installation/";
 function uvMissingMessage(platform = process.platform) {
   const example = platform === "win32" ? "`winget install --id=astral-sh.uv -e`" : "`curl -LsSf https://astral.sh/uv/install.sh | sh` or `brew install uv`";
@@ -26491,14 +26594,26 @@ async function ensureReaderSet(set2, deps) {
   if (existing) return ready(existing, false);
   const uv = deps.lookupUv();
   if (!uv) return { ok: false, exit: 2, message: uvMissingMessage(deps.platform) };
-  deps.stderr(firstUseNotice(set2, DETERMINISTIC_EXTRACT_VERSION));
+  if (deps.installerOutput) {
+    deps.stderr(firstUseNotice(set2, DETERMINISTIC_EXTRACT_VERSION));
+  } else if (!deps.notices.firstUseShown) {
+    deps.notices.firstUseShown = true;
+    deps.stderr(QUIET_FIRST_USE_NOTICE);
+  }
   const started = deps.now();
   const envDir = path4.join(setDir, `env-${deps.random()}`);
   const failed = async (message) => {
     await fs.rm(envDir, RM_OPTS);
     return { ok: false, exit: 4, message };
   };
-  const uvFailed = (r) => failed(prepareFailureMessage(set2, r.code, r.tail, deps.platform, deps.arch));
+  const uvFailed = (r) => {
+    const excerpt = deps.installerOutput ? "" : uvFailureExcerpt(r.tail);
+    if (excerpt) {
+      deps.stderr(UV_EXCERPT_HEADING);
+      deps.stderr(excerpt);
+    }
+    return failed(prepareFailureMessage(set2, r.code, r.tail, deps.platform, deps.arch));
+  };
   try {
     await fs.mkdir(setDir, { recursive: true });
     const venv = await deps.runUv(uv, uvVenvArgv(envDir), root);
@@ -26538,20 +26653,20 @@ async function ensureReaderSet(set2, deps) {
       };
     }
   }
-  deps.stderr(readyNotice(set2, (deps.now() - started) / 1e3));
+  if (deps.installerOutput) deps.stderr(readyNotice(set2, (deps.now() - started) / 1e3));
   return ready(winner ?? envDir, true);
 }
 async function detectReaderSet(input2, basePython, deps) {
   const r = await deps.runDetect(basePython, detectArgv(input2, deps.platform));
   return readerSetForLabel(parseDetectOutput(r.code, r.stdout));
 }
-function runUv(uv, args, cwd) {
+function runUv(forward, uv, args, cwd) {
   return new Promise((resolve2) => {
     let tail = Buffer.alloc(0);
     let settled = false;
     const child = spawn(uv, [...args], { cwd, stdio: ["ignore", "pipe", "pipe"], shell: false });
     const keep = (chunk) => {
-      process.stderr.write(chunk);
+      if (forward) process.stderr.write(chunk);
       tail = Buffer.concat([tail, chunk]);
       if (tail.byteLength > UV_OUTPUT_TAIL_BYTES) tail = tail.subarray(-UV_OUTPUT_TAIL_BYTES);
     };
@@ -26595,8 +26710,11 @@ function runDetect(python, args) {
     child.on("close", (code) => finish(code));
   });
 }
-function defaultEnvShellDeps() {
+function defaultEnvShellDeps(options = {}) {
+  const installerOutput = options.installerOutput === true;
   return {
+    installerOutput,
+    notices: { firstUseShown: false },
     env: process.env,
     platform: process.platform,
     arch: process.arch,
@@ -26617,7 +26735,7 @@ function defaultEnvShellDeps() {
         () => false
       )
     },
-    runUv,
+    runUv: (uv, args, cwd) => runUv(installerOutput, uv, args, cwd),
     runDetect,
     stderr: (line) => process.stderr.write(`${line}
 `),
@@ -27132,7 +27250,7 @@ var extractCommand = defineCommand({
     try {
       resolution = await resolveReducerForInput(args.input, {
         env: process.env,
-        envShell: defaultEnvShellDeps(),
+        envShell: defaultEnvShellDeps({ installerOutput: args.verbose === true }),
         retiredUvxFlag: args["allow-uvx"]
       });
     } catch (err) {
@@ -29721,7 +29839,7 @@ var src_default = chain;
 var node_default = src_default;
 
 // ../../node_modules/stream-chain/src/fun.js
-var asArray = (...fns) => {
+var asArray2 = (...fns) => {
   fns = fns.filter((fn) => fn).flat(Infinity).map((fn) => isFunctionList(fn) ? getFunctionList(fn) : fn).flat(Infinity);
   if (!fns.length) {
     fns = [(x) => x];
@@ -29746,7 +29864,7 @@ var asArray = (...fns) => {
   return setFunctionList(g2, fns);
 };
 var fun = (...fns) => {
-  const f = asArray(...fns);
+  const f = asArray2(...fns);
   let g2 = (value) => {
     const result2 = (
       /** @type {any} */
@@ -37697,78 +37815,6 @@ function readPath(root, dotted) {
 
 // src/input/check-params.ts
 init_limits();
-
-// src/output/terminal-safe.ts
-var import_picocolors = __toESM(require_picocolors(), 1);
-var MAX_TERMINAL_VALUE_CHARS = 4096;
-var colors = (0, import_picocolors.createColors)(true);
-function strip(value) {
-  let out = "";
-  for (let i = 0; i < value.length; i += 1) {
-    if (!isUnsafeTextCodeUnit(value.charCodeAt(i))) out += value[i];
-  }
-  return out;
-}
-function sanitizeForTerminal(value, maxLen) {
-  return strip(value).slice(0, maxLen);
-}
-function toText(v) {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
-  if (v === null || v === void 0) return "?";
-  return "[non-text value]";
-}
-function display(v) {
-  const text = strip(toText(v));
-  return text.length > MAX_TERMINAL_VALUE_CHARS ? `${text.slice(0, MAX_TERMINAL_VALUE_CHARS)}\u2026` : text;
-}
-var STYLED = /* @__PURE__ */ Symbol("styled");
-function styled(text) {
-  return { [STYLED]: text };
-}
-function styledText(s3) {
-  return s3[STYLED];
-}
-function isStyled(v) {
-  return typeof v === "object" && v !== null && STYLED in v;
-}
-function safe(parts, ...values) {
-  let out = parts[0] ?? "";
-  for (let i = 0; i < values.length; i += 1) {
-    const v = values[i];
-    out += isStyled(v) ? styledText(v) : display(v);
-    out += parts[i + 1] ?? "";
-  }
-  return out;
-}
-function bold2(value, color) {
-  const text = display(value);
-  return styled(color ? colors.bold(text) : text);
-}
-function dim(value, color) {
-  const text = display(value);
-  return styled(color ? colors.dim(text) : text);
-}
-function red(value, color) {
-  const text = display(value);
-  return styled(color ? colors.red(text) : text);
-}
-function statusColor(value, color) {
-  const text = display(value);
-  if (!color) return styled(text);
-  if (text === "accept" || text === "pass" || text === "accepted") return styled(colors.green(text));
-  if (text === "reject" || text === "fail" || text === "rejected") return styled(colors.red(text));
-  return styled(colors.yellow(text));
-}
-function asRecord(v) {
-  if (typeof v !== "object" || v === null || Array.isArray(v)) return {};
-  return v;
-}
-function asArray2(v) {
-  return Array.isArray(v) ? v : [];
-}
-
-// src/input/check-params.ts
 var FLAG = "--param";
 var FORM = `${FLAG} <check-id>.<name>=<value>`;
 function collectParamFlags(argv) {
@@ -37914,6 +37960,11 @@ function parseKeyVals(raw, flag) {
 function serializedByteLength(bundle) {
   return new TextEncoder().encode(JSON.stringify(bundle)).byteLength;
 }
+function renderBundleFile(bundle) {
+  const text = `${JSON.stringify(bundle, null, 2)}
+`;
+  return { text, bytes: Buffer.byteLength(text, "utf8") };
+}
 async function runPrepare(args, deps) {
   if (!args.domain) return { ok: false, exit: 2, message: "missing required --domain <domain>" };
   if (args.kind !== void 0 && args.kind !== "table" && args.kind !== "series") {
@@ -38053,12 +38104,12 @@ function renderReport(report, opts) {
       safe`  summary: total=${s3["total_checks"]} pass=${s3["definitive_passes"]} fail=${s3["definitive_failures"]} uncertain=${s3["uncertain"]} not_run=${s3["not_run"]} overall=${statusColor(s3["overall_status"], color)}`
     );
   }
-  const triggers = asArray2(rec["escalation_triggers"]);
+  const triggers = asArray(rec["escalation_triggers"]);
   if (triggers.length > 0) {
     const joined = triggers.map((t2) => safe`${t2}`).join(", ");
     lines.push(safe`  escalation: ${joined}`);
   }
-  const claims = asArray2(r["claims"]);
+  const claims = asArray(r["claims"]);
   if (claims.length > 0) {
     lines.push("");
     lines.push(safe`${bold2("Claims", color)}`);
@@ -38068,7 +38119,7 @@ function renderReport(report, opts) {
       if (c["question"]) lines.push(safe`    ${dim(c["question"], color)}`);
     }
   }
-  const checks = asArray2(r["checks"]);
+  const checks = asArray(r["checks"]);
   if (checks.length > 0) {
     lines.push("");
     lines.push(safe`${bold2("Checks", color)}`);
@@ -38097,7 +38148,7 @@ function profileBlock(completion, rec, color) {
     lines.push(safe`    ${label}: ${items.map(render).join(", ")}`);
   };
   if (state === "incomplete") {
-    const inState = (key, itemState) => asArray2(completion[key]).filter((item) => asRecord(item)["state"] === itemState);
+    const inState = (key, itemState) => asArray(completion[key]).filter((item) => asRecord(item)["state"] === itemState);
     const check2 = (item) => {
       const c = asRecord(item);
       if (typeof c["source_reason"] === "string") return safe`${c["id"]} (${c["source_reason"]})`;
@@ -38115,7 +38166,7 @@ function profileBlock(completion, rec, color) {
       (e) => safe`${asRecord(e)["purpose"]}`
     );
   }
-  itemLine("notices", asArray2(completion["notices"]), (n) => safe`${n}`);
+  itemLine("notices", asArray(completion["notices"]), (n) => safe`${n}`);
   return lines;
 }
 function renderValidateSuccess(wrapper, opts) {
@@ -38167,7 +38218,7 @@ function listField(v) {
 function renderReportList(page, opts) {
   const { color } = opts;
   const p = asRecord(page);
-  const reports = asArray2(p["reports"]);
+  const reports = asArray(p["reports"]);
   const cursor = p["nextCursor"];
   const lines = [];
   for (const entry of reports) {
@@ -38649,7 +38700,7 @@ function renderError(err, opts) {
       const lines = [
         safe`${red("Error", color)}: ${record2["code"]}: ${record2["message"]}${correlation}`
       ];
-      for (const fe of asArray2(record2["fieldErrors"])) {
+      for (const fe of asArray(record2["fieldErrors"])) {
         const f = asRecord(fe);
         lines.push(safe`  - ${f["path"]}: ${f["message"]}`);
       }
@@ -39130,7 +39181,7 @@ var validateCommand = defineCommand({
           },
           {
             env: process.env,
-            envShell: defaultEnvShellDeps(),
+            envShell: defaultEnvShellDeps({ installerOutput: args.verbose === true }),
             captureSpawn: defaultCaptureSpawn,
             onNote: (line) => process.stderr.write(`${line}
 `)
@@ -39381,7 +39432,7 @@ var prepareCommand = defineCommand({
       },
       {
         env: process.env,
-        envShell: defaultEnvShellDeps(),
+        envShell: defaultEnvShellDeps({ installerOutput: args.verbose === true }),
         captureSpawn: defaultCaptureSpawn,
         onNote: (line) => process.stderr.write(`${line}
 `)
@@ -39402,14 +39453,13 @@ var prepareCommand = defineCommand({
       }
       process.exit(outcome.exit);
     }
-    const outText = `${JSON.stringify(outcome.bundle, null, 2)}
-`;
+    const file2 = renderBundleFile(outcome.bundle);
     const outPath = args.out ?? "-";
     if (outPath === "-") {
-      await writeStdout(outText);
+      await writeStdout(file2.text);
     } else {
-      await writeFile2(outPath, outText);
-      process.stderr.write(`wrote ${outPath} (${outcome.bytes} bytes)
+      await writeFile2(outPath, file2.text);
+      process.stderr.write(`wrote ${outPath} (${file2.bytes} bytes)
 `);
     }
     process.exit(0);
@@ -39657,7 +39707,7 @@ var reducerInstallCommand = defineCommand({
 `);
       process.exit(2);
     }
-    const deps = defaultEnvShellDeps();
+    const deps = defaultEnvShellDeps({ installerOutput: true });
     for (const set2 of parsed.sets) {
       const r = await ensureReaderSet(set2, deps);
       if (!r.ok) {
@@ -40262,7 +40312,7 @@ var MESSAGES = {
   pollExpiredToken: "The device code expired before it was approved in the browser. Run the command again to start a new session.",
   pollAccessDenied: "The sign-in was denied in the browser. Run the command again to start a new session.",
   pollInvalidGrant: "The device code is no longer valid. Run the command again to start a new session.",
-  pollKeyLimitReached: "This account has reached its API key limit. Revoke an unused key in the dashboard, then run the command again.",
+  pollKeyLimitReached: "This account has reached its API key limit. Revoke an unused key on the dashboard's Billing page, then run the command again.",
   pollConfigError: "The server is not configured to complete device authorization. Try again later or contact support.",
   pollInternal: "The server failed while completing device authorization. Wait a moment and run the command again.",
   pollProtocolError: "The server returned a token response the CLI could not understand.",
