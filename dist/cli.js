@@ -25220,6 +25220,121 @@ var ValidationReportSchema = external_exports.object({
   profile_completion: ProfileCompletionSchema.optional()
 });
 
+// ../validation-engine/src/report-comparison.ts
+var NOT_COMPARABLE_REASONS = ["base_errored", "head_errored", "domain_mismatch"];
+var COMPARISON_CAVEATS = [
+  "engine_version",
+  "check_roster",
+  "review_profile",
+  "approved_requirements",
+  "mode",
+  "claims",
+  "declared_inputs",
+  "check_parameters",
+  "ambiguous_checks"
+];
+var CHECK_CHANGES = [
+  "newly_failing",
+  "lost_coverage",
+  "newly_passing",
+  "gained_coverage",
+  "status_changed",
+  "details_changed"
+];
+var CHANGED_FIELDS = ["status", "reason", "severity", "evidence", "parameters"];
+var pair = (side) => external_exports.strictObject({ base: side, head: side });
+var ReportSideSchema = external_exports.strictObject({
+  report_id: external_exports.string(),
+  created_at: external_exports.string(),
+  domain: external_exports.string(),
+  status: external_exports.enum([...CHECK_STATUSES, "errored"]).describe("The report's overall status, or `errored` when the run ended in a service error."),
+  recommendation: RecommendationActionSchema.nullable().describe(
+    "The recommendation action, or null when the run errored."
+  )
+});
+var ProfileSideSchema = external_exports.strictObject({
+  id: external_exports.string(),
+  version: external_exports.string(),
+  digest: external_exports.string().describe("The hex value of the profile digest."),
+  completion: external_exports.string().nullable().describe("The state of `profile_completion`.")
+}).nullable();
+var ApprovedSideSchema = external_exports.strictObject({
+  set_id: external_exports.string(),
+  revision: external_exports.number(),
+  digest: external_exports.string().describe("The hex value of the requirement set digest.")
+}).nullable();
+var CheckSideSchema = external_exports.strictObject({
+  status: CheckStatusSchema,
+  // Plain strings: an older report may hold a reason the engine no longer lists.
+  reason: external_exports.string().nullable().describe("The `not_run`, `uncertain` or `timeout` reason, else null. Kept as stored text."),
+  severity: SeveritySchema,
+  evidence: external_exports.string().describe("The engine's own evidence text. A difference is not interpreted.")
+});
+var ParameterChangeSchema = external_exports.strictObject({
+  key: external_exports.string(),
+  base: external_exports.unknown().optional().describe("Absent when the base check has no such parameter."),
+  head: external_exports.unknown().optional().describe("Absent when the head check has no such parameter."),
+  base_provenance: external_exports.string().nullable().describe("Whether the caller or the rules set the value; null when unrecorded."),
+  head_provenance: external_exports.string().nullable()
+});
+var CheckEntrySchema = external_exports.strictObject({
+  id: external_exports.string(),
+  change: external_exports.enum(CHECK_CHANGES).describe("The first change in the table order that applies."),
+  changed_fields: external_exports.array(external_exports.enum(CHANGED_FIELDS)),
+  base: CheckSideSchema.nullable().describe("Null when the check is absent from the base report."),
+  head: CheckSideSchema.nullable().describe("Null when the check is absent from the head report."),
+  parameters: external_exports.array(ParameterChangeSchema).describe("Changed top-level parameters, compared only when the check ran in both reports.")
+});
+var DeclaredChangeSchema = external_exports.strictObject({
+  path: external_exports.string().describe("RFC 6901 JSON Pointer from the report root."),
+  base: external_exports.unknown().optional().describe("Absent when the base report lacks the path."),
+  head: external_exports.unknown().optional().describe("Absent when the head report lacks the path.")
+});
+var RanTotalSchema = external_exports.strictObject({
+  ran: external_exports.number().int().min(0),
+  total: external_exports.number().int().min(0)
+});
+var ComparisonSchema = external_exports.strictObject({
+  same_request: external_exports.boolean().nullable().describe(
+    "Whether the stored request hashes are equal; null when either is missing. An artifact sent by reference can have changed."
+  ),
+  recommendation: external_exports.strictObject({
+    base: RecommendationActionSchema,
+    head: RecommendationActionSchema,
+    changed: external_exports.boolean()
+  }),
+  versions: external_exports.strictObject({
+    engine: pair(external_exports.string().nullable()),
+    review_profile: pair(ProfileSideSchema),
+    approved_requirements: pair(ApprovedSideSchema),
+    mode: pair(external_exports.string().nullable())
+  }),
+  coverage: external_exports.strictObject({
+    base: RanTotalSchema,
+    head: RanTotalSchema,
+    lost: external_exports.array(external_exports.string()).describe("Ids with fewer results that ran in head than in base."),
+    gained: external_exports.array(external_exports.string()).describe("Ids with more results that ran in head than in base.")
+  }),
+  checks: external_exports.array(CheckEntrySchema),
+  ambiguous_checks: external_exports.array(external_exports.string()).describe(
+    "Ids repeated in either report whose results differ as a group; open both reports to see how."
+  ),
+  declared: external_exports.array(DeclaredChangeSchema).describe("Leaf differences in `context` and `run_manifest`, without `run_manifest.run_id`.")
+});
+var ReportComparisonSchema = external_exports.strictObject({
+  schema_version: external_exports.literal("1"),
+  base: ReportSideSchema,
+  head: ReportSideSchema,
+  comparable: external_exports.boolean(),
+  not_comparable_reasons: external_exports.array(external_exports.enum(NOT_COMPARABLE_REASONS)),
+  caveats: external_exports.array(external_exports.enum(COMPARISON_CAVEATS)).describe(
+    "Differences that can change a status without any change in the simulated physics. A report records no rule-pack version, so the absence of a caveat does not prove that the rules were the same."
+  ),
+  changed: external_exports.boolean().nullable().describe("Null when the reports are not comparable."),
+  comparison: ComparisonSchema.nullable()
+});
+var EMPTY = Object.freeze({});
+
 // ../validation-engine/src/requirements.ts
 init_limits();
 var REQUIREMENT_FORMAT = "1";
@@ -37211,8 +37326,8 @@ var BODY_CAP_GUIDANCE = `The default --body-cap is the Free plan's request cap; 
 function parseKeyVals(raw, flag) {
   const map2 = {};
   if (!raw) return { ok: true, map: map2 };
-  for (const pair of raw.split(",")) {
-    const trimmed = pair.trim();
+  for (const pair2 of raw.split(",")) {
+    const trimmed = pair2.trim();
     if (trimmed === "") continue;
     const eq = trimmed.indexOf("=");
     if (eq <= 0) {
