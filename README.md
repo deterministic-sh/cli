@@ -23,6 +23,20 @@ npm install -g @deterministic-sh/cli
 det --version
 ```
 
+If the install stops with `EACCES` (npm exit code 243), Node is installed
+system-wide and your user cannot write to its global directory. Do not use
+`sudo`. Point npm at a directory you own and install again:
+
+```bash
+mkdir -p ~/.local/bin
+npm config set prefix ~/.local
+npm install -g @deterministic-sh/cli
+export PATH="$HOME/.local/bin:$PATH"
+det --version
+```
+
+Add the `export` line to your shell profile to keep `det` on `PATH`.
+
 Runtime: Node.js 24.24.0+. The CLI ships as a single-file ES-module bundle with
 no npm dependencies, published with npm provenance via Trusted Publishers
 OIDC from this repository. If the version you need is not on npm yet, design
