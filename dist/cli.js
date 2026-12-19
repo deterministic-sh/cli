@@ -134,9 +134,9 @@ var require_picocolors = __commonJS({
     var argv = p.argv || [];
     var env = p.env || {};
     var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open4, close, replace = open4) => (input2) => {
-      let string4 = "" + input2, index = string4.indexOf(close, open4.length);
-      return ~index ? open4 + replaceClose(string4, close, replace, index) + close : open4 + string4 + close;
+    var formatter = (open5, close, replace = open5) => (input2) => {
+      let string4 = "" + input2, index = string4.indexOf(close, open5.length);
+      return ~index ? open5 + replaceClose(string4, close, replace, index) + close : open5 + string4 + close;
     };
     var replaceClose = (string4, close, replace, index) => {
       let result2 = "", cursor = 0;
@@ -686,8 +686,8 @@ var require_src = __commonJS({
       });
     };
     exports.writeToString = writeToString;
-    var writeToPath = (path7, rows, options) => {
-      const stream = fs.createWriteStream(path7, { encoding: "utf8" });
+    var writeToPath = (path8, rows, options) => {
+      const stream = fs.createWriteStream(path8, { encoding: "utf8" });
       return (0, exports.write)(rows, options).pipe(stream);
     };
     exports.writeToPath = writeToPath;
@@ -1904,28 +1904,28 @@ function validateHdf5FieldName(name, role) {
     throw new Error(`HDF5 ${role} "${name}" contains characters outside [A-Za-z0-9_.-]`);
   }
 }
-function validateHdf5DatasetPath(path7) {
-  if (typeof path7 !== "string" || path7.length === 0) {
+function validateHdf5DatasetPath(path8) {
+  if (typeof path8 !== "string" || path8.length === 0) {
     throw new Error("HDF5 dataset path is empty or non-string");
   }
-  if (path7.length > PATH_MAX_TOTAL) {
+  if (path8.length > PATH_MAX_TOTAL) {
     throw new Error(`HDF5 dataset path exceeds total length cap of ${PATH_MAX_TOTAL} chars`);
   }
-  if (path7[0] !== "/") {
-    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path7}"`);
+  if (path8[0] !== "/") {
+    throw new Error(`HDF5 dataset path must be absolute (start with '/'): "${path8}"`);
   }
-  for (let i = 0; i < path7.length; i++) {
-    const code = path7.charCodeAt(i);
+  for (let i = 0; i < path8.length; i++) {
+    const code = path8.charCodeAt(i);
     if (code === 0 || code < 32 || code > 126) {
       throw new Error(
         `HDF5 dataset path contains invalid byte 0x${code.toString(16)} at index ${i}`
       );
     }
   }
-  const components = path7.slice(1).split("/");
+  const components = path8.slice(1).split("/");
   for (const comp of components) {
     if (comp.length === 0) {
-      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path7}"`);
+      throw new Error(`HDF5 dataset path has empty component (consecutive slashes?): "${path8}"`);
     }
     if (comp.length > PATH_MAX_COMPONENT) {
       throw new Error(`HDF5 dataset path component exceeds ${PATH_MAX_COMPONENT} chars: "${comp}"`);
@@ -2078,8 +2078,8 @@ function findSingleSupportedDataset(group, groupPath) {
       continue;
     }
     if (candidate !== void 0) return void 0;
-    const path7 = (groupPath === "/" ? "/" : groupPath + "/") + k;
-    candidate = { path: path7, dataset: child };
+    const path8 = (groupPath === "/" ? "/" : groupPath + "/") + k;
+    candidate = { path: path8, dataset: child };
   }
   return candidate;
 }
@@ -2799,7 +2799,7 @@ function _getBuiltinFlags(long, short, userNames, userAliases) {
 // src/cli.ts
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath as fileURLToPath2, pathToFileURL as pathToFileURL2 } from "node:url";
-import path6 from "node:path";
+import path7 from "node:path";
 
 // src/config/credentials.ts
 import { open, lstat, mkdir, rename, unlink } from "node:fs/promises";
@@ -2831,9 +2831,9 @@ function isParentPermissive(modeBits) {
   return (modeBits & 63) !== 0;
 }
 async function statParent(parent) {
-  let stat2;
+  let stat3;
   try {
-    stat2 = await lstat(parent);
+    stat3 = await lstat(parent);
   } catch (err) {
     if (err.code === ENOENT) {
       return { path: parent, state: "absent" };
@@ -2844,13 +2844,13 @@ async function statParent(parent) {
       cause: err
     });
   }
-  if (stat2.isSymbolicLink()) {
+  if (stat3.isSymbolicLink()) {
     return { path: parent, state: { kind: "parent_symlink_refused" } };
   }
-  if (!stat2.isDirectory()) {
+  if (!stat3.isDirectory()) {
     return { path: parent, state: { kind: "parent_not_directory" } };
   }
-  const mode = fileMode(stat2.mode);
+  const mode = fileMode(stat3.mode);
   if (isParentPermissive(mode)) {
     return { path: parent, state: { kind: "parent_permissive_mode", mode } };
   }
@@ -2876,9 +2876,9 @@ async function loadCredentials(env = process.env) {
   const parentStatus = await statParent(parent);
   if (parentStatus.state === "absent") return null;
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
-  let stat2;
+  let stat3;
   try {
-    stat2 = await lstat(target);
+    stat3 = await lstat(target);
   } catch (err) {
     if (err.code === ENOENT) return null;
     throw new CredentialsErrorThrowable({
@@ -2887,10 +2887,10 @@ async function loadCredentials(env = process.env) {
       cause: err
     });
   }
-  if (stat2.isSymbolicLink()) {
+  if (stat3.isSymbolicLink()) {
     throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
   }
-  const mode = fileMode(stat2.mode);
+  const mode = fileMode(stat3.mode);
   if (isPermissive(mode)) {
     throw new CredentialsErrorThrowable({
       kind: "permissive_mode",
@@ -2953,8 +2953,8 @@ async function saveCredentials(credentials, env = process.env) {
   }
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
   try {
-    const stat2 = await lstat(target);
-    if (stat2.isSymbolicLink()) {
+    const stat3 = await lstat(target);
+    if (stat3.isSymbolicLink()) {
       throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
     }
   } catch (err) {
@@ -3101,7 +3101,7 @@ async function acquireAndRun(env, fn, opts, provisionParent) {
 var PARENT_ABSENT = /* @__PURE__ */ Symbol("credentials-lock:parent-absent");
 async function acquireLockFile(lockPath, opts, provisionParent) {
   const retries = opts.contention === "retry" ? LOCK_RETRY_ATTEMPTS : 0;
-  const sleep3 = opts.sleep ?? ((ms2) => delay(ms2));
+  const sleep4 = opts.sleep ?? ((ms2) => delay(ms2));
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await open(
@@ -3128,7 +3128,7 @@ async function acquireLockFile(lockPath, opts, provisionParent) {
           holderPid
         });
       }
-      await sleep3(LOCK_RETRY_DELAY_MS);
+      await sleep4(LOCK_RETRY_DELAY_MS);
     }
   }
 }
@@ -3145,8 +3145,8 @@ async function deleteCredentials(env = process.env) {
   if (parentStatus.state === "absent") return;
   if (parentStatus.state !== "ok") refuseParent(parentStatus);
   try {
-    const stat2 = await lstat(target);
-    if (stat2.isSymbolicLink()) {
+    const stat3 = await lstat(target);
+    if (stat3.isSymbolicLink()) {
       throw new CredentialsErrorThrowable({ kind: "symlink_refused", path: target });
     }
   } catch (err) {
@@ -4587,10 +4587,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path7) {
-  if (!path7)
+function getElementAtPath(obj, path8) {
+  if (!path8)
     return obj;
-  return path7.reduce((acc, key) => acc?.[key], obj);
+  return path8.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -4930,11 +4930,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path7, issues) {
+function prefixIssues(path8, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path7);
+    iss.path.unshift(path8);
     return iss;
   });
 }
@@ -5396,16 +5396,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path7 = []) => {
+  const processError = (error63, path8 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else {
-        const fullpath = [...path7, ...issue2.path];
+        const fullpath = [...path8, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -5444,17 +5444,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path7 = []) => {
+  const processError = (error63, path8 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else {
-        const fullpath = [...path7, ...issue2.path];
+        const fullpath = [...path8, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -5493,8 +5493,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path7 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path7) {
+  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path8) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -22632,13 +22632,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path7 = ref.slice(1).split("/").filter(Boolean);
-  if (path7.length === 0) {
+  const path8 = ref.slice(1).split("/").filter(Boolean);
+  if (path8.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path7[0] === defsKey) {
-    const key = path7[1] === void 0 ? void 0 : decodeJSONPointerSegment(path7[1]);
+  if (path8[0] === defsKey) {
+    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -24248,15 +24248,15 @@ var CONTEXT_PARAMETERS_PREFIX = "context.parameters.";
 var VERDICT_PATH_SET = new Set(CONTEXT_VERDICT_PATHS);
 var DESCRIPTIVE_PATH_SET = new Set(CONTEXT_DESCRIPTIVE_PATHS);
 var CONTEXT_PARAMETERS_KEY_SET = new Set(CONTEXT_PARAMETERS_VERDICT_KEYS);
-function isAllowedContextParametersPath(path7) {
-  if (!path7.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
-  const key = path7.slice(CONTEXT_PARAMETERS_PREFIX.length);
+function isAllowedContextParametersPath(path8) {
+  if (!path8.startsWith(CONTEXT_PARAMETERS_PREFIX)) return false;
+  const key = path8.slice(CONTEXT_PARAMETERS_PREFIX.length);
   return CONTEXT_PARAMETERS_KEY_SET.has(key);
 }
-function isAllowedContextProvenancePath(path7) {
-  if (VERDICT_PATH_SET.has(path7)) return true;
-  if (DESCRIPTIVE_PATH_SET.has(path7)) return true;
-  return isAllowedContextParametersPath(path7);
+function isAllowedContextProvenancePath(path8) {
+  if (VERDICT_PATH_SET.has(path8)) return true;
+  if (DESCRIPTIVE_PATH_SET.has(path8)) return true;
+  return isAllowedContextParametersPath(path8);
 }
 
 // ../validation-engine/src/run-manifest.ts
@@ -24381,11 +24381,11 @@ var RunManifestSchema = external_exports.strictObject({
   artifacts: external_exports.array(RunManifestArtifactSchema).min(1).max(MAX_RUN_MANIFEST_ARTIFACTS_LEN),
   lifecycle: RunManifestLifecycleSchema.optional()
 }).superRefine((manifest, ctx) => {
-  const requiresSolverConfig = (block, path7) => {
+  const requiresSolverConfig = (block, path8) => {
     if (block?.provenance === "copied_from_solver_config" && manifest.solver_config === void 0) {
       ctx.addIssue({
         code: "custom",
-        path: [...path7, "provenance"],
+        path: [...path8, "provenance"],
         message: '"copied_from_solver_config" requires the run-level solver_config block to be present'
       });
     }
@@ -25868,11 +25868,11 @@ var OVERRIDES = [
 function isPlainObject3(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
-function setPath(obj, path7, value) {
-  if (path7.length === 0) return;
+function setPath(obj, path8, value) {
+  if (path8.length === 0) return;
   let cur = obj;
-  for (let i = 0; i < path7.length - 1; i++) {
-    const seg = path7[i];
+  for (let i = 0; i < path8.length - 1; i++) {
+    const seg = path8[i];
     if (seg === void 0) return;
     const next2 = cur[seg];
     if (isPlainObject3(next2)) {
@@ -25882,7 +25882,7 @@ function setPath(obj, path7, value) {
     }
     cur = cur[seg];
   }
-  const last = path7[path7.length - 1];
+  const last = path8[path8.length - 1];
   if (last !== void 0) cur[last] = value;
 }
 function mergeFlags(bundle, flags) {
@@ -30780,12 +30780,12 @@ var Assembler = class _Assembler {
     return (this.stack.length >> 1) + (this.done ? 0 : 1);
   }
   get path() {
-    const path7 = [];
+    const path8 = [];
     for (let i = 0; i < this.stack.length; i += 2) {
       const key = this.stack[i + 1];
-      path7.push(key === null ? this.stack[i].length : key);
+      path8.push(key === null ? this.stack[i].length : key);
     }
-    return path7;
+    return path8;
   }
   dropToLevel(level) {
     if (level < this.depth) {
@@ -31586,30 +31586,30 @@ function parseFloat16(bytes) {
 }
 
 // ../../node_modules/hyparquet/src/schema.js
-function schemaTree(schema, rootIndex, path7) {
+function schemaTree(schema, rootIndex, path8) {
   const element = schema[rootIndex];
   const children = [];
   let count = 1;
   if (element.num_children) {
     while (children.length < element.num_children) {
       const childElement = schema[rootIndex + count];
-      const child = schemaTree(schema, rootIndex + count, [...path7, childElement.name]);
+      const child = schemaTree(schema, rootIndex + count, [...path8, childElement.name]);
       count += child.count;
       children.push(child);
     }
   }
-  return { count, element, children, path: path7 };
+  return { count, element, children, path: path8 };
 }
 function getSchemaPath(schema, name) {
   let tree = schemaTree(schema, 0, []);
-  const path7 = [tree];
+  const path8 = [tree];
   for (const part of name) {
     const child = tree.children.find((child2) => child2.element.name === part);
     if (!child) throw new Error(`parquet schema element not found: ${name}`);
-    path7.push(child);
+    path8.push(child);
     tree = child;
   }
-  return path7;
+  return path8;
 }
 function getPhysicalColumns(schemaTree2) {
   const columns = [];
@@ -32333,7 +32333,7 @@ function pathsNeededForFilter(filter) {
   return [...new Set(paths)];
 }
 function columnsNeededForFilter(filter) {
-  return [...new Set(pathsNeededForFilter(filter).map((path7) => path7.split(".")[0]))];
+  return [...new Set(pathsNeededForFilter(filter).map((path8) => path8.split(".")[0]))];
 }
 function matchFilter(record2, filter, strict = true) {
   if ("$and" in filter && Array.isArray(filter.$and)) {
@@ -32538,9 +32538,9 @@ function unionRanges(a, b) {
   }
   return out;
 }
-function resolve(record2, path7) {
+function resolve(record2, path8) {
   let value = record2;
-  for (const part of path7.split(".")) {
+  for (const part of path8.split(".")) {
     value = value?.[part];
   }
   return value;
@@ -33200,7 +33200,7 @@ function assembleLists(output2, definitionLevels, repetitionLevels, values, sche
   return output2;
 }
 function assembleNested(subcolumnData, schema, parsers, depth = 0) {
-  const path7 = schema.path.join(".");
+  const path8 = schema.path.join(".");
   const optional2 = schema.element.repetition_type === "OPTIONAL";
   const nextDepth = optional2 ? depth + 1 : depth;
   if (isListLike(schema)) {
@@ -33215,7 +33215,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const values = subcolumnData.get(subcolumn);
     if (!values) throw new Error("parquet list column missing values");
     if (optional2) flattenAtDepth(values, depth);
-    subcolumnData.set(path7, values);
+    subcolumnData.set(path8, values);
     subcolumnData.delete(subcolumn);
     return;
   }
@@ -33223,8 +33223,8 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     const mapName = schema.children[0].element.name;
     assembleNested(subcolumnData, schema.children[0].children[0], parsers, nextDepth + 1);
     assembleNested(subcolumnData, schema.children[0].children[1], parsers, nextDepth + 1);
-    const keys = subcolumnData.get(`${path7}.${mapName}.key`);
-    const values = subcolumnData.get(`${path7}.${mapName}.value`);
+    const keys = subcolumnData.get(`${path8}.${mapName}.key`);
+    const values = subcolumnData.get(`${path8}.${mapName}.value`);
     if (!keys) throw new Error("parquet map column missing keys");
     if (!values) throw new Error("parquet map column missing values");
     if (keys.length !== values.length) {
@@ -33232,9 +33232,9 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
     }
     const out = assembleMaps(keys, values, nextDepth);
     if (optional2) flattenAtDepth(out, depth);
-    subcolumnData.delete(`${path7}.${mapName}.key`);
-    subcolumnData.delete(`${path7}.${mapName}.value`);
-    subcolumnData.set(path7, out);
+    subcolumnData.delete(`${path8}.${mapName}.key`);
+    subcolumnData.delete(`${path8}.${mapName}.value`);
+    subcolumnData.set(path8, out);
     return;
   }
   if (schema.children.length) {
@@ -33254,7 +33254,7 @@ function assembleNested(subcolumnData, schema, parsers, depth = 0) {
       inverted = decodeVariantColumn(inverted, parsers);
     }
     if (optional2) flattenAtDepth(inverted, depth);
-    subcolumnData.set(path7, inverted);
+    subcolumnData.set(path8, inverted);
   }
 }
 function flattenAtDepth(arr, depth) {
@@ -34867,22 +34867,22 @@ function normalizeValidationContext(context) {
 }
 var ContextProvenancePathError = class extends Error {
   path;
-  constructor(path7) {
-    super(`unknown context_provenance path: "${path7}"`);
+  constructor(path8) {
+    super(`unknown context_provenance path: "${path8}"`);
     this.name = "ContextProvenancePathError";
-    this.path = path7;
+    this.path = path8;
   }
 };
 var ContextProvenanceConflictError = class extends Error {
   path;
   first_tag;
   conflicting_tag;
-  constructor(path7, firstTag, conflictingTag) {
+  constructor(path8, firstTag, conflictingTag) {
     super(
-      `conflicting context_provenance tags on path "${path7}": first "${firstTag}", conflicting "${conflictingTag}"`
+      `conflicting context_provenance tags on path "${path8}": first "${firstTag}", conflicting "${conflictingTag}"`
     );
     this.name = "ContextProvenanceConflictError";
-    this.path = path7;
+    this.path = path8;
     this.first_tag = firstTag;
     this.conflicting_tag = conflictingTag;
   }
@@ -37568,13 +37568,13 @@ async function evaluatePreflight(body, catalog = BUNDLED_PREFLIGHT_CATALOG) {
   const ingested = await safeIngestValidationRequest(request, contents, { hdf5Enabled: false });
   if (!ingested.ok) {
     const { code, field, artifact_id } = ingested.error;
-    const refused2 = finding("evidence_refused", {
+    const refused3 = finding("evidence_refused", {
       ingestion_code: code,
       ...field !== void 0 ? { field } : {},
       ...artifact_id !== void 0 ? { artifact_id } : {},
       ...FORMAT_REFUSALS.has(code) ? { values: [...catalog.public_route_formats] } : {}
     });
-    return result([refused2], domain2, reviewProfile ?? null);
+    return result([refused3], domain2, reviewProfile ?? null);
   }
   const ctx = {
     summary: ingested.summary,
@@ -39722,6 +39722,79 @@ var reducerInstallCommand = defineCommand({
   }
 });
 
+// src/commands/get-report.ts
+import { setTimeout as sleep2 } from "node:timers/promises";
+
+// src/client/summary-file.ts
+var MEDIA_TYPES = {
+  markdown: "text/markdown",
+  pdf: "application/pdf"
+};
+var PDF_MAGIC = [37, 80, 68, 70, 45];
+var PLAIN_ID = /^[A-Za-z0-9-]{1,64}$/;
+function acceptSummaryFile(input2) {
+  const { headers, body, format } = input2;
+  const mediaType = (headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
+  if (mediaType !== MEDIA_TYPES[format]) {
+    return { ok: false, reason: `the response is not ${MEDIA_TYPES[format]}` };
+  }
+  if (format === "pdf") {
+    if (!PDF_MAGIC.every((b, i) => body[i] === b)) {
+      return { ok: false, reason: "the PDF does not start with %PDF-" };
+    }
+    return { ok: true };
+  }
+  if (body.byteLength === 0) return { ok: false, reason: "the Markdown is empty" };
+  try {
+    new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body);
+  } catch {
+    return { ok: false, reason: "the Markdown is not valid UTF-8" };
+  }
+  return { ok: true };
+}
+function defaultReportFileName(reportId, format) {
+  const extension = format === "pdf" ? "pdf" : "md";
+  return `deterministic-report-${PLAIN_ID.test(reportId) ? reportId : "report"}.${extension}`;
+}
+
+// src/input/report-file-request.ts
+function formatFromEnding(out) {
+  if (/\.md$/i.test(out)) return "markdown";
+  if (/\.pdf$/i.test(out)) return "pdf";
+  return null;
+}
+function buildReportFileRequest(flags) {
+  const fileMode2 = flags.format !== void 0 || flags.out !== void 0;
+  const force = flags.force === true;
+  if (!fileMode2) {
+    if (force) return { ok: false, message: "--force needs --format or --out" };
+    return { ok: true, mode: "print" };
+  }
+  if (flags.json || flags.pretty) {
+    return { ok: false, message: "--json and --pretty do not apply when saving a file" };
+  }
+  const out = flags.out ?? null;
+  if (out === "" || out === "-") {
+    return { ok: false, message: "--out must name the file to write (stdout is not supported)" };
+  }
+  let format;
+  if (flags.format !== void 0) {
+    if (flags.format !== "markdown" && flags.format !== "pdf") {
+      return { ok: false, message: "--format must be markdown or pdf" };
+    }
+    format = flags.format;
+  } else {
+    format = out === null ? null : formatFromEnding(out);
+    if (format === null) {
+      return {
+        ok: false,
+        message: "--format is required when --out does not end in .md or .pdf (use markdown or pdf)"
+      };
+    }
+  }
+  return { ok: true, mode: "file", format, out, force };
+}
+
 // src/commands/api-read.ts
 function isAccessError(err) {
   return err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError;
@@ -39754,30 +39827,240 @@ async function runApiRead(opts) {
   }
 }
 
+// src/output/report-file.ts
+import * as fsp2 from "node:fs/promises";
+import { randomUUID as randomUUID2 } from "node:crypto";
+import path6 from "node:path";
+var nodeReportFileFs = {
+  lstat: fsp2.lstat,
+  stat: fsp2.stat,
+  open: fsp2.open,
+  rename: fsp2.rename,
+  link: fsp2.link,
+  unlink: fsp2.unlink
+};
+function refused2(message) {
+  return new ExportFileError("refused", message);
+}
+async function checkTarget(opts, fs = nodeReportFileFs) {
+  const { target, force } = opts;
+  const folder = await statOrNull((p) => fs.stat(p), path6.dirname(target));
+  if (!folder?.isDirectory()) throw refused2(`the folder for ${target} does not exist`);
+  const existing = await statOrNull((p) => fs.lstat(p), target);
+  if (existing === null) return;
+  if (existing.isDirectory()) throw refused2(`${target} is a folder; --out must name a file`);
+  if (!force) {
+    throw refused2(`${target} already exists; choose another --out or add --force to replace it`);
+  }
+  if (!existing.isFile() && !existing.isSymbolicLink()) {
+    throw refused2(`${target} is not a regular file and is not replaced`);
+  }
+}
+async function writeNewFile(fs, file2, bytes) {
+  const handle = await fs.open(file2, "wx");
+  let open5 = true;
+  try {
+    await handle.writeFile(bytes);
+    await handle.sync();
+    open5 = false;
+    await handle.close();
+  } catch (err) {
+    if (open5) await handle.close().catch(() => void 0);
+    await fs.unlink(file2).catch(() => void 0);
+    throw err;
+  }
+}
+async function publishReportFile(opts, fs = nodeReportFileFs) {
+  const { target, bytes, force } = opts;
+  const appeared = `${target} appeared while the report was downloaded and was left as is`;
+  const tmp = path6.join(path6.dirname(target), `.${path6.basename(target)}.${randomUUID2()}.tmp`);
+  let tmpExists = false;
+  try {
+    await writeNewFile(fs, tmp, bytes);
+    tmpExists = true;
+    if (force) {
+      await fs.rename(tmp, target);
+      return;
+    }
+    try {
+      await fs.link(tmp, target);
+    } catch (err) {
+      const code = errnoCode(err) ?? "";
+      if (code === "EEXIST") throw refused2(appeared);
+      if (!NO_HARD_LINK_CODES.has(code)) throw err;
+      try {
+        await writeNewFile(fs, target, bytes);
+      } catch (fallbackErr) {
+        if (errnoCode(fallbackErr) === "EEXIST") throw refused2(appeared);
+        throw fallbackErr;
+      }
+    }
+  } catch (err) {
+    if (tmpExists) await fs.unlink(tmp).catch(() => void 0);
+    throw ioError(err, `could not write ${target}`);
+  }
+  try {
+    await fs.unlink(tmp);
+  } catch (err) {
+    throw ioError(err, `${target} is complete, but ${tmp} could not be removed`);
+  }
+}
+
+// src/commands/get-report-file.ts
+var SUMMARY_TIMEOUT_MS = 12e4;
+function fileFailure(error62) {
+  if (!(error62 instanceof ExportFileError)) throw error62;
+  return { ok: false, exit: error62.kind === "refused" ? 2 : 4, error: error62 };
+}
+function invalidResponse(reason) {
+  return { kind: "server", code: "invalid_response", message: `malformed report file: ${reason}` };
+}
+async function runReportFileDownload(opts, deps) {
+  const { id, format, out, force } = opts;
+  const fs = deps.fs ?? nodeReportFileFs;
+  try {
+    await checkTarget({ target: out, force }, fs);
+  } catch (err) {
+    return fileFailure(err);
+  }
+  let response;
+  const done = { waits: 0, retries: 0 };
+  for (; ; ) {
+    try {
+      response = await deps.fetchSummary({ id, format });
+    } catch (err) {
+      const next3 = nextAttempt({ kind: "network" }, done);
+      if (next3 === null) return { ok: false, exit: 4, error: decodeNetworkError(err) };
+      done.retries += 1;
+      await deps.sleep(next3.delayMs);
+      continue;
+    }
+    const { status, headers } = response;
+    if (status === 200) break;
+    if (status < 400 || status > 599) {
+      return { ok: false, exit: 3, error: invalidResponse("an unexpected HTTP status") };
+    }
+    const failure2 = decodeError({
+      status,
+      headers,
+      bodyText: new TextDecoder().decode(response.body)
+    });
+    const next2 = nextAttempt({ kind: "http", status, retryAfter: headers.get("retry-after") }, done);
+    if (next2 === null) return { ok: false, exit: exitCodeForError(failure2), error: failure2 };
+    if (next2.kind === "rate_limit") {
+      done.waits += 1;
+      deps.note(`Rate limited: waiting ${next2.delayMs / 1e3} s.`);
+    } else {
+      done.retries += 1;
+    }
+    await deps.sleep(next2.delayMs);
+  }
+  const accepted = acceptSummaryFile({ headers: response.headers, body: response.body, format });
+  if (!accepted.ok) return { ok: false, exit: 3, error: invalidResponse(accepted.reason) };
+  try {
+    await publishReportFile({ target: out, bytes: response.body, force }, fs);
+  } catch (err) {
+    return fileFailure(err);
+  }
+  return { ok: true, path: out, bytes: response.body.byteLength };
+}
+function clientFetchSummary(client) {
+  return async ({ id, format }) => {
+    const { data, response } = await client.GET("/api/v1/reports/{id}/summary", {
+      params: { path: { id }, query: { format } },
+      parseAs: "arrayBuffer",
+      signal: AbortSignal.timeout(SUMMARY_TIMEOUT_MS)
+    });
+    const body = response.ok ? new Uint8Array(data ?? new ArrayBuffer(0)) : new TextEncoder().encode(getErrorBodyText(response) ?? "");
+    return { status: response.status, headers: response.headers, body };
+  };
+}
+
 // src/commands/get-report.ts
 var getReportCommand = defineCommand({
   meta: {
     name: "report",
-    description: "Read a stored validation report by id."
+    description: "Read a stored validation report by id, or save it as a Markdown or PDF file."
   },
   args: {
     id: { type: "positional", description: "Report id", required: true },
+    format: {
+      type: "string",
+      description: "Save the report as a file: markdown or pdf. Default with --out: taken from a .md or .pdf ending."
+    },
+    out: {
+      type: "string",
+      description: "The file to write. Default: deterministic-report-<id>.md or .pdf in the current folder."
+    },
+    force: { type: "boolean", description: "Replace an existing file at the target." },
     host: { type: "string", description: "API host URL." },
     json: { type: "boolean", description: "Force JSON output." },
     pretty: { type: "boolean", description: "Force pretty output." },
     verbose: { type: "boolean", description: "Verbose mode." }
   },
   async run({ args }) {
-    await runApiRead({
-      host: args.host,
+    const id = args.id;
+    const built = buildReportFileRequest({
+      format: args.format,
+      out: args.out,
+      force: args.force,
       json: args.json,
-      pretty: args.pretty,
-      request: (client) => client.GET("/api/v1/reports/{id}", {
-        params: { path: { id: args.id } },
-        parseAs: "text"
-      }),
-      renderPretty: renderReportResponse
+      pretty: args.pretty
     });
+    if (!built.ok) {
+      process.stderr.write(`Error: ${built.message}
+`);
+      process.exit(2);
+    }
+    if (built.mode === "print") {
+      return runApiRead({
+        host: args.host,
+        json: args.json,
+        pretty: args.pretty,
+        request: (client2) => client2.GET("/api/v1/reports/{id}", {
+          params: { path: { id } },
+          parseAs: "text"
+        }),
+        renderPretty: renderReportResponse
+      });
+    }
+    const color = Boolean(process.stderr.isTTY && !process.env.NO_COLOR);
+    let client;
+    try {
+      const auth = await resolveAuth({
+        env: process.env,
+        flags: { host: args.host }
+      });
+      validateHost(auth.host);
+      client = createHttpClient({ host: auth.host, apiKey: auth.apiKey });
+    } catch (err) {
+      if (isAccessError(err)) {
+        process.stderr.write(renderError(err, { color }));
+        process.exit(2);
+      }
+      throw err;
+    }
+    const result2 = await runReportFileDownload(
+      {
+        id,
+        format: built.format,
+        out: built.out ?? defaultReportFileName(id, built.format),
+        force: built.force
+      },
+      {
+        fetchSummary: clientFetchSummary(client),
+        sleep: (ms2) => sleep2(ms2),
+        note: (line) => process.stderr.write(`${line}
+`)
+      }
+    );
+    if (!result2.ok) {
+      process.stderr.write(renderError(result2.error, { color }));
+      process.exit(result2.exit);
+    }
+    const size = result2.bytes === 1 ? "1 byte" : `${result2.bytes} bytes`;
+    process.stderr.write(safe`Wrote ${result2.path} (${size}).\n`);
+    process.exit(0);
   }
 });
 var getCommand = defineCommand({
@@ -39896,7 +40179,7 @@ var listCommand = defineCommand({
 });
 
 // src/commands/export-reports.ts
-import { setTimeout as sleep2 } from "node:timers/promises";
+import { setTimeout as sleep3 } from "node:timers/promises";
 
 // src/input/report-export-query.ts
 function formatOf(flags, out) {
@@ -39939,7 +40222,7 @@ function buildReportExportRequest(flags) {
 
 // src/commands/export-reports.ts
 var PAGE_TIMEOUT_MS = 12e4;
-function fileFailure(error62, saved) {
+function fileFailure2(error62, saved) {
   return { ok: false, exit: error62.kind === "refused" ? 2 : 4, error: error62, saved };
 }
 async function runReportExport(opts, deps) {
@@ -39948,7 +40231,7 @@ async function runReportExport(opts, deps) {
   try {
     file2 = await openExportFile(opts, deps.fs ?? nodeExportFs);
   } catch (err) {
-    if (err instanceof ExportFileError) return fileFailure(err, null);
+    if (err instanceof ExportFileError) return fileFailure2(err, null);
     throw err;
   }
   try {
@@ -39988,7 +40271,7 @@ async function runReportExport(opts, deps) {
         const { status, headers } = response;
         if (status === 200) break;
         if (status < 400 || status > 599) {
-          return { ok: false, exit: 3, error: invalidResponse("an unexpected HTTP status"), saved };
+          return { ok: false, exit: 3, error: invalidResponse2("an unexpected HTTP status"), saved };
         }
         const failure2 = decodeError({
           status,
@@ -40019,7 +40302,7 @@ async function runReportExport(opts, deps) {
         usedCursors
       });
       if (!accepted.ok) {
-        return { ok: false, exit: 3, error: invalidResponse(accepted.reason), saved };
+        return { ok: false, exit: 3, error: invalidResponse2(accepted.reason), saved };
       }
       const { page } = accepted;
       const before = reports;
@@ -40032,14 +40315,14 @@ async function runReportExport(opts, deps) {
       try {
         await file2.append(page.bytes, { complete, cursor, limit, header, reports, unavailable });
       } catch (err) {
-        if (err instanceof ExportFileError) return fileFailure(err, file2.resumable ? before : null);
+        if (err instanceof ExportFileError) return fileFailure2(err, file2.resumable ? before : null);
         throw err;
       }
     }
     try {
       await file2.publish();
     } catch (err) {
-      if (err instanceof ExportFileError) return fileFailure(err, file2.resumable ? reports : null);
+      if (err instanceof ExportFileError) return fileFailure2(err, file2.resumable ? reports : null);
       throw err;
     }
     return { ok: true, reports, unavailable };
@@ -40050,7 +40333,7 @@ async function runReportExport(opts, deps) {
 function countOf(reports) {
   return reports === 1 ? "1 report" : `${reports} reports`;
 }
-function invalidResponse(reason) {
+function invalidResponse2(reason) {
   return { kind: "server", code: "invalid_response", message: `malformed export page: ${reason}` };
 }
 function clientFetchPage(client, timeoutMs = PAGE_TIMEOUT_MS) {
@@ -40135,7 +40418,7 @@ var exportReportsCommand = defineCommand({
       { out, host, request: built.request, resume: Boolean(args.resume) },
       {
         fetchPage: clientFetchPage(client),
-        sleep: (ms2) => sleep2(ms2),
+        sleep: (ms2) => sleep3(ms2),
         note: (line) => process.stderr.write(`${line}
 `)
       }
@@ -41360,8 +41643,8 @@ function hasAnyMetaFlag(seen) {
 // src/cli.ts
 function loadVersion() {
   try {
-    const here = path6.dirname(fileURLToPath2(import.meta.url));
-    const pkgPath = path6.resolve(here, "..", "package.json");
+    const here = path7.dirname(fileURLToPath2(import.meta.url));
+    const pkgPath = path7.resolve(here, "..", "package.json");
     const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
     return pkg.version ?? "0.0.0";
   } catch {

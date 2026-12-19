@@ -9,6 +9,7 @@ manage credentials:
 det validate --bundle evidence.json --domain fluid_simulation
 det extract results.op2 --inspect
 det get report <id>
+det get report <id> --format pdf
 det list reports --status fail
 det export reports --out reports.csv
 det auth login | logout | whoami
