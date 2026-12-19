@@ -26209,7 +26209,7 @@ var formats_default = {
       extra: "base",
       native: true,
       reducer_flag: "--dat-result",
-      det_cli: false,
+      det_cli: true,
       domains: [
         "structural_simulation"
       ],
@@ -27018,6 +27018,29 @@ function pickMapdlReducerArgs(args) {
   };
 }
 
+// src/commands/dat-flags.ts
+var datFlagDefinitions = {
+  "dat-result": {
+    type: "string",
+    description: "CalculiX .dat result name (buckling_factors); forwarded to the reducer."
+  },
+  "dat-step": {
+    type: "string",
+    description: "Declared step integer printed in the .dat; forwarded to the reducer."
+  },
+  "dat-modes": {
+    type: "string",
+    description: "Declared mode count from the *BUCKLE card; forwarded to the reducer."
+  }
+};
+function readDatReducerArgs(parsed) {
+  return {
+    datResult: parsed["dat-result"],
+    datStep: parsed["dat-step"],
+    datModes: parsed["dat-modes"]
+  };
+}
+
 // src/commands/extract.ts
 var nastranFields = [
   "subcase",
@@ -27126,31 +27149,42 @@ function appendMapdlFamily(args, argv) {
   }
   return void 0;
 }
+var datFamilyKeys = ["datResult", "datStep", "datModes"];
+function appendDatFamily(args, argv) {
+  if (args.datResult === void 0)
+    return args.datStep !== void 0 || args.datModes !== void 0 ? "--dat-* flags are only valid with --dat-result" : void 0;
+  argv.push(`--dat-result=${args.datResult}`);
+  if (args.datStep !== void 0) argv.push(`--dat-step=${args.datStep}`);
+  if (args.datModes !== void 0) argv.push(`--dat-modes=${args.datModes}`);
+  return void 0;
+}
 function buildReducerArgs(args) {
   if (!args.out) {
     return { ok: false, message: "missing required --out <path>" };
   }
   const hasNastranFamily = (prefix2) => nastranFamilyKeys[prefix2].some((key) => args[key] !== void 0);
   const hasMapdlFamily = mapdlFamilyKeys.some((key) => args[key] !== void 0);
+  const hasDatFamily = datFamilyKeys.some((key) => args[key] !== void 0);
   const modes = [
     args.surface !== void 0,
     args.allSurfaces === true,
     args.probe !== void 0,
     args.op2Result !== void 0,
     args.f06Result !== void 0,
-    args.mapdlResult !== void 0
+    args.mapdlResult !== void 0,
+    args.datResult !== void 0
   ];
   const modeCount = modes.filter(Boolean).length;
-  if (modeCount === 0 && !hasNastranFamily("op2") && !hasNastranFamily("f06") && !hasMapdlFamily) {
+  if (modeCount === 0 && !hasNastranFamily("op2") && !hasNastranFamily("f06") && !hasMapdlFamily && !hasDatFamily) {
     return {
       ok: false,
-      message: args.noModeMessage ?? "select one of --surface <name>, --all-surfaces, --probe <p1> --probe-to <p2>, --op2-result <name>, --f06-result <name>, or --mapdl-result <name>"
+      message: args.noModeMessage ?? "select one of --surface <name>, --all-surfaces, --probe <p1> --probe-to <p2>, --op2-result <name>, --f06-result <name>, --mapdl-result <name>, or --dat-result <name>"
     };
   }
   if (modeCount > 1) {
     return {
       ok: false,
-      message: "--surface, --all-surfaces, --probe, --op2-result, --f06-result, and --mapdl-result are mutually exclusive"
+      message: args.datResult !== void 0 ? "--surface, --all-surfaces, --probe, --op2-result, --f06-result, --mapdl-result, and --dat-result are mutually exclusive" : "--surface, --all-surfaces, --probe, --op2-result, --f06-result, and --mapdl-result are mutually exclusive"
     };
   }
   const op2Argv = [];
@@ -27162,6 +27196,9 @@ function buildReducerArgs(args) {
   const mapdlArgv = [];
   const mapdlError = appendMapdlFamily(args, mapdlArgv);
   if (mapdlError) return { ok: false, message: mapdlError };
+  const datArgv = [];
+  const datError = appendDatFamily(args, datArgv);
+  if (datError) return { ok: false, message: datError };
   const argv = [args.input, "--out", args.out];
   if (args.emit === "evidence-json") argv.push("--emit", "evidence-json");
   if (args.fields) argv.push("--fields", args.fields);
@@ -27171,6 +27208,8 @@ function buildReducerArgs(args) {
     argv.push(...f06Argv);
   } else if (args.mapdlResult !== void 0) {
     argv.push(...mapdlArgv);
+  } else if (args.datResult !== void 0) {
+    argv.push(...datArgv);
   } else if (args.probe !== void 0) {
     if (!args.probeTo) {
       return {
@@ -27204,7 +27243,8 @@ var inspectExcludedKeys = [
   "runId",
   ...nastranFamilyKeys.op2,
   ...nastranFamilyKeys.f06,
-  ...mapdlFamilyKeys
+  ...mapdlFamilyKeys,
+  ...datFamilyKeys
 ];
 function buildInspectArgs(args) {
   if (!args.inspect) {
@@ -27228,7 +27268,7 @@ var extractCommand = defineCommand({
     input: {
       type: "positional",
       required: true,
-      description: "Input simulation file / case dir (VTK/OpenFOAM/EnSight/CGNS/Fluent/OP2/F06/RST/RTH)."
+      description: "Input simulation file / case dir (VTK/OpenFOAM/EnSight/CGNS/Fluent/OP2/F06/RST/RTH/CalculiX .dat)."
     },
     out: { type: "string", description: "Output parquet path (schema sidecar written alongside)." },
     surface: { type: "string", description: "Extract a named boundary surface." },
@@ -27254,6 +27294,7 @@ var extractCommand = defineCommand({
     },
     ...nastranFlagDefinitions,
     ...mapdlFlagDefinitions,
+    ...datFlagDefinitions,
     inspect: {
       type: "boolean",
       description: "List what the file contains (results, subcases/sets, surfaces, fields, needed declarations) without extracting."
@@ -27285,7 +27326,8 @@ var extractCommand = defineCommand({
       solverVersion: args["solver-version"],
       runId: args["run-id"],
       ...readNastranReducerArgs(args),
-      ...readMapdlReducerArgs(args)
+      ...readMapdlReducerArgs(args),
+      ...readDatReducerArgs(args)
     };
     const built = args.inspect || args.json ? buildInspectArgs({
       ...reducerArgs,

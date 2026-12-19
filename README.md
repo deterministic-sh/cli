@@ -52,6 +52,12 @@ Nastran OP2/F06 and ANSYS MAPDL RST/RTH. You install
 [`uv`](https://docs.astral.sh/uv/getting-started/installation/) yourself. The
 first use of a format downloads Python 3.11 and the reader packages it needs
 (about 350 MB to 2 GB); later runs need no network.
+
+CalculiX `.dat` buckling factors are read by `det extract` only, from the next
+release after 0.0.1-alpha.10:
+`det extract job.dat --dat-result buckling_factors --dat-step <step> --dat-modes <count> --out factors.parquet`.
+`det prepare` has no `.dat` route, because the buckling checks need
+`context.buckling_analysis`, which it cannot declare.
 `det reducer install --readers all` downloads everything ahead of time; on Linux
 arm64 name the sets you need instead, because `all` includes the ANSYS readers.
 
