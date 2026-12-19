@@ -26491,6 +26491,10 @@ function prepareFailureMessage(set2, uvCode, uvOutputTail, platform, arch) {
   return `could not prepare the ${set2} readers (${how}). If this machine is offline, run \`det reducer install --readers ${set2}\` on a connected machine with the same cache directory first.`;
 }
 var NO_BUNDLE_MESSAGE = "this det build has no bundled reducer; set DETERMINISTIC_EXTRACT_BIN=<path> or install the published @deterministic-sh/cli";
+var UNRECOGNIZED_OPTION = /^[^\r\n:]+: error: unrecognized arguments: /m;
+function isUnrecognizedOptionError(stderrText) {
+  return UNRECOGNIZED_OPTION.test(stderrText);
+}
 function overrideExit2Note(version2) {
   return `the reducer came from DETERMINISTIC_EXTRACT_BIN; det expects deterministic-extract ${version2}, so an unknown-option error may mean a different version`;
 }
@@ -26800,32 +26804,71 @@ function mapReducerExit(code, signal) {
   if (code === 2) return 2;
   return 4;
 }
-function runReducer(resolution, reducerArgs, spawn3) {
+var STDERR_TAIL_BYTES = 8 * 1024;
+var writeToStderr = (chunk) => {
+  process.stderr.write(chunk);
+};
+function superviseReducer(child, teeStderr, options, done) {
+  const sink = options.stderrSink ?? writeToStderr;
+  const stderr = teeStderr ? child.stderr : null;
+  let settled = false;
+  let exit = null;
+  let stderrOpen = Boolean(stderr);
+  let tail = Buffer.alloc(0);
+  const finish = (run) => {
+    if (settled) return;
+    settled = true;
+    done(run);
+  };
+  const finishOnExit = () => {
+    if (exit === null || stderrOpen) return;
+    finish({
+      exit,
+      unrecognizedOption: exit === 2 && isUnrecognizedOptionError(tail.toString("utf8"))
+    });
+  };
+  stderr?.on("data", (chunk) => {
+    const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+    sink(buf);
+    tail = Buffer.concat([tail, buf]);
+    if (tail.byteLength > STDERR_TAIL_BYTES) tail = tail.subarray(-STDERR_TAIL_BYTES);
+  });
+  stderr?.on("end", () => {
+    stderrOpen = false;
+    finishOnExit();
+  });
+  child.on(
+    "error",
+    (err) => finish({ exit: err.code === "ENOENT" ? 2 : 4, unrecognizedOption: false })
+  );
+  child.on("exit", (code, signal) => {
+    exit = mapReducerExit(code, signal);
+    finishOnExit();
+  });
+}
+function runReducer(resolution, reducerArgs, spawn3, options = {}) {
   return new Promise((resolve2) => {
-    let settled = false;
-    const finish = (code) => {
-      if (settled) return;
-      settled = true;
-      resolve2(code);
-    };
-    const child = spawn3(resolution.command, [...resolution.args, ...reducerArgs]);
-    child.on("error", (err) => finish(err.code === "ENOENT" ? 2 : 4));
-    child.on("exit", (code, signal) => finish(mapReducerExit(code, signal)));
+    const isOverride = resolution.source === "env";
+    const child = spawn3(
+      resolution.command,
+      [...resolution.args, ...reducerArgs],
+      isOverride ? { pipeStderr: true } : void 0
+    );
+    superviseReducer(child, isOverride, options, resolve2);
   });
 }
 var DEFAULT_MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
-function runReducerCapture(resolution, reducerArgs, spawn3, maxBytes = DEFAULT_MAX_CAPTURE_BYTES) {
+function runReducerCapture(resolution, reducerArgs, spawn3, maxBytes = DEFAULT_MAX_CAPTURE_BYTES, options = {}) {
   return new Promise((resolve2) => {
-    let settled = false;
     const chunks = [];
     let captured = 0;
     let overflow = false;
-    const finish = (exit) => {
-      if (settled) return;
-      settled = true;
-      resolve2({ exit, stdout: Buffer.concat(chunks).toString("utf8"), overflow });
-    };
-    const child = spawn3(resolution.command, [...resolution.args, ...reducerArgs]);
+    const isOverride = resolution.source === "env";
+    const child = spawn3(
+      resolution.command,
+      [...resolution.args, ...reducerArgs],
+      isOverride ? { pipeStderr: true } : void 0
+    );
     child.stdout?.on("data", (chunk) => {
       if (overflow) return;
       const buf = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
@@ -26836,17 +26879,25 @@ function runReducerCapture(resolution, reducerArgs, spawn3, maxBytes = DEFAULT_M
       captured += buf.byteLength;
       chunks.push(buf);
     });
-    child.on("error", (err) => finish(err.code === "ENOENT" ? 2 : 4));
-    child.on("exit", (code, signal) => finish(mapReducerExit(code, signal)));
+    superviseReducer(
+      child,
+      isOverride,
+      options,
+      (run) => resolve2({ ...run, stdout: Buffer.concat(chunks).toString("utf8"), overflow })
+    );
   });
 }
 
 // src/subprocess/spawn.ts
 import { spawn as nodeSpawn } from "node:child_process";
 var reducerEnv = () => ({ ...process.env, [REDUCER_CALLER_ENV]: "det" });
-var defaultSpawn = (command, args) => nodeSpawn(command, [...args], { stdio: "inherit", shell: false, env: reducerEnv() });
-var defaultCaptureSpawn = (command, args) => nodeSpawn(command, [...args], {
-  stdio: ["ignore", "pipe", "inherit"],
+var defaultSpawn = (command, args, options) => nodeSpawn(command, [...args], {
+  stdio: options?.pipeStderr ? ["inherit", "inherit", "pipe"] : "inherit",
+  shell: false,
+  env: reducerEnv()
+});
+var defaultCaptureSpawn = (command, args, options) => nodeSpawn(command, [...args], {
+  stdio: ["ignore", "pipe", options?.pipeStderr ? "pipe" : "inherit"],
   shell: false,
   env: reducerEnv()
 });
@@ -27267,8 +27318,8 @@ var extractCommand = defineCommand({
       process.stderr.write(`${retiredUvxNote(resolution.source)}
 `);
     }
-    const exit = await runReducer(resolution, built.argv, defaultSpawn);
-    if (exit === 2 && resolution.source === "env") {
+    const { exit, unrecognizedOption } = await runReducer(resolution, built.argv, defaultSpawn);
+    if (exit === 2 && resolution.source === "env" && unrecognizedOption) {
       process.stderr.write(`${overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION)}
 `);
     }
@@ -38021,7 +38072,7 @@ async function runPrepare(args, deps) {
   const maxCapture = Math.min(DEFAULT_MAX_CAPTURE_BYTES, Math.max(bodyCap * 8, 16 * 1024 * 1024));
   const run = await runReducerCapture(resolution, built.argv, deps.captureSpawn, maxCapture);
   if (run.exit !== 0) {
-    if (run.exit === 2 && resolution.source === "env")
+    if (run.exit === 2 && resolution.source === "env" && run.unrecognizedOption)
       deps.onNote?.(overrideExit2Note(DETERMINISTIC_EXTRACT_VERSION));
     return { ok: false, exit: run.exit };
   }
