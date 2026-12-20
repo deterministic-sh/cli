@@ -26310,7 +26310,7 @@ function asArray(v) {
 }
 
 // src/subprocess/reducer-env.ts
-var DETERMINISTIC_EXTRACT_VERSION = "0.3.0";
+var DETERMINISTIC_EXTRACT_VERSION = "0.4.0";
 var REDUCER_CALLER_ENV = "DETERMINISTIC_EXTRACT_CALLER";
 var READER_SETS = ["base", "vtk", "nastran", "ansys"];
 var REDUCER_PYTHON_VERSION = "3.11";
