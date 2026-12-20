@@ -53,15 +53,15 @@ Nastran OP2/F06 and ANSYS MAPDL RST/RTH. You install
 first use of a format downloads Python 3.11 and the reader packages it needs
 (about 350 MB to 2 GB); later runs need no network.
 
-CalculiX `.dat` buckling factors are read by `det extract` only, from the next
-release after 0.0.1-alpha.10:
+CalculiX `.dat` buckling factors are read by `det extract` only, from
+0.0.1-alpha.11:
 `det extract job.dat --dat-result buckling_factors --dat-step <step> --dat-modes <count> --out factors.parquet`.
 `det prepare` has no `.dat` route, because the buckling checks need
 `context.buckling_analysis`, which it cannot declare.
 
 `det extract <file> --inspect` lists what the file offers in the form the
-extraction flags take, and the declarations each selection still needs. From the
-next release after 0.0.1-alpha.10 it also lists the values each declaration
+extraction flags take, and the declarations each selection still needs. From
+0.0.1-alpha.11 it also lists the values each declaration
 accepts for that result (the same text a wrong value's error prints), and
 `--json` prints version 2 of its report; the reducer still never fills a
 declaration in for you.
