@@ -24478,6 +24478,13 @@ init_limits();
 var PROFILE_FORMAT = "1";
 var PROFILE_STATES = ["active", "deprecated", "withdrawn"];
 var PROFILE_COMPLETION_STATES = ["complete", "incomplete", "not_applicable"];
+var PROFILE_READINGS = [
+  "accepted",
+  "rejected",
+  "escalated",
+  "incomplete",
+  "not_applicable"
+];
 var MAX_REQUIRED_CHECKS = 256;
 var MAX_ANY_OF_GROUPS = 64;
 var MAX_ANY_OF_MEMBERS = 64;
@@ -25028,6 +25035,10 @@ var ValidationRequestSchema = external_exports.object({
     // with `profile_version_required` instead of a generic schema error.
     version: SemverSchema.optional()
   }).optional(),
+  // Spec 2753 §3: `true` asks the transport to refuse a request that names no
+  // `review_profile`; `false` equals absent. The schema accepts the omission so
+  // the caller gets `review_profile_required` instead of a generic schema error.
+  require_review_profile: external_exports.boolean().optional(),
   // #689: optional caller-supplied opaque agent label. Log-safe charset
   // (AGENT_ID_PATTERN excludes control/space/quote/unicode) + ≤128. Case-preserving
   // (the caller's exact label — no trim/lowercase, unlike fluid_id).
@@ -25238,11 +25249,14 @@ var ValidationReportSchema = external_exports.object({
   // Spec 1844: the approved-requirement revision the run used, plus the caller
   // overrides it governed away. Absent when no revision governed the run.
   approved_requirements: ApprovedRequirementsEchoSchema.optional(),
-  // Spec 1876 §3.2: the resolved review profile's identity and its completion
-  // evaluation over `checks`. Both present iff the transport resolved a
-  // profile; `recommendation` is unaffected.
+  // Spec 1876 §3.2, spec 2753 §3: the resolved review profile's identity, its
+  // completion evaluation over `checks`, and `profileReading` of that completion
+  // and `recommendation`. All present iff the transport resolved a profile, except
+  // that reports stored before `profile_reading` existed lack it; `recommendation`
+  // is unaffected.
   review_profile: external_exports.strictObject({ id: ProfileIdSchema, version: SemverSchema, digest: ProfileDigestSchema }).optional(),
-  profile_completion: ProfileCompletionSchema.optional()
+  profile_completion: ProfileCompletionSchema.optional(),
+  profile_reading: external_exports.enum(PROFILE_READINGS).optional()
 });
 
 // ../validation-engine/src/report-comparison.ts
@@ -25448,9 +25462,10 @@ var ErrorEnvelopeBodySchema = external_exports.object({
     "invalid_revision",
     "domain_mismatch",
     "state_conflict",
-    // Validate-time review-profile refusals (spec 1876 §4.2): 422 / 404 / 409 / 422 caller-class
+    // Validate-time review-profile refusals (spec 1876 §4.2, spec 2753 §4): 404 / 409 / 422 caller-class
     // and the 500-class digest mismatch. Mirrors REVIEW_PROFILE_REFUSALS in
     // apps/web/src/lib/requirements/profile-resolve.ts; a lockstep test reads that source.
+    "review_profile_required",
     "profile_version_required",
     "unknown_profile_version",
     "withdrawn_profile",
@@ -25885,7 +25900,7 @@ function setPath(obj, path8, value) {
   const last = path8[path8.length - 1];
   if (last !== void 0) cur[last] = value;
 }
-function mergeFlags(bundle, flags) {
+function mergeFlags(bundle, flags, requireReviewProfile = false) {
   const base = isPlainObject3(bundle) ? structuredClone(bundle) : {};
   const applied = [];
   for (const target of OVERRIDES) {
@@ -25893,6 +25908,14 @@ function mergeFlags(bundle, flags) {
     if (value === void 0) continue;
     setPath(base, target.wirePath, value);
     applied.push({ flag: target.flag, path: target.wirePath.join("."), value });
+  }
+  if (requireReviewProfile) {
+    base["require_review_profile"] = true;
+    applied.push({
+      flag: "require-review-profile",
+      path: "require_review_profile",
+      value: true
+    });
   }
   return { merged: base, applied };
 }
@@ -37492,6 +37515,12 @@ var PREFLIGHT_CODES = [
     message: "Evidence ingestion would refuse this bundle."
   },
   {
+    code: "review_profile_required",
+    class: "refusal",
+    exit: 2,
+    message: "The request requires a review profile and names none."
+  },
+  {
     code: "profile_version_required",
     class: "refusal",
     exit: 2,
@@ -37631,6 +37660,8 @@ async function evaluatePreflight(body, catalog = BUNDLED_PREFLIGHT_CATALOG) {
   let profile;
   let profileDomain;
   if (request.review_profile === void 0) {
+    if (request.require_review_profile === true)
+      return result([finding("review_profile_required")], domain2, null);
     notices.push(finding("no_review_profile"));
   } else {
     const { id, version: version2 } = request.review_profile;
@@ -38866,7 +38897,9 @@ function renderError(err, opts) {
 
 // src/output/exit-codes.ts
 function exitCodeForReport(report) {
-  return report.recommendation.action === "accept" ? 0 : 1;
+  const { profile_completion: completion, recommendation } = report;
+  const profileAccepts = completion === void 0 || completion.state === "complete";
+  return recommendation.action === "accept" && profileAccepts ? 0 : 1;
 }
 function exitCodeForError(err) {
   if (err.kind === "caller") return 2;
@@ -39111,6 +39144,7 @@ var REJECTED_WITH_SAMPLE = [
   "fluid-id",
   "time-basis",
   "agent-id",
+  "require-review-profile",
   "surface",
   "all-surfaces",
   "probe",
@@ -39195,6 +39229,10 @@ var validateCommand = defineCommand({
       type: "string",
       description: "Caller-supplied agent label correlating this validation to one of your agents."
     },
+    "require-review-profile": {
+      type: "boolean",
+      description: "Refuse the request (exit 2) when it names no review_profile; sets require_review_profile."
+    },
     "idempotency-key": {
       type: "string",
       description: "Idempotency-Key sent on every attempt (default: a generated det-<uuid>); a repeat returns the original report unbilled."
@@ -39235,6 +39273,30 @@ var validateCommand = defineCommand({
           process.exit(2);
         }
       }
+      const flags = {
+        domain: args.domain,
+        mode: args.mode,
+        "result-source": args["result-source"],
+        scenario: args.scenario,
+        method: args.method,
+        "operating-regime": args["operating-regime"],
+        "fluid-id": args["fluid-id"],
+        "time-basis": args["time-basis"],
+        "agent-id": args["agent-id"]
+      };
+      const applyFlags = (bundle) => {
+        const { merged, applied } = mergeFlags(
+          bundle,
+          flags,
+          args["require-review-profile"] === true
+        );
+        if (args.verbose) {
+          for (const a of applied)
+            process.stderr.write(`override: ${a.path} = ${JSON.stringify(a.value)}
+`);
+        }
+        return merged;
+      };
       let requestBody;
       if (sample) {
         const pf = preflight(sample_bundle_default);
@@ -39295,19 +39357,7 @@ var validateCommand = defineCommand({
           }
           process.exit(outcome.exit);
         }
-        const flags = {
-          domain: args.domain,
-          mode: args.mode,
-          "result-source": args["result-source"],
-          scenario: args.scenario,
-          method: args.method,
-          "operating-regime": args["operating-regime"],
-          "fluid-id": args["fluid-id"],
-          "time-basis": args["time-basis"],
-          "agent-id": args["agent-id"]
-        };
-        const { merged } = mergeFlags(outcome.bundle, flags);
-        const pf = preflight(merged);
+        const pf = preflight(applyFlags(outcome.bundle));
         if (!pf.ok) {
           const cli = {
             kind: "caller",
@@ -39324,24 +39374,7 @@ var validateCommand = defineCommand({
           path: args.bundle,
           stdin: process.stdin
         });
-        const flags = {
-          domain: args.domain,
-          mode: args.mode,
-          "result-source": args["result-source"],
-          scenario: args.scenario,
-          method: args.method,
-          "operating-regime": args["operating-regime"],
-          "fluid-id": args["fluid-id"],
-          "time-basis": args["time-basis"],
-          "agent-id": args["agent-id"]
-        };
-        const { merged, applied } = mergeFlags(bundle, flags);
-        if (args.verbose && applied.length > 0) {
-          for (const a of applied)
-            process.stderr.write(`override: ${a.path} = ${JSON.stringify(a.value)}
-`);
-        }
-        const pf = preflight(merged);
+        const pf = preflight(applyFlags(bundle));
         if (!pf.ok) {
           const cli = {
             kind: "caller",
