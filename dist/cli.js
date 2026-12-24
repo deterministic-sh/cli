@@ -39161,7 +39161,6 @@ var REJECTED_WITH_SAMPLE = [
   "allow-uvx"
 ];
 var REPLAY_NOTE = "note: replayed an earlier identical request (idempotency key)";
-var SAMPLE_ESCALATE_NOTE = "note: sample case is expected to escalate (uncertain \u2260 fail) \u2014 exit 1 is the expected outcome; see https://deterministic.sh/docs/examples/sample-request.json";
 function isSet(value) {
   return value !== void 0 && value !== false;
 }
@@ -39185,7 +39184,7 @@ var validateCommand = defineCommand({
     },
     sample: {
       type: "boolean",
-      description: "Validate the bundled sample request (no input file, no reducer); expected to escalate (exit 1)."
+      description: "Validate the bundled sample request (no input file, no reducer)."
     },
     surface: { type: "string", description: "[--from-extract] named boundary surface." },
     "all-surfaces": { type: "boolean", description: "[--from-extract] outer / all surfaces." },
@@ -39441,8 +39440,6 @@ var validateCommand = defineCommand({
         process.stderr.write(`${REPLAY_NOTE}
 `);
       }
-      if (sample) process.stderr.write(`${SAMPLE_ESCALATE_NOTE}
-`);
       process.exit(exitCodeForReport(wrapper.report));
     } catch (err) {
       if (err instanceof LoadBundleError || err instanceof ResolveAuthError || err instanceof CredentialsErrorThrowable || err instanceof InvalidHostError) {
