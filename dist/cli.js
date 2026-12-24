@@ -36080,7 +36080,8 @@ var preflight_catalog_default = {
             parameters: []
           },
           parameters: [
-            "field_roles"
+            "field_roles",
+            "speed_fields"
           ]
         },
         {
