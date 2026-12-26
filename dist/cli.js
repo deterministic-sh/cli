@@ -23523,7 +23523,12 @@ var EVIDENCE_PURPOSES = [
   // evidence (S15/S16/S18) and per-entity damage/life/margin evidence
   // (S15/S20).
   "cycle_histogram",
-  "fatigue_result"
+  "fatigue_result",
+  // Flow-section evidence: velocity (and density when it varies) by position
+  // across one section, and the one-row mass flow reported for that section.
+  // No check requires either yet.
+  "section_profile",
+  "section_mass_flow"
 ];
 var EvidencePurposeSchema = external_exports.enum(EVIDENCE_PURPOSES);
 var CHECK_CATEGORIES = [
