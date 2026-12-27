@@ -23526,7 +23526,7 @@ var EVIDENCE_PURPOSES = [
   "fatigue_result",
   // Flow-section evidence: velocity (and density when it varies) by position
   // across one section, and the one-row mass flow reported for that section.
-  // No check requires either yet.
+  // Both are required by `consistency.section_mass_flow`.
   "section_profile",
   "section_mass_flow"
 ];
@@ -36288,6 +36288,42 @@ var preflight_catalog_default = {
             parameters: []
           },
           parameters: [
+            "field_roles"
+          ]
+        },
+        {
+          id: "consistency.section_mass_flow",
+          docs_path: "/docs/domains/cfd/checks/consistency-section_mass_flow/",
+          evidence_requirements: [
+            {
+              kind: "table",
+              role: "primary_result",
+              purpose: "section_profile",
+              required: true
+            },
+            {
+              kind: "table",
+              role: "primary_result",
+              purpose: "section_mass_flow",
+              required: true
+            }
+          ],
+          field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
+            state: "not_declared"
+          },
+          parameters: [
+            "section_shape",
+            "section_size",
+            "section_depth",
+            "section_start",
+            "section_walls",
+            "velocity_field",
+            "position_field",
+            "section_density",
+            "section_flow_tolerance",
             "field_roles"
           ]
         }
