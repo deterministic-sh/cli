@@ -26526,6 +26526,10 @@ function isUnrecognizedOptionError(stderrText) {
 function overrideExit2Note(version2) {
   return `the reducer came from DETERMINISTIC_EXTRACT_BIN; det expects deterministic-extract ${version2}, so an unknown-option error may mean a different version`;
 }
+function isUsageError(stderrText) {
+  return /^deterministic-extract: error: /m.test(stderrText);
+}
+var OLD_REDUCER_SETTINGS_MESSAGE = "the reducer in DETERMINISTIC_EXTRACT_BIN does not know --settings. Update it, or unset DETERMINISTIC_EXTRACT_BIN to use the reducer included in det.";
 var UV_OUTPUT_TAIL_BYTES = 64 * 1024;
 
 // src/subprocess/reducer-env-shell.ts
@@ -26817,7 +26821,7 @@ async function resolveReducerForInput(input2, deps) {
     );
   };
   const base = await prepare("base");
-  const readerSet = await detectReaderSet(input2, base.python, deps.envShell);
+  const readerSet = deps.readerSet ?? await detectReaderSet(input2, base.python, deps.envShell);
   const env = readerSet === "base" ? base : await prepare(readerSet);
   return {
     source: "bundled",
@@ -27274,17 +27278,34 @@ var inspectExcludedKeys = [
   ...mapdlFamilyKeys,
   ...datFamilyKeys
 ];
+function firstSuppliedFlag(args, keys) {
+  const offender = keys.find((key) => args[key] !== void 0 && args[key] !== false);
+  return offender && `--${offender.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+}
 function buildInspectArgs(args) {
   if (!args.inspect) {
     return { ok: false, message: "--json is only valid with --inspect" };
   }
-  const offender = inspectExcludedKeys.find((key) => args[key] !== void 0 && args[key] !== false);
-  if (offender !== void 0) {
-    const flag = offender.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-    return { ok: false, message: `--inspect cannot be combined with --${flag}` };
+  const flag = firstSuppliedFlag(args, inspectExcludedKeys);
+  if (flag !== void 0) {
+    return { ok: false, message: `--inspect cannot be combined with ${flag}` };
   }
   const argv = [args.input, "--inspect"];
   if (args.json) argv.push("--json");
+  return { ok: true, argv };
+}
+var settingsExcludedKeys = [
+  "inspect",
+  "json",
+  ...inspectExcludedKeys.filter((key) => key !== "out")
+];
+function buildSettingsArgs(args) {
+  const flag = firstSuppliedFlag(args, settingsExcludedKeys);
+  if (flag !== void 0) {
+    return { ok: false, message: `--settings cannot be combined with ${flag}` };
+  }
+  const argv = [args.input, "--settings"];
+  if (args.out !== void 0) argv.push(`--out=${args.out}`);
   return { ok: true, argv };
 }
 var extractCommand = defineCommand({
@@ -27298,7 +27319,10 @@ var extractCommand = defineCommand({
       required: true,
       description: "Input simulation file / case dir (VTK/OpenFOAM/EnSight/CGNS/Fluent/OP2/F06/RST/RTH/CalculiX .dat)."
     },
-    out: { type: "string", description: "Output parquet path (schema sidecar written alongside)." },
+    out: {
+      type: "string",
+      description: "Output parquet path (schema sidecar written alongside). With --settings: a JSON file, or - for stdout (the default)."
+    },
     surface: { type: "string", description: "Extract a named boundary surface." },
     "all-surfaces": {
       type: "boolean",
@@ -27331,6 +27355,10 @@ var extractCommand = defineCommand({
       type: "boolean",
       description: "With --inspect: print the versioned JSON report."
     },
+    settings: {
+      type: "boolean",
+      description: "OpenFOAM: print the settings of the run (inlet velocities, material properties, mesh size) as an evidence table in JSON. Takes only --out."
+    },
     "allow-uvx": {
       type: "boolean",
       description: "Removed: has no effect. det never fetches the reducer from a package index."
@@ -27357,11 +27385,12 @@ var extractCommand = defineCommand({
       ...readMapdlReducerArgs(args),
       ...readDatReducerArgs(args)
     };
-    const built = args.inspect || args.json ? buildInspectArgs({
+    const inspectArgs = {
       ...reducerArgs,
       inspect: args.inspect,
       json: args.json
-    }) : buildReducerArgs(reducerArgs);
+    };
+    const built = args.settings ? buildSettingsArgs(inspectArgs) : args.inspect || args.json ? buildInspectArgs(inspectArgs) : buildReducerArgs(reducerArgs);
     if (!built.ok) {
       process.stderr.write(`Error: ${built.message}
 `);
@@ -27372,7 +27401,8 @@ var extractCommand = defineCommand({
       resolution = await resolveReducerForInput(args.input, {
         env: process.env,
         envShell: defaultEnvShellDeps({ installerOutput: args.verbose === true }),
-        retiredUvxFlag: args["allow-uvx"]
+        retiredUvxFlag: args["allow-uvx"],
+        ...args.settings ? { readerSet: "base" } : {}
       });
     } catch (err) {
       if (err instanceof ReducerResolutionError) {
@@ -27387,6 +27417,17 @@ var extractCommand = defineCommand({
     if (retiredUvxRequested(process.env, args["allow-uvx"])) {
       process.stderr.write(`${retiredUvxNote(resolution.source)}
 `);
+    }
+    if (args.settings && resolution.source === "env") {
+      const held = [];
+      const { exit: exit2 } = await runReducer(resolution, built.argv, defaultSpawn, {
+        stderrSink: (chunk) => held.push(chunk)
+      });
+      const stderr = Buffer.concat(held);
+      const outdated = exit2 === 2 && isUsageError(stderr.toString("utf8"));
+      process.stderr.write(outdated ? `Error: ${OLD_REDUCER_SETTINGS_MESSAGE}
+` : stderr);
+      process.exit(exit2);
     }
     const { exit, unrecognizedOption } = await runReducer(resolution, built.argv, defaultSpawn);
     if (exit === 2 && resolution.source === "env" && unrecognizedOption) {
@@ -27736,11 +27777,12 @@ var ProgressiveSchema = class {
   // only for names that made it into `_fieldOrder` some other way (i.e. were
   // actually observed in at least one row).
   _valueDtypes = /* @__PURE__ */ new Map();
-  // Declared roles and the declared ordering axis follow the same
-  // no-phantom-fields rule as `_valueDtypes`: `finalize()` emits them only for
+  // Declared roles, the declared ordering axis and column descriptions follow the
+  // same no-phantom-fields rule as `_valueDtypes`: `finalize()` emits them only for
   // observed fields.
   _declaredRoles;
   _declaredOrderingAxis;
+  _descriptions = /* @__PURE__ */ new Map();
   get finalized() {
     return this._finalized;
   }
@@ -27800,6 +27842,10 @@ var ProgressiveSchema = class {
   /** The column this artifact's own `ColumnSpec` marked `ordering_axis: true`. */
   recordDeclaredOrderingAxis(fieldName) {
     this._declaredOrderingAxis = fieldName;
+  }
+  /** The `description` of this artifact's own structured `ColumnSpec` for `fieldName`. */
+  recordColumnDescription(fieldName, description) {
+    this._descriptions.set(fieldName, description);
   }
   /**
    * Feed one observed row. Fields newly seen after row 1 are flagged nullable
@@ -27862,6 +27908,7 @@ var ProgressiveSchema = class {
         numericFields.push(name);
       }
       const valueDtype = this._valueDtypes.get(name);
+      const description = this._descriptions.get(name);
       const declaredRole = this._declaredRoles !== void 0 && Object.hasOwn(this._declaredRoles, name) ? this._declaredRoles[name] : void 0;
       fields.push({
         name,
@@ -27872,6 +27919,7 @@ var ProgressiveSchema = class {
         ...state.type_conversion !== void 0 ? { type_conversion: state.type_conversion } : {},
         ...valueDtype !== void 0 ? { value_dtype: valueDtype } : {},
         ...declaredRole !== void 0 ? { declared_role: declaredRole } : {},
+        ...description !== void 0 ? { description } : {},
         value_type: valueType
       });
     }
@@ -28702,6 +28750,8 @@ function recordDeclaredColumnMetadata(item, schema, fieldRoles) {
     if (entry.value_dtype !== void 0)
       schema.recordValueDtypeMetadata(fieldName, entry.value_dtype);
     if (entry.ordering_axis === true) schema.recordDeclaredOrderingAxis(fieldName);
+    if (entry.description !== void 0 && entry.description !== "")
+      schema.recordColumnDescription(fieldName, entry.description);
   }
   if (fieldRoles !== void 0) schema.recordDeclaredRoles(fieldRoles);
 }
