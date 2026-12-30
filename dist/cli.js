@@ -23587,12 +23587,11 @@ var UNCERTAIN_REASONS = [
   // axis values approach machine epsilon. Surfaced by
   // structural.sampling_and_ordering (#152).
   "axis_precision_lost",
-  // A caller-supplied value overrode a registry/template baseline for a
-  // parameter the check template declared trustCappedParameterKeys-capped
-  // (spec 885 D5c). Mirrors the llm_inferred ceiling precedent for
-  // caller-supplied allowables the engine cannot independently verify;
-  // symmetric across would-be pass and would-be fail. Emitted by
-  // execute.ts:capByVerdictCeiling.
+  // The verdict would rest on a caller-supplied value the engine does not
+  // accept. Two emitters: a check whose result passes the caller's acceptance
+  // limit but not the engine's own reference (S4, S11, S15, T2), and
+  // execute.ts:capByVerdictCeiling for a would-be pass or fail computed from
+  // caller-supplied data (resolverInjectedTrustCappedKeys, such as an S-N curve).
   "caller_supplied_allowable",
   // T2 tri-state band verdict (spec 886 §6): T_limit * (1 - delta) <= T_max <= T_limit.
   // Neither out_of_expected_range (describes a range violation, not a near-limit
@@ -25112,7 +25111,11 @@ var CheckResultBaseSchema = external_exports.object({
   // bindings on both result-construction paths (executed + planner-gated).
   // Always present, default [] — mirrors the rejected_user_overrides
   // "always present" contract.
-  evidence_bindings: external_exports.array(EvidenceBindingSchema).default([])
+  evidence_bindings: external_exports.array(EvidenceBindingSchema).default([]),
+  // Sorted parameter keys of the acceptance limits this pass or fail took from
+  // the caller. Set only by execute.ts, from provenance. Absent, never empty,
+  // when no caller limit counted; reports stored before the field lack it too.
+  caller_limits: external_exports.array(external_exports.string()).optional()
 });
 var PassCheckSchema = CheckResultBaseSchema.extend({
   status: external_exports.literal("pass")
@@ -25142,7 +25145,8 @@ var CheckResultSchema = external_exports.discriminatedUnion("status", [
 ]);
 var HandlerBaseSchema = CheckResultBaseSchema.omit({
   rejected_user_overrides: true,
-  evidence_bindings: true
+  evidence_bindings: true,
+  caller_limits: true
 });
 var HandlerPassSchema = HandlerBaseSchema.extend({
   status: external_exports.literal("pass")
@@ -25213,7 +25217,11 @@ var ClaimResultSchema = external_exports.object({
 var RecommendationSchema = external_exports.object({
   action: RecommendationActionSchema,
   reason: external_exports.string(),
-  escalation_triggers: external_exports.array(external_exports.string())
+  escalation_triggers: external_exports.array(external_exports.string()),
+  // Ids of the checks whose pass or fail rests on a limit the caller supplied, in
+  // the order of `checks`, so a pipeline can route on the source of the limit.
+  // Absent, never empty, when there is none.
+  caller_limited_checks: external_exports.array(external_exports.string()).optional()
 });
 
 // ../validation-engine/src/report.ts
@@ -35616,14 +35624,15 @@ var CheckTemplateSchema = external_exports.object({
   allowedUserOverrides: external_exports.array(external_exports.string()).optional().refine((keys) => keys === void 0 || keys.every((k) => !FORBIDDEN_OVERRIDE_KEYS.has(k)), {
     message: "allowedUserOverrides must not contain __proto__, prototype, or constructor"
   }),
-  // Per-template declaration of caller-overridable parameter keys whose
-  // override caps a would-be pass/fail to `uncertain` (spec 885 D5c —
-  // mirrors the llm_inferred ceiling precedent for caller-supplied
-  // allowables the engine cannot independently verify). Enforced at
-  // report stage by execute.ts:capByVerdictCeiling against the check's
-  // used-parameter-narrowed provenance. Cross-field refine below requires
-  // every declared key to also be allowlisted in allowedUserOverrides — a
-  // capped key callers cannot supply is a template-authoring error.
+  // Two classes of key whose source matters to a verdict. A key callers may
+  // override is an acceptance limit: a pass/fail on the caller's value stands
+  // and the report names the source (execute.ts:labelCallerLimits). A key also
+  // listed in resolverInjectedTrustCappedKeys below is data the verdict is
+  // computed from: a caller-supplied value caps pass/fail to `uncertain`
+  // (execute.ts:capByVerdictCeiling). Both read the check's
+  // used-parameter-narrowed provenance. Approved requirements may govern the
+  // first class only (requirements.ts:approvableParameterKeys). The refine
+  // below rejects a key in neither allowedUserOverrides nor the injected list.
   trustCappedParameterKeys: external_exports.array(external_exports.string().min(1)).optional(),
   // Declarative allowlist of trustCappedParameterKeys members that are
   // injected by the template's resolver (context-derived) rather than
@@ -38372,6 +38381,12 @@ function renderReport(report, opts) {
   const lines = [];
   lines.push(safe`${bold2("Validation report", color)}`);
   lines.push(safe`  recommendation: ${statusColor(rec["action"], color)} — ${rec["reason"]}`);
+  const callerLimited = asArray(rec["caller_limited_checks"]);
+  if (callerLimited.length > 0) {
+    lines.push(
+      safe`  ${callerLimited.length} check(s) used a limit supplied by the caller: ${joined(callerLimited)}`
+    );
+  }
   const completion = asRecord(r["profile_completion"]);
   if (Object.keys(completion).length > 0) lines.push(...profileBlock(completion, rec, color));
   if (r["summary"]) {
@@ -38381,10 +38396,7 @@ function renderReport(report, opts) {
     );
   }
   const triggers = asArray(rec["escalation_triggers"]);
-  if (triggers.length > 0) {
-    const joined = triggers.map((t2) => safe`${t2}`).join(", ");
-    lines.push(safe`  escalation: ${joined}`);
-  }
+  if (triggers.length > 0) lines.push(safe`  escalation: ${joined(triggers)}`);
   const claims = asArray(r["claims"]);
   if (claims.length > 0) {
     lines.push("");
@@ -38403,10 +38415,17 @@ function renderReport(report, opts) {
       const c = asRecord(check2);
       lines.push(safe`  - ${c["id"]}: ${statusColor(c["status"], color)}`);
       if (c["evidence"]) lines.push(safe`    ${dim(c["evidence"], color)}`);
+      const callerLimits = asArray(c["caller_limits"]);
+      if (callerLimits.length > 0) {
+        lines.push(safe`    Limit supplied by the caller: ${joined(callerLimits)}`);
+      }
     }
   }
   lines.push("");
   return [...lines, ""].join("\n");
+}
+function joined(values) {
+  return values.map((v) => safe`${v}`).join(", ");
 }
 function isMember(members2, value) {
   return members2.includes(value);
