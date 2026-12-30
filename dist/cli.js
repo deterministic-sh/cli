@@ -24200,11 +24200,13 @@ var CONTEXT_VERDICT_PATHS = Object.freeze([
   "context.material_id",
   // Direct-consumption rule (spec 886 §5): consistency.bc_completeness (T5)
   // reads context.thermal_boundaries to check declared boundary conditions
-  // against the evidence table — an llm_inferred/llm_normalized tag must cap
+  // against the evidence table, and consistency.convection_boundary the stated
+  // convection — an llm_inferred/llm_normalized tag must cap
   // the verdict since the check trusts the declaration as ground truth.
   "context.thermal_boundaries",
   // Direct-consumption rule (spec 886 §5): consistency.interface_flux_continuity
-  // (T6) reads context.thermal_interfaces to pair up per-side flux evidence —
+  // (T6) reads context.thermal_interfaces to pair up per-side flux evidence, and
+  // consistency.contact_resistance the stated contact —
   // same ceiling rationale as thermal_boundaries above.
   "context.thermal_interfaces",
   // Direct-consumption rule (spec 886 §5): range.declared_range_bounds (T10)
@@ -24687,10 +24689,20 @@ var ThermalBoundaryAdiabaticSchema = external_exports.object({
   boundary_id: ThermalCanonicalIdSchema,
   tolerance: ThermalToleranceSchema.optional()
 }).strict();
+var ThermalBoundaryConvectionSchema = external_exports.object({
+  bc_type: external_exports.literal("convection"),
+  boundary_id: ThermalCanonicalIdSchema,
+  coefficient: external_exports.number(),
+  coefficient_unit: ThermalUnitSchema,
+  fluid_temperature: external_exports.number(),
+  temperature_unit: ThermalUnitSchema,
+  tolerance: ThermalToleranceSchema
+}).strict();
 var ThermalBoundarySchema = external_exports.discriminatedUnion("bc_type", [
   ThermalBoundaryTemperatureSchema,
   ThermalBoundaryHeatFluxSchema,
-  ThermalBoundaryAdiabaticSchema
+  ThermalBoundaryAdiabaticSchema,
+  ThermalBoundaryConvectionSchema
 ]);
 var ThermalBoundariesSchema = external_exports.array(ThermalBoundarySchema).max(MAX_THERMAL_BOUNDARIES_LEN).superRefine((entries, ctx) => {
   const seen = /* @__PURE__ */ new Set();
@@ -24706,6 +24718,10 @@ var ThermalBoundariesSchema = external_exports.array(ThermalBoundarySchema).max(
     seen.add(entry.boundary_id);
   });
 });
+var ThermalContactSchema = external_exports.object({
+  resistance_m2_k_per_w: external_exports.number(),
+  drop_tolerance_k: ThermalToleranceSchema
+}).strict();
 var ThermalInterfaceSchema = external_exports.object({
   interface_id: ThermalCanonicalIdSchema,
   side_a: ThermalCanonicalIdSchema,
@@ -24713,7 +24729,8 @@ var ThermalInterfaceSchema = external_exports.object({
   // Declared sign convention — required, no engine default (memo §7 T5).
   // Only one orientation exists in v1; a closed literal rather than an enum
   // documents that the shape is forward-compatible with future additions.
-  orientation: external_exports.literal("side_a_to_side_b_positive")
+  orientation: external_exports.literal("side_a_to_side_b_positive"),
+  contact: ThermalContactSchema.optional()
 }).strict().refine((entry) => entry.side_a !== entry.side_b, {
   message: "side_a and side_b must differ after canonicalization",
   path: ["side_b"]
@@ -37549,6 +37566,49 @@ var preflight_catalog_default = {
             {
               kind: "table",
               role: "primary_result",
+              required: true
+            }
+          ],
+          field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
+          parameters: [
+            "field_roles"
+          ]
+        },
+        {
+          id: "consistency.convection_boundary",
+          docs_path: "/docs/domains/thermal/checks/consistency-convection_boundary/",
+          evidence_requirements: [
+            {
+              kind: "table",
+              role: "primary_result",
+              required: true
+            }
+          ],
+          field_requirements: {
+            state: "not_declared"
+          },
+          required_parameters: {
+            state: "declared",
+            parameters: []
+          },
+          parameters: [
+            "field_roles"
+          ]
+        },
+        {
+          id: "consistency.contact_resistance",
+          docs_path: "/docs/domains/thermal/checks/consistency-contact_resistance/",
+          evidence_requirements: [
+            {
+              kind: "table",
+              role: "primary_result",
+              purpose: "interface_flux",
               required: true
             }
           ],
