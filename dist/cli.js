@@ -54,7 +54,7 @@ function parseInlineValueCap(raw) {
   const n = Number(raw);
   return n > MAX_INLINE_EVIDENCE_VALUE_BYTES && n <= MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING ? n : MAX_INLINE_EVIDENCE_VALUE_BYTES;
 }
-var KIB, MIB, MAX_VALIDATION_REQUEST_BODY_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING, MAX_ISOLATE_HEADER_BYTES, MAX_PARQUET_ARTIFACT_BYTES, MAX_PARQUET_PER_REQUEST_BYTES, MAX_PARQUET_SOURCE_CHUNK_BYTES, MAX_PARQUET_FOOTER_BYTES, MAX_PARQUET_COLUMNS, MAX_PARQUET_ROW_GROUPS, MAX_PARQUET_ROWS, MAX_PARQUET_DECODED_CELLS, MAX_PARQUET_DECODED_BYTES, MAX_PARQUET_DECODED_CELL_BYTES, PARQUET_DECODE_INFLATION_FACTOR, MAX_PARQUET_PAGE_DECOMPRESSED_BYTES, MAX_DETECT_PER_REQUEST_BYTES, MAX_HDF5_FILE_BYTES, MAX_HDF5_PER_REQUEST_BYTES, MAX_HDF5_SOURCE_CHUNK_BYTES, MAX_HDF5_DATASET_ROWS, MAX_HDF5_DECODED_CELLS, MAX_HDF5_BLOCK_ROWS, MAX_HDF5_BLOCK_DECODED_BYTES, MAX_HDF5_COMPOUND_ROWS, MAX_HDF5_COLUMNS, MAX_ID_LEN, MAX_VERSION_LEN, MAX_DOMAIN_LEN, DOMAIN_PATTERN, MAX_RESULT_SOURCE_LEN, MAX_CONTEXT_FIELD_LEN, MAX_CLAIM_TEXT_LEN, MAX_QUESTION_LEN, MAX_URI_LEN, MAX_FORMAT_LEN, MAX_PROVENANCE_LEN, MAX_CHECKSUM_LEN, MAX_COLUMN_NAME_LEN, MAX_COLUMN_DESCRIPTION_LEN, MAX_UNIT_LEN, MAX_EVIDENCE_LEN, MAX_CLAIMS_LEN, MAX_QUESTIONS_LEN, MAX_CLAIMED_UNITS_ENTRIES, MAX_SCHEMA_ENTRIES, MAX_USER_CHECK_OVERRIDES_CHECKS, MAX_USER_CHECK_OVERRIDES_KEYS_PER_CHECK, MAX_USER_CHECK_OVERRIDE_KEY_LEN, MAX_USER_CHECK_OVERRIDE_DEPTH, MAX_USER_CHECK_OVERRIDE_NODES, MAX_JSON_TEXT_DEPTH, MAX_CONTEXT_PROVENANCE_LEN, MAX_AGENT_ID_LEN, AGENT_ID_PATTERN, MAX_THERMAL_BOUNDARIES_LEN, MAX_THERMAL_INTERFACES_LEN, MAX_EXPECTED_RANGES_LEN, MAX_THERMAL_UNIT_LEN, MAX_RUN_MANIFEST_ARTIFACTS_LEN, MAX_RUN_MANIFEST_RELATIONSHIPS_LEN, MAX_RUN_MANIFEST_RECIPE_LEN, MAX_RUN_MANIFEST_RECIPE_TOKEN_LEN, MAX_RUN_MANIFEST_SELECTION_VALUE_LEN;
+var KIB, MIB, MAX_VALIDATION_REQUEST_BODY_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES, MAX_INLINE_EVIDENCE_VALUE_BYTES_CEILING, MAX_ISOLATE_HEADER_BYTES, MAX_PARQUET_ARTIFACT_BYTES, MAX_PARQUET_PER_REQUEST_BYTES, MAX_PARQUET_SOURCE_CHUNK_BYTES, MAX_PARQUET_FOOTER_BYTES, MAX_PARQUET_COLUMNS, MAX_PARQUET_ROW_GROUPS, MAX_PARQUET_ROWS, MAX_PARQUET_DECODED_CELLS, MAX_PARQUET_DECODED_BYTES, MAX_PARQUET_DECODED_CELL_BYTES, PARQUET_DECODE_INFLATION_FACTOR, MAX_PARQUET_PAGE_DECOMPRESSED_BYTES, MAX_DETECT_PER_REQUEST_BYTES, MAX_HDF5_FILE_BYTES, MAX_HDF5_PER_REQUEST_BYTES, MAX_HDF5_SOURCE_CHUNK_BYTES, MAX_HDF5_DATASET_ROWS, MAX_HDF5_DECODED_CELLS, MAX_HDF5_BLOCK_ROWS, MAX_HDF5_BLOCK_DECODED_BYTES, MAX_HDF5_COMPOUND_ROWS, MAX_HDF5_COLUMNS, MAX_ID_LEN, MAX_VERSION_LEN, MAX_DOMAIN_LEN, DOMAIN_PATTERN, MAX_RESULT_SOURCE_LEN, MAX_CONTEXT_FIELD_LEN, MAX_CLAIM_TEXT_LEN, MAX_QUESTION_LEN, MAX_URI_LEN, MAX_FORMAT_LEN, MAX_PROVENANCE_LEN, MAX_CHECKSUM_LEN, MAX_COLUMN_NAME_LEN, MAX_COLUMN_DESCRIPTION_LEN, MAX_UNIT_LEN, MAX_EVIDENCE_LEN, MAX_CLAIMS_LEN, MAX_QUESTIONS_LEN, MAX_CLAIMED_UNITS_ENTRIES, MAX_SCHEMA_ENTRIES, MAX_USER_CHECK_OVERRIDES_CHECKS, MAX_USER_CHECK_OVERRIDES_KEYS_PER_CHECK, MAX_USER_CHECK_OVERRIDE_KEY_LEN, MAX_USER_CHECK_OVERRIDE_DEPTH, MAX_USER_CHECK_OVERRIDE_NODES, MAX_LIMIT_REFERENCE_LEN, MAX_JSON_TEXT_DEPTH, MAX_CONTEXT_PROVENANCE_LEN, MAX_AGENT_ID_LEN, AGENT_ID_PATTERN, MAX_THERMAL_BOUNDARIES_LEN, MAX_THERMAL_INTERFACES_LEN, MAX_EXPECTED_RANGES_LEN, MAX_THERMAL_UNIT_LEN, MAX_RUN_MANIFEST_ARTIFACTS_LEN, MAX_RUN_MANIFEST_RELATIONSHIPS_LEN, MAX_RUN_MANIFEST_RECIPE_LEN, MAX_RUN_MANIFEST_RECIPE_TOKEN_LEN, MAX_RUN_MANIFEST_SELECTION_VALUE_LEN;
 var init_limits = __esm({
   "../validation-engine/src/limits.ts"() {
     "use strict";
@@ -111,6 +111,7 @@ var init_limits = __esm({
     MAX_USER_CHECK_OVERRIDE_KEY_LEN = 128;
     MAX_USER_CHECK_OVERRIDE_DEPTH = 32;
     MAX_USER_CHECK_OVERRIDE_NODES = 1e4;
+    MAX_LIMIT_REFERENCE_LEN = 200;
     MAX_JSON_TEXT_DEPTH = 512;
     MAX_CONTEXT_PROVENANCE_LEN = 32;
     MAX_AGENT_ID_LEN = 128;
@@ -124,6 +125,28 @@ var init_limits = __esm({
     MAX_RUN_MANIFEST_RECIPE_LEN = 64;
     MAX_RUN_MANIFEST_RECIPE_TOKEN_LEN = 128;
     MAX_RUN_MANIFEST_SELECTION_VALUE_LEN = 64;
+  }
+});
+
+// ../validation-engine/src/ingestion-errors.ts
+function createIngestionError(error62) {
+  return new ValidationIngestionError(error62);
+}
+var ValidationIngestionError;
+var init_ingestion_errors = __esm({
+  "../validation-engine/src/ingestion-errors.ts"() {
+    "use strict";
+    ValidationIngestionError = class extends Error {
+      artifact_id;
+      code;
+      field;
+      constructor(error62) {
+        super(error62.message);
+        this.code = error62.code;
+        if (error62.artifact_id !== void 0) this.artifact_id = error62.artifact_id;
+        if (error62.field !== void 0) this.field = error62.field;
+      }
+    };
   }
 });
 
@@ -1852,28 +1875,6 @@ var require_src3 = __commonJS({
     Object.defineProperty(exports, "CsvParserStream", { enumerable: true, get: function() {
       return parse_1.CsvParserStream;
     } });
-  }
-});
-
-// ../validation-engine/src/ingestion-errors.ts
-function createIngestionError(error62) {
-  return new ValidationIngestionError(error62);
-}
-var ValidationIngestionError;
-var init_ingestion_errors = __esm({
-  "../validation-engine/src/ingestion-errors.ts"() {
-    "use strict";
-    ValidationIngestionError = class extends Error {
-      artifact_id;
-      code;
-      field;
-      constructor(error62) {
-        super(error62.message);
-        this.code = error62.code;
-        if (error62.artifact_id !== void 0) this.artifact_id = error62.artifact_id;
-        if (error62.field !== void 0) this.field = error62.field;
-      }
-    };
   }
 });
 
@@ -24634,6 +24635,22 @@ function bindsEntry(binding, entry) {
 
 // ../validation-engine/src/provenance.ts
 var ProvenanceBlockSchema = external_exports.record(external_exports.string(), ProvenanceTagSchema);
+function limitOriginText(origin, reference) {
+  switch (origin) {
+    case "person":
+      return "the caller says a person chose it";
+    case "document": {
+      const text = "the caller says a document chose it";
+      return reference === void 0 ? text : `${text} (${reference})`;
+    }
+    case "ai_model":
+      return "the caller says an AI model chose it";
+    case "not_declared":
+      return "the caller did not say who chose it";
+    default:
+      return `origin ${origin}`;
+  }
+}
 var RequirementSetIdSchema = external_exports.string().regex(/^rqs_[0-9A-HJKMNP-TV-Z]{26}$/);
 var ApprovedRequirementRefSchema = external_exports.strictObject({
   set_id: RequirementSetIdSchema,
@@ -25040,7 +25057,10 @@ var ValidationRequestSchema = external_exports.object({
   evidence: EvidenceBundleSchema,
   claims: external_exports.array(ClaimInputSchema).max(MAX_CLAIMS_LEN).default([]),
   customer_questions: external_exports.array(external_exports.string().max(MAX_QUESTION_LEN)).max(MAX_QUESTIONS_LEN).default([]),
-  user_check_overrides: UserCheckOverridesSchema.optional(),
+  // The description reaches agents through the MCP input schema and OpenAPI.
+  user_check_overrides: UserCheckOverridesSchema.optional().describe(
+    'Parameter values by check id, then parameter name. An acceptance limit (for example `allowable_stress_pa`) is a number, or an object that also states who chose it: `{ "value": 80000000, "origin": "document", "reference": "STR-0001 rev A" }`. `origin` is `person`, `document` or `ai_model`; the optional `reference` names the document and is accepted only with `document`. If you are an AI agent, declare `ai_model` when you chose or estimated the value. Never declare `person` or `document` unless a person or a named document gave you the value. A `pass` or `fail` that rests on a limit declared `ai_model` becomes `uncertain`. The report shows a limit without an origin as `not_declared`.'
+  ),
   // Issue 1857 (R02 §6.1): the reference to a server-stored approved
   // requirement revision. The reference only — never a digest, a value or an
   // approval flag; strict, so `{ set_id, revision, approved: true }` is a
@@ -25080,6 +25100,12 @@ var ValidationRequestSchema = external_exports.object({
   }
 });
 
+// ../validation-engine/src/limit-origins.ts
+init_ingestion_errors();
+init_limits();
+var DECLARED_LIMIT_ORIGINS = ["person", "document", "ai_model"];
+var LIMIT_ORIGINS = [...DECLARED_LIMIT_ORIGINS, "not_declared"];
+
 // ../validation-engine/src/check.ts
 init_limits();
 var EvidenceBindingSchema = external_exports.object({
@@ -25088,6 +25114,11 @@ var EvidenceBindingSchema = external_exports.object({
   requirement_purpose: EvidencePurposeSchema.optional(),
   artifact_ids: external_exports.array(external_exports.string()),
   matched: external_exports.enum(["purpose", "fallback", "unfiltered", "unmatched"])
+});
+var LimitOriginSchema = external_exports.object({
+  parameter: external_exports.string(),
+  origin: external_exports.enum(LIMIT_ORIGINS),
+  reference: external_exports.string().max(MAX_LIMIT_REFERENCE_LEN).optional()
 });
 var CheckResultBaseSchema = external_exports.object({
   id: external_exports.string(),
@@ -25115,7 +25146,11 @@ var CheckResultBaseSchema = external_exports.object({
   // Sorted parameter keys of the acceptance limits this pass or fail took from
   // the caller. Set only by execute.ts, from provenance. Absent, never empty,
   // when no caller limit counted; reports stored before the field lack it too.
-  caller_limits: external_exports.array(external_exports.string()).optional()
+  caller_limits: external_exports.array(external_exports.string()).optional(),
+  // The stated origin of every acceptance limit this check took from the caller and
+  // echoes, sorted by parameter, whatever the status. Set only by execute.ts, from the
+  // plan. Absent, never empty; reports stored before the field lack it too.
+  limit_origins: external_exports.array(LimitOriginSchema).optional()
 });
 var PassCheckSchema = CheckResultBaseSchema.extend({
   status: external_exports.literal("pass")
@@ -25146,7 +25181,8 @@ var CheckResultSchema = external_exports.discriminatedUnion("status", [
 var HandlerBaseSchema = CheckResultBaseSchema.omit({
   rejected_user_overrides: true,
   evidence_bindings: true,
-  caller_limits: true
+  caller_limits: true,
+  limit_origins: true
 });
 var HandlerPassSchema = HandlerBaseSchema.extend({
   status: external_exports.literal("pass")
@@ -38102,6 +38138,7 @@ function readPath(root, dotted) {
 init_limits();
 var FLAG = "--param";
 var FORM = `${FLAG} <check-id>.<name>=<value>`;
+var PRINTABLE_LEFT_SIDE = /^[\w.-]+$/;
 function collectParamFlags(argv) {
   const values = [];
   for (let i = 0; i < argv.length; i++) {
@@ -38112,7 +38149,7 @@ function collectParamFlags(argv) {
     } else if (token === FLAG) {
       const next2 = argv[i + 1];
       if (next2 === void 0 || next2.startsWith("-")) {
-        return { ok: false, message: `${FLAG} needs a value: ${FORM}` };
+        return { ok: false, message: `${FLAG} ${values.length + 1} needs a value: ${FORM}` };
       }
       values.push(next2);
       i++;
@@ -38130,37 +38167,42 @@ function parseCheckParams(values, domain2, catalog = BUNDLED_PREFLIGHT_CATALOG) 
     };
   }
   const overrides = {};
-  for (const raw of values) {
+  for (const [index, raw] of values.entries()) {
+    const position = index + 1;
     const eq = raw.indexOf("=");
     const left = eq === -1 ? "" : raw.slice(0, eq);
     const dot = left.lastIndexOf(".");
-    if (eq <= 0 || dot <= 0 || dot === left.length - 1) {
+    if (!PRINTABLE_LEFT_SIDE.test(left) || dot <= 0 || dot === left.length - 1) {
       return {
         ok: false,
-        message: safe`${FLAG} ${quote(raw)} is not in the form ${FORM}, for example range.displacement_sanity.displacement_field=displacement_z`
+        message: safe`${FLAG} ${position} is not in the form ${FORM}, for example range.displacement_sanity.displacement_field=displacement_z`
       };
     }
     const checkId = left.slice(0, dot);
     const name = left.slice(dot + 1);
+    const flag = safe`${FLAG} ${position} (${quote(checkId)}, parameter ${quote(name)})`;
     const check2 = entry.checks.find((c) => c.id === checkId);
     if (check2 === void 0) {
       return {
         ok: false,
-        message: safe`${FLAG} ${quote(raw)}: ${quote(checkId)} is not a ${entry.domain} check. Checks: ${entry.checks.map((c) => c.id).join(", ")}`
+        message: safe`${flag}: no such ${entry.domain} check. Checks: ${entry.checks.map((c) => c.id).join(", ")}`
       };
     }
     if (!check2.parameters.includes(name)) {
       return {
         ok: false,
-        message: check2.parameters.length === 0 ? safe`${FLAG} ${quote(raw)}: ${check2.id} takes no parameters` : safe`${FLAG} ${quote(raw)}: ${check2.id} has no parameter ${quote(name)}. Parameters: ${check2.parameters.join(", ")}`
+        message: check2.parameters.length === 0 ? safe`${flag}: the check takes no parameters` : safe`${flag}: the check has no such parameter. Parameters: ${check2.parameters.join(", ")}`
       };
     }
     const value = parseValue(raw.slice(eq + 1));
-    if (!value.ok) return { ok: false, message: safe`${FLAG} ${quote(raw)}: ${value.message}` };
+    if (!value.ok) return { ok: false, message: safe`${flag}: ${value.message}` };
     if (!Object.hasOwn(overrides, check2.id)) overrides[check2.id] = {};
     const params = overrides[check2.id];
     if (Object.hasOwn(params, name)) {
-      return { ok: false, message: safe`${FLAG} gives ${check2.id}.${name} more than once` };
+      return {
+        ok: false,
+        message: safe`${FLAG} ${position} gives ${check2.id}.${name} more than once`
+      };
     }
     params[name] = value.value;
   }
@@ -38181,18 +38223,17 @@ function parseValue(text) {
       message: `the value nests deeper than ${MAX_USER_CHECK_OVERRIDE_DEPTH} levels`
     };
   }
-  let unfaithful;
+  let unfaithful = false;
   JSON.parse(text, (_key, v, context) => {
-    if (typeof v === "number" && unfaithful === void 0) {
-      const source = context?.source ?? String(v);
-      if (!faithfulNumber(v, source)) unfaithful = source;
+    if (typeof v === "number" && !faithfulNumber(v, context?.source ?? String(v))) {
+      unfaithful = true;
     }
     return v;
   });
-  if (unfaithful !== void 0) {
+  if (unfaithful) {
     return {
       ok: false,
-      message: safe`the number ${unfaithful} cannot be sent exactly (it overflows, underflows to zero or is an integer beyond 9007199254740991); write it with fewer digits or in exponent notation, or quote it as a string`
+      message: "a number in the value cannot be sent exactly (it overflows, underflows to zero or is an integer beyond 9007199254740991); write it with fewer digits or in exponent notation, or quote it as a string"
     };
   }
   const value = parseJson(text);
@@ -38418,6 +38459,12 @@ function renderReport(report, opts) {
       const callerLimits = asArray(c["caller_limits"]);
       if (callerLimits.length > 0) {
         lines.push(safe`    Limit supplied by the caller: ${joined(callerLimits)}`);
+      }
+      for (const entry of asArray(c["limit_origins"])) {
+        const { parameter, origin, reference } = asRecord(entry);
+        if (typeof parameter !== "string" || typeof origin !== "string") continue;
+        const text = limitOriginText(origin, typeof reference === "string" ? reference : void 0);
+        lines.push(safe`    ${parameter}: ${text}`);
       }
     }
   }
@@ -39652,7 +39699,7 @@ var prepareCommand = defineCommand({
     },
     param: {
       type: "string",
-      description: 'Check parameter "<check-id>.<name>=<value>"; repeatable (e.g. range.displacement_sanity.model_characteristic_length_m=1.0).'
+      description: `Check parameter "<check-id>.<name>=<value>"; repeatable (e.g. range.displacement_sanity.model_characteristic_length_m=1.0). An acceptance limit can state who chose it: '{"value":8e7,"origin":"person"}' (person, document or ai_model).`
     },
     scenario: { type: "string", description: "context.scenario." },
     "fluid-id": { type: "string", description: "context.fluid_id." },
