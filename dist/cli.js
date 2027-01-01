@@ -25336,7 +25336,8 @@ var COMPARISON_CAVEATS = [
   "claims",
   "declared_inputs",
   "check_parameters",
-  "ambiguous_checks"
+  "ambiguous_checks",
+  "caller_limits_unrecorded"
 ];
 var CHECK_CHANGES = [
   "newly_failing",
@@ -25399,6 +25400,8 @@ var RanTotalSchema = external_exports.strictObject({
   ran: external_exports.number().int().min(0),
   total: external_exports.number().int().min(0)
 });
+var CallerLimitsSideSchema = external_exports.array(external_exports.string()).nullable();
+var CallerLimitsLabelSchema = external_exports.string().nullable();
 var ComparisonSchema = external_exports.strictObject({
   same_request: external_exports.boolean().nullable().describe(
     "Whether the stored request hashes are equal; null when either is missing. An artifact sent by reference can have changed."
@@ -25424,7 +25427,17 @@ var ComparisonSchema = external_exports.strictObject({
   ambiguous_checks: external_exports.array(external_exports.string()).describe(
     "Ids repeated in either report whose results differ as a group; open both reports to see how."
   ),
-  declared: external_exports.array(DeclaredChangeSchema).describe("Leaf differences in `context` and `run_manifest`, without `run_manifest.run_id`.")
+  declared: external_exports.array(DeclaredChangeSchema).describe("Leaf differences in `context` and `run_manifest`, without `run_manifest.run_id`."),
+  caller_limits: external_exports.strictObject({
+    base: CallerLimitsSideSchema,
+    head: CallerLimitsSideSchema,
+    changed: external_exports.boolean().nullable().describe("Null unless both sides are lists."),
+    labels: pair(CallerLimitsLabelSchema).describe(
+      "The report page's words for each side; null for a report with no such check."
+    )
+  }).describe(
+    "Ids of the checks whose verdict used a limit the caller supplied (`recommendation.caller_limited_checks`), sorted, repeats kept. A side is null when the report does not record it, which is different from none (`[]`). The labels use the report page's words."
+  )
 });
 var ReportComparisonSchema = external_exports.strictObject({
   schema_version: external_exports.literal("1"),
